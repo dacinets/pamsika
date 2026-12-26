@@ -267,6 +267,8 @@ h3{letter-spacing:-.015em}
 .footer-top a:hover{color:var(--text-primary);text-decoration:none}
 .footer-bottom{border-top-color:rgba(var(--fg-rgb),.08);color:var(--text-muted)}
 .footer-bottom a{color:var(--text-secondary)}
+.footer-credit a{font-weight:600;text-underline-offset:3px}
+.footer-credit a:hover{color:var(--text-primary);text-decoration:underline}
 
 /* ---- Existing page components re-skinned ---- */
 .campaign-image-link{border-radius:var(--radius-lg)}
