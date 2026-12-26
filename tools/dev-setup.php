@@ -19,7 +19,8 @@ file_put_contents($dir . '/config.php', "<?php\nreturn " . var_export([
     'app' => ['url' => 'http://localhost:8080', 'hash_salt' => bin2hex(random_bytes(16)), 'secret_key' => bin2hex(random_bytes(32)), 'allowed_origins' => ['http://127.0.0.1:8080']],
     'notify' => ['to' => '', 'from' => ''],
     'mail' => ['log_only' => true, 'log_file' => $dir . '/mail.log'],
-    'security' => ['enquiries_per_hour' => 50, 'check_breached_passwords' => false, 'admin_requires_passkey' => true],
+    'storage' => ['driver' => 'local', 'local_dir' => $dir . '/uploads', 'local_url' => '/uploads'],
+    'security' => ['enquiries_per_hour' => 50, 'check_breached_passwords' => false, 'admin_requires_passkey' => true, 'rate_limit_scale' => 20],
 ], true) . ";\n");
 $now = gmdate('Y-m-d H:i:s');
 $pdo->prepare("INSERT OR IGNORE INTO users (email, password_hash, display_name, is_admin, status, email_verified_at, terms_version, terms_accepted_at, created_at, updated_at) VALUES (?, ?, 'Dev admin', 1, 'active', ?, 'dev', ?, ?, ?)")

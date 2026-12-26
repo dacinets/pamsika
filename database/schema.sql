@@ -144,3 +144,56 @@ CREATE TABLE IF NOT EXISTS `user_devices` (
   PRIMARY KEY (`user_id`, `device_hash`),
   CONSTRAINT `fk_devices_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- Creative Market: creator profiles and work samples (stage 3)
+-- A profile is public once it has a handle, a confirmed email and at least one approved sample.
+-- Every sample waits for a person to approve it before it appears anywhere public.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `creator_profiles` (
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `handle` VARCHAR(30) NOT NULL,
+  `headline` VARCHAR(120) NOT NULL DEFAULT '',
+  `bio` TEXT NULL,
+  `location` VARCHAR(80) NOT NULL DEFAULT '',
+  `disciplines` JSON NULL,
+  `links` JSON NULL,
+  `avatar_key` VARCHAR(160) NULL,
+  `available` TINYINT(1) NOT NULL DEFAULT 1,
+  `visibility` VARCHAR(12) NOT NULL DEFAULT 'visible',
+  `moderation_note` VARCHAR(500) NULL,
+  `created_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`user_id`),
+  UNIQUE KEY `uniq_creator_handle` (`handle`),
+  CONSTRAINT `fk_profile_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `work_items` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `title` VARCHAR(120) NOT NULL,
+  `description` VARCHAR(1200) NOT NULL DEFAULT '',
+  `discipline` VARCHAR(80) NOT NULL,
+  `kind` VARCHAR(12) NOT NULL,
+  `file_key` VARCHAR(160) NULL,
+  `thumb_key` VARCHAR(160) NULL,
+  `mime` VARCHAR(60) NULL,
+  `bytes` INT UNSIGNED NOT NULL DEFAULT 0,
+  `width` INT UNSIGNED NULL,
+  `height` INT UNSIGNED NULL,
+  `video_url` VARCHAR(300) NULL,
+  `client_credit` VARCHAR(120) NOT NULL DEFAULT '',
+  `rights_confirmed` TINYINT(1) NOT NULL DEFAULT 0,
+  `status` VARCHAR(12) NOT NULL DEFAULT 'pending',
+  `moderation_note` VARCHAR(500) NULL,
+  `reviewed_by` BIGINT UNSIGNED NULL,
+  `reviewed_at` DATETIME NULL,
+  `sort` INT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_work_user` (`user_id`, `status`),
+  KEY `idx_work_status` (`status`, `created_at`),
+  CONSTRAINT `fk_work_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

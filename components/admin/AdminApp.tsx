@@ -1,17 +1,19 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
-import {BarChart3,Inbox,LogOut,LockKeyhole,ArrowUpRight,Fingerprint} from 'lucide-react';
+import {BarChart3,Inbox,ShieldCheck,LogOut,LockKeyhole,ArrowUpRight,Fingerprint} from 'lucide-react';
 import {Logo} from '@/components/brand/Logo';
 import {SiteLink} from '@/components/site/SiteLink';
 import {api,ApiError,setCsrf,type Session} from './api';
 import {Overview} from './Overview';
 import {Leads} from './Leads';
+import {Moderation} from './Moderation';
 
+type Tab='overview'|'leads'|'moderation';
 export function AdminApp(){
  const [session,setSession]=useState<Session|null>(null);
  const [error,setError]=useState('');
  const [gate,setGate]=useState<'signed_out'|'passkey_required'>('signed_out');
- const [tab,setTab]=useState<'overview'|'leads'>('overview');
+ const [tab,setTab]=useState<Tab>('overview');
 
  const load=useCallback(async()=>{
   try{const s=await api<Session>('session.php');if(s.csrf)setCsrf(s.csrf);setSession(s);setError('');}
@@ -22,8 +24,8 @@ export function AdminApp(){
    setSession({signedIn:false});
   }
  },[]);
- useEffect(()=>{void load();setTab(location.hash==='#leads'?'leads':'overview');},[load]);
- const switchTab=(next:'overview'|'leads')=>{setTab(next);history.replaceState(null,'',next==='leads'?'#leads':'#');};
+ useEffect(()=>{void load();setTab(location.hash==='#leads'?'leads':location.hash==='#moderation'?'moderation':'overview');},[load]);
+ const switchTab=(next:Tab)=>{setTab(next);history.replaceState(null,'',next==='overview'?'#':`#${next}`);};
  const onExpired=useCallback(()=>setSession({signedIn:false}),[]);
 
  if(!session)return <main className="admin-loading" role="status">Loading dashboard…</main>;
@@ -37,10 +39,11 @@ export function AdminApp(){
    <nav className="admin-tabs" aria-label="Dashboard sections">
     <button type="button" aria-current={tab==='overview'?'page':undefined} onClick={()=>switchTab('overview')}><BarChart3 size={16} aria-hidden/>Analytics</button>
     <button type="button" aria-current={tab==='leads'?'page':undefined} onClick={()=>switchTab('leads')}><Inbox size={16} aria-hidden/>Leads</button>
+    <button type="button" aria-current={tab==='moderation'?'page':undefined} onClick={()=>switchTab('moderation')}><ShieldCheck size={16} aria-hidden/>Moderation</button>
    </nav>
    <div className="admin-user"><span>{session.email}</span><SiteLink className="admin-icon-button" href="/" target="_blank" rel="noopener" aria-label="Open website in a new tab"><ArrowUpRight size={16} aria-hidden/></SiteLink><button type="button" className="admin-icon-button" onClick={signOut} aria-label="Sign out"><LogOut size={16} aria-hidden/></button></div>
   </header>
-  <main className="admin-main" id="main">{tab==='overview'?<Overview onExpired={onExpired} onOpenLeads={()=>switchTab('leads')}/>:<Leads onExpired={onExpired}/>}</main>
+  <main className="admin-main" id="main">{tab==='overview'?<Overview onExpired={onExpired} onOpenLeads={()=>switchTab('leads')}/>:tab==='leads'?<Leads onExpired={onExpired}/>:<Moderation onExpired={onExpired}/>}</main>
  </div>;
 }
 

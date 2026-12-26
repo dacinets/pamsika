@@ -121,3 +121,25 @@
  .admin-shell{padding-inline:12px}
  .lead-details div{grid-template-columns:1fr;gap:2px}
 }
+
+/* ---- Moderation ---- */
+.admin-mod-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.admin-mod-tabs button{display:inline-flex;gap:8px;align-items:center;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid rgba(var(--fg-rgb),.14);background:transparent;color:var(--text-secondary);font-weight:600;font-size:.85rem}
+.admin-mod-tabs button[aria-selected=true]{color:var(--text-primary);border-color:var(--color-brand-accent)}
+.admin-mod-tabs span{font-size:.75rem;padding:1px 7px;border-radius:999px;background:rgba(var(--fg-rgb),.1)}
+.admin-mod-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.admin-mod-list>li{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:20px;padding:16px}
+.admin-mod-media img{width:100%;border-radius:6px;display:block}
+.admin-mod-audio{display:grid;gap:8px;justify-items:center;padding:12px;border-radius:6px;background:rgba(var(--fg-rgb),.05)}
+.admin-mod-audio audio{width:100%}
+.admin-mod-video{display:flex;gap:6px;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:6px;background:rgba(var(--fg-rgb),.06);text-decoration:underline}
+.admin-mod-info h2{font-size:1.15rem}
+.admin-mod-info>p{margin-top:6px;font-size:.88rem}
+.admin-mod-desc{white-space:pre-wrap}
+.admin-mod-by a{text-decoration:underline}
+.admin-flag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:.72rem;background:rgba(255,92,92,.15);color:#ff9a9a}
+.admin-mod-note{display:grid;gap:6px;margin-top:14px;font-size:.8rem;color:var(--text-secondary)}
+.admin-mod-note input{min-height:40px;padding:8px 10px;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.2);background:transparent;color:var(--text-primary)}
+.admin-mod-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.admin-mod-actions .button{min-height:40px;padding:8px 14px;font-size:.85rem}
+@media (max-width:760px){.admin-mod-list>li{grid-template-columns:1fr}}

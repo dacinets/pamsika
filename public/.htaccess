@@ -29,9 +29,10 @@ ErrorDocument 404 /404.html
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
     Header always set Cross-Origin-Opener-Policy "same-origin"
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
-    # Everything is self-hosted: no third-party scripts, fonts, images or trackers.
+    # Everything is self-hosted: no third-party scripts, fonts or trackers. media.pamsika.com is the R2 bucket for
+    # creators' uploads (change it to your bucket's domain); the two frame hosts play creators' YouTube and Vimeo links.
     # 'unsafe-inline' for scripts is required by Next.js static export (inline RSC payloads; no per-request nonce on static hosting).
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.pamsika.com; font-src 'self'; connect-src 'self'; media-src 'self' https://media.pamsika.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
     Header unset X-Powered-By
 </IfModule>
 
@@ -49,6 +50,12 @@ ErrorDocument 404 /404.html
     # Canonical host: send www to the bare domain. Swap the two lines below if you prefer www.
     RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
     RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+
+    # Creators' Work pages are rendered by PHP so new creators appear at once.
+    RewriteRule ^creators-shell(/.*)?$ - [R=404,L]
+    RewriteRule ^creators/?$ api/render/creators.php [L,QSA]
+    RewriteRule ^sitemap-creators\.xml$ api/render/sitemap-creators.php [L]
+    RewriteRule ^creators/([a-z0-9-]{3,30})/?$ api/render/creator.php?handle=$1 [L,QSA]
 
     # The Services page now lives on AdLab.
     RewriteRule ^services/?$ /adlab/#services [NE,L,R=301]

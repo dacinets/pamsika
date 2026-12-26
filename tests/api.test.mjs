@@ -20,7 +20,7 @@ before(async()=>{
  dir=mkdtempSync(join(tmpdir(),'pamsika-api-'));
  const db=join(dir,'test.sqlite');
  execFileSync('php',['-r',`$p=new PDO('sqlite:${db}');$p->exec(file_get_contents('${join(root,'tools/dev-schema.sqlite.sql')}'));`]);
- writeFileSync(join(dir,'config.php'),`<?php return ['db'=>['driver'=>'sqlite','path'=>'${db}'],'app'=>['url'=>'${base}','hash_salt'=>'test-salt','secret_key'=>'${'ab'.repeat(32)}','allowed_origins'=>[]],'notify'=>['to'=>'','from'=>''],'mail'=>['log_only'=>true,'log_file'=>'${join(dir,'mail.log')}'],'security'=>['enquiries_per_hour'=>100,'check_breached_passwords'=>false,'admin_requires_passkey'=>false,'rate_limit_scale'=>20]];`);
+ writeFileSync(join(dir,'config.php'),`<?php return ['db'=>['driver'=>'sqlite','path'=>'${db}'],'app'=>['url'=>'${base}','hash_salt'=>'test-salt','secret_key'=>'${'ab'.repeat(32)}','allowed_origins'=>[]],'notify'=>['to'=>'','from'=>''],'mail'=>['log_only'=>true,'log_file'=>'${join(dir,'mail.log')}'],'storage'=>['driver'=>'local','local_dir'=>'${join(dir,'uploads')}'],'security'=>['enquiries_per_hour'=>100,'check_breached_passwords'=>false,'admin_requires_passkey'=>false,'rate_limit_scale'=>20]];`);
  server=spawn('php',['-S',`127.0.0.1:${port}`,'-t',join(root,'public')],{env:{...process.env,PAMSIKA_CONFIG:join(dir,'config.php')},stdio:'ignore'});
  for(let i=0;i<50;i++){try{await fetch(`${base}/api/health.php`);return}catch{await new Promise(r=>setTimeout(r,100))}}
  throw new Error('PHP server did not start');
@@ -91,7 +91,11 @@ function client(){
   if(data?.csrf)csrf=data.csrf;
   return {status:r.status,data};
  };
- return {call,setCsrf:t=>{csrf=t},jar};
+ const upload=async(path,form)=>{
+  const r=await fetch(base+path,{method:'POST',headers:{...origin,'X-CSRF-Token':csrf,Cookie:[...jar].map(([k,v])=>`${k}=${v}`).join('; ')},body:form});
+  return {status:r.status,data:await r.json().catch(()=>null)};
+ };
+ return {call,upload,setCsrf:t=>{csrf=t},jar};
 }
 const mails=()=>{try{return readFileSync(join(dir,'mail.log'),'utf8').trim().split('\n').map(l=>JSON.parse(l))}catch{return[]}};
 const linkToken=(to,purpose)=>{const m=mails().filter(x=>x.to===to&&x.text.includes(purpose)).pop();return m?.text.match(/token=([A-Za-z0-9_-]+)/)?.[1]};
@@ -196,6 +200,79 @@ test('admin dashboard needs an admin account with two-step sign-in, and CSRF',as
  await c.call('/api/admin/session.php');
  assert.equal((await c.call('/api/admin/leads.php',{id,status:'won'})).status,200);
  assert.equal((await c.call('/api/admin/leads.php',{id,status:'bogus'})).status,400);
+});
+
+/* ---------------- Creator profiles, work samples and moderation ---------------- */
+
+const sql=q=>execFileSync('php',['-r',`$p=new PDO('sqlite:${join(dir,'test.sqlite')}');echo json_encode($p->query(${JSON.stringify(q)})->fetchAll(PDO::FETCH_ASSOC));`]).toString();
+/** A real JPEG with GPS EXIF-free pixels, made by PHP's GD so the test needs no image files. */
+const jpeg=(w=1600,h=1000)=>{const f=join(dir,`img-${w}x${h}.jpg`);execFileSync('php',['-r',`$i=imagecreatetruecolor(${w},${h});imagefilledrectangle($i,0,0,${w},${h},imagecolorallocate($i,240,120,20));imagejpeg($i,'${f}',90);`]);return new Blob([readFileSync(f)],{type:'image/jpeg'})};
+const sample=(fields,file)=>{const fd=new FormData();for(const [k,v] of Object.entries(fields))fd.append(k,v);if(file)fd.append('file',file,'photo.jpg');return fd};
+async function admin(){
+ const email=`mod-${Date.now()}-${Math.random().toString(36).slice(2,6)}@example.com`;
+ const out=execFileSync('php',[join(root,'tools/create-admin.php'),email,'Mod'],{env:{...process.env,PAMSIKA_CONFIG:join(dir,'config.php')}}).toString();
+ const c=client();await c.call('/api/account/session.php');await c.call('/api/account/login.php',{email,password:out.match(/One-time password: (\S+)/)[1]});
+ const {data:{secret}}=await c.call('/api/account/totp-begin.php',{});await c.call('/api/account/totp-enable.php',{code:totp(secret)});
+ await c.call('/api/admin/session.php');return c;
+}
+
+test('creator profile: handle rules, disciplines and links',async()=>{
+ const {c}=await enrolled('profile@example.com');
+ const start=await c.call('/api/creator/profile.php');assert.equal(start.status,200);assert.equal(start.data.profile.saved,false);assert.match(start.data.profile.handle,/^test-creator/);
+ const bad=await c.call('/api/creator/profile.php',{handle:'admin',headline:'',disciplines:['Not a thing']});
+ assert.equal(bad.status,422);assert.ok(bad.data.errors.handle);assert.ok(bad.data.errors.headline);assert.ok(bad.data.errors.disciplines);
+ const ok=await c.call('/api/creator/profile.php',{handle:'chikondi-banda',headline:'Documentary photographer',location:'Lilongwe',disciplines:['Photography','Film and video'],links:['behance.net/chikondi','javascript:alert(1)'],available:true});
+ assert.equal(ok.status,200);assert.equal(ok.data.profile.handle,'chikondi-banda');assert.deepEqual(ok.data.profile.links,['https://behance.net/chikondi']);
+ const {c:other}=await enrolled('other-profile@example.com');
+ assert.ok((await other.call('/api/creator/profile.php',{handle:'chikondi-banda',headline:'x',disciplines:['Photography']})).data.errors.handle,'handles are unique');
+});
+
+test('work samples need a confirmed email, are checked by their bytes and wait for review',async()=>{
+ const {c}=await enrolled('uploader@example.com');
+ await c.call('/api/creator/profile.php',{handle:'uploader',headline:'Designer',disciplines:['Design and branding'],available:true});
+ const fields={kind:'image',title:'Brand for a tea estate',discipline:'Design and branding',rights:'1'};
+ assert.equal((await c.upload('/api/creator/work.php',sample(fields,jpeg()))).data.code,'email_unverified');
+ await client().call('/api/account/verify-email.php',{token:linkToken('uploader@example.com','verify')});
+ const fake=await c.upload('/api/creator/work.php',sample(fields,new Blob(['<?php echo 1; ?>'],{type:'image/jpeg'})));assert.equal(fake.status,422,'a PHP file named .jpg is refused');
+ assert.equal((await c.upload('/api/creator/work.php',sample({...fields,rights:'0'},jpeg()))).data.errors.rights!==undefined,true);
+ assert.equal((await c.upload('/api/creator/work.php',sample({kind:'video',title:'Reel',discipline:'Film and video',rights:'1',url:'https://example.com/v.mp4'}))).data.errors.url!==undefined,true);
+ const vid=await c.upload('/api/creator/work.php',sample({kind:'video',title:'Showreel',discipline:'Design and branding',rights:'1',url:'https://youtu.be/dQw4w9WgXcQ'}));assert.equal(vid.status,201);
+ const img=await c.upload('/api/creator/work.php',sample(fields,jpeg()));assert.equal(img.status,201);
+ const item=img.data.work.find(w=>w.kind==='image');assert.equal(item.status,'pending');assert.match(item.src,/^\/uploads\/work\/\d{4}\/\d{2}\/[0-9a-f]{32}\.webp$/);
+ assert.equal(item.width,1600);
+ // Not public while pending.
+ const wall=await (await fetch(`${base}/api/render/creators.php`)).text();assert.ok(!wall.includes('Brand for a tea estate'));
+ assert.equal((await fetch(`${base}/api/render/creator.php?handle=uploader`)).status,404);
+ // A moderator approves the image and sends the video back with a reason.
+ const m=await admin();
+ const q=await m.call('/api/admin/moderation.php');assert.equal(q.status,200);assert.ok(q.data.items.length>=2);
+ assert.equal((await m.call('/api/admin/moderation.php',{id:vid.data.work.find(w=>w.kind==='video').id,decision:'reject'})).status,422,'a reason is required');
+ assert.equal((await m.call('/api/admin/moderation.php',{id:vid.data.work.find(w=>w.kind==='video').id,decision:'reject',note:'Please link your own reel.'})).status,200);
+ assert.equal((await m.call('/api/admin/moderation.php',{id:item.id,decision:'approve'})).status,200);
+ assert.ok(mails().some(x=>x.to==='uploader@example.com'&&/is live/.test(x.subject)));
+ const page=await fetch(`${base}/api/render/creator.php?handle=uploader`);assert.equal(page.status,200);
+ const html=await page.text();assert.ok(html.includes('Brand for a tea estate'));assert.ok(!html.includes('Showreel'),'rejected work stays private');
+ assert.ok((await (await fetch(`${base}/api/render/creators.php`)).text()).includes('Brand for a tea estate'));
+ // Owners see their statuses and the reason; strangers can't touch their work.
+ const mine=(await c.call('/api/creator/work.php')).data.work;assert.equal(mine.find(w=>w.kind==='video').note,'Please link your own reel.');
+ const {c:stranger}=await enrolled('stranger@example.com');
+ await client().call('/api/account/verify-email.php',{token:linkToken('stranger@example.com','verify')});
+ await stranger.call('/api/creator/profile.php',{handle:'stranger',headline:'x',disciplines:['Photography']});
+ assert.equal((await stranger.call('/api/creator/work.php',{action:'delete',id:item.id})).status,404,'others cannot delete your work');
+ // Hiding the profile takes the page down.
+ await m.call('/api/admin/moderation.php',{profile:Number(sql("SELECT id FROM users WHERE email='uploader@example.com'").match(/"id":"?(\d+)/)[1]),visibility:'hidden',note:'Review'});
+ assert.equal((await fetch(`${base}/api/render/creator.php?handle=uploader`)).status,404);
+});
+
+test('creator pages escape what creators type',async()=>{
+ const {c}=await enrolled('xss@example.com');
+ await client().call('/api/account/verify-email.php',{token:linkToken('xss@example.com','verify')});
+ await c.call('/api/creator/profile.php',{handle:'xss-test',headline:'<img src=x onerror=alert(1)>',bio:'"><script>alert(1)</script>',disciplines:['Photography'],available:true});
+ const r=await c.upload('/api/creator/work.php',sample({kind:'image',title:'</figcaption><script>x()</script>',discipline:'Photography',rights:'1'},jpeg(1200,900)));
+ const m=await admin();await m.call('/api/admin/moderation.php',{id:r.data.work[0].id,decision:'approve'});
+ const html=await (await fetch(`${base}/api/render/creator.php?handle=xss-test`)).text();
+ assert.ok(!html.includes('<script>alert(1)</script>')&&!html.includes('<script>x()</script>')&&!html.includes('<img src=x'));
+ assert.ok(html.includes('&lt;script&gt;x()&lt;/script&gt;'));
 });
 
 test('private helpers are not web-accessible through Apache rules',()=>{

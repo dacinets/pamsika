@@ -46,6 +46,20 @@ return [
         'brevo_api_key' => '',
     ],
 
+    // Where uploaded work samples are kept. 'local' writes to public_html/uploads (fine to start).
+    // 'r2' sends them to a Cloudflare R2 bucket: create the bucket, an API token with Object Read & Write,
+    // and connect a custom domain such as media.pamsika.com to it (add that domain to the CSP in .htaccess).
+    'storage' => [
+        'driver' => 'local',
+        'local_dir' => '',          // default: public_html/uploads
+        'local_url' => '/uploads',
+        'r2_account_id' => '',
+        'r2_bucket' => '',
+        'r2_access_key' => '',
+        'r2_secret_key' => '',
+        'r2_public_url' => '',      // e.g. https://media.pamsika.com
+    ],
+
     'security' => [
         'enquiries_per_hour' => 6,
         // Checks new passwords against known breaches (only 5 characters of a hash leave the server).

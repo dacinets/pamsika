@@ -6,13 +6,25 @@ export class AccountError extends Error{constructor(message:string,public status
 let csrf='';
 export async function accountApi<T=AccountSession>(path:string,body?:unknown):Promise<T>{
  if(body!==undefined&&!csrf)await accountApi('session.php');
- const r=await fetch(`/api/account/${path}`,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body===undefined?undefined:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
+ const r=await fetch(path.startsWith('/')?path:`/api/account/${path}`,{method:body===undefined?'GET':'POST',credentials:'same-origin',headers:body===undefined?undefined:{'Content-Type':'application/json','X-CSRF-Token':csrf},body:body===undefined?undefined:JSON.stringify(body),signal:AbortSignal.timeout(20000)});
  let data:Record<string,unknown>|null=null;try{data=await r.json()}catch{/* empty */}
  if(data&&typeof data.csrf==='string')csrf=data.csrf;
  if(!r.ok)throw new AccountError((data?.error as string)||'Something went wrong. Please try again.',r.status,data?.code as string|undefined,data?.errors as Record<string,string>|undefined);
  return data as T;
 }
 export const getSession=()=>accountApi('session.php');
+
+/** Multipart upload with progress (fetch has no upload progress). Same CSRF and error shape as accountApi. */
+export async function accountUpload<T>(path:string,form:FormData,onProgress?:(share:number)=>void):Promise<T>{
+ if(!csrf)await accountApi('session.php');
+ return new Promise<T>((resolve,reject)=>{
+  const x=new XMLHttpRequest();x.open('POST',path);x.withCredentials=true;x.setRequestHeader('X-CSRF-Token',csrf);x.responseType='json';x.timeout=180000;
+  x.upload.onprogress=e=>{if(e.lengthComputable)onProgress?.(e.loaded/e.total)};
+  x.onload=()=>{const d=(x.response??{}) as Record<string,unknown>;if(x.status>=200&&x.status<300)resolve(d as T);else reject(new AccountError((d.error as string)||(x.status===413?'This file is too large.':'The upload did not work. Try again.'),x.status,d.code as string|undefined,d.errors as Record<string,string>|undefined))};
+  x.onerror=x.ontimeout=()=>reject(new AccountError('The upload was interrupted. Check your connection and try again.',0));
+  x.send(form);
+ });
+}
 
 /** Only same-site paths are allowed as a place to return to after signing in. */
 export function safeNext(raw:string|null,fallback='/account/'){return raw&&raw.startsWith('/')&&!raw.startsWith('//')&&!raw.includes('\\')?raw:fallback}

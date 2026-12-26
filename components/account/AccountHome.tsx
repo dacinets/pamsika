@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ArrowUpRight,BadgeCheck,LayoutDashboard,LogOut,MailWarning,ShieldCheck} from 'lucide-react';
+import {ArrowUpRight,BadgeCheck,Images,LayoutDashboard,LogOut,MailWarning,ShieldCheck} from 'lucide-react';
 import {accountApi,AccountError,getSession,type AccountSession} from '@/lib/account';
 import {Notice} from './Shell';
 
@@ -21,7 +21,9 @@ export function AccountHome(){
   {!a.emailVerified&&<div className="acct-banner"><MailWarning size={20} aria-hidden/><p>Confirm your email to publish work and reply to jobs. We sent a link to <b>{a.email}</b>.</p><button type="button" className="button button-secondary" onClick={resend} disabled={sent}>{sent?'Sent':'Send again'}</button></div>}
   <div className="acct-tiles">
    <a className="acct-tile" href="/account/security/"><ShieldCheck size={22} aria-hidden/><b>Security</b><span>{[a.totp&&'Authenticator app',a.passkeys&&`${a.passkeys} passkey${a.passkeys>1?'s':''}`].filter(Boolean).join(' · ')} · {a.recoveryCodesLeft} recovery codes</span></a>
-   {a.roles.includes('creator')&&<div className="acct-tile is-soon"><BadgeCheck size={22} aria-hidden/><b>Your creator profile</b><span>Profiles and portfolio uploads open next on Creative Market.</span></div>}
+   {a.roles.includes('creator')?<><a className="acct-tile" href="/account/profile/"><BadgeCheck size={22} aria-hidden/><b>Your creator page</b><span>Headline, disciplines, bio and links</span></a>
+    <a className="acct-tile" href="/account/work/"><Images size={22} aria-hidden/><b>Your work</b><span>Add images, audio and video links for review</span></a></>
+   :<a className="acct-tile is-soon" href="/account/profile/"><BadgeCheck size={22} aria-hidden/><b>Show your work too</b><span>Set up a free creator page alongside your organisation.</span></a>}
    {a.roles.includes('organisation')&&<div className="acct-tile is-soon"><BadgeCheck size={22} aria-hidden/><b>Your organisation</b><span>Posting jobs and hiring creators opens soon.</span></div>}
    {a.roles.includes('admin')&&<a className="acct-tile" href="/admin/"><LayoutDashboard size={22} aria-hidden/><b>Admin dashboard</b><span>{s?.adminNeedsPasskey?'Needs a passkey sign-in':'Analytics, leads and moderation'}</span><ArrowUpRight size={16} aria-hidden/></a>}
   </div>
