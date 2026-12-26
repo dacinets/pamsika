@@ -122,6 +122,8 @@ function complete_sign_in(array $user, string $method): void
     unset($_SESSION['csrf'], $_SESSION['webauthn']);
     db()->prepare('UPDATE users SET last_login_at = ?, updated_at = ? WHERE id = ?')->execute([now_utc(), now_utc(), $user['id']]);
     note_device($user);
+    // A harmless hint so static pages can say "Your account" instead of "Sign in". Holds no identity.
+    setcookie('pm_in', '1', ['expires' => 0, 'path' => '/', 'secure' => is_https(), 'httponly' => false, 'samesite' => 'Lax']);
     audit('account_sign_in', ['user' => (int)$user['id'], 'method' => $method]);
 }
 
@@ -132,6 +134,9 @@ function end_user_session(): void
     if (ini_get('session.use_cookies')) {
         $p = session_get_cookie_params();
         setcookie(session_name(), '', ['expires' => time() - 3600, 'path' => $p['path'], 'secure' => $p['secure'], 'httponly' => true, 'samesite' => 'Lax']);
+    }
+    if (isset($_COOKIE['pm_in'])) {
+        setcookie('pm_in', '', ['expires' => time() - 3600, 'path' => '/', 'secure' => is_https(), 'httponly' => false, 'samesite' => 'Lax']);
     }
     session_destroy();
 }

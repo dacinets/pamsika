@@ -39,6 +39,14 @@ if (!$disciplines) {
     $errors['disciplines'] = 'Choose up to four disciplines. Pick the ones you want to be hired for most.';
 }
 $links = clean_links($in['links'] ?? []);
+require_once __DIR__ . '/../inc/detection.php';
+$scan = scan_text($headline . "\n" . $bio . "\n" . $location);
+if ($scan['contact']) {
+    $errors['bio'] = 'Remove phone numbers, emails and chat links. Clients reach you through Pamsika.';
+}
+if ($scan['score'] > 0) {
+    record_signal((int)$user['id'], 'profile', (int)$user['id'], $scan, $headline . ' — ' . $bio);
+}
 if ($errors) {
     json_response(422, ['error' => 'Check the highlighted fields.', 'errors' => $errors]);
 }

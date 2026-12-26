@@ -60,6 +60,19 @@ return [
         'r2_public_url' => '',      // e.g. https://media.pamsika.com
     ],
 
+    // Off-platform deal detection. Rules always run; they only open cases for a person to decide.
+    'detection' => [
+        'ai_check' => false,        // optional second opinion from Claude on flagged messages
+        'anthropic_api_key' => '',
+        'ai_model' => 'claude-opus-5-6',
+    ],
+
+    // Built but switched off. While off, clients pay creators directly and mark contracts paid.
+    'payments' => [
+        'enabled' => false,
+        'fee_percent' => 0,
+    ],
+
     'security' => [
         'enquiries_per_hour' => 6,
         // Checks new passwords against known breaches (only 5 characters of a hash leave the server).

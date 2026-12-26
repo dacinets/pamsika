@@ -197,3 +197,145 @@ CREATE TABLE IF NOT EXISTS `work_items` (
   KEY `idx_work_status` (`status`, `created_at`),
   CONSTRAINT `fk_work_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- Creative Market: jobs, proposals, messages, contracts (stage 4)
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `jobs` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `client_id` BIGINT UNSIGNED NOT NULL,
+  `org_name` VARCHAR(120) NOT NULL DEFAULT '',
+  `title` VARCHAR(140) NOT NULL,
+  `description` TEXT NOT NULL,
+  `discipline` VARCHAR(80) NOT NULL,
+  `budget_type` VARCHAR(10) NOT NULL DEFAULT 'fixed',
+  `budget_min` INT UNSIGNED NULL,
+  `budget_max` INT UNSIGNED NULL,
+  `currency` CHAR(3) NOT NULL DEFAULT 'MWK',
+  `location` VARCHAR(80) NOT NULL DEFAULT '',
+  `remote` TINYINT(1) NOT NULL DEFAULT 1,
+  `deadline` DATE NULL,
+  `status` VARCHAR(12) NOT NULL DEFAULT 'open',
+  `created_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_jobs_status` (`status`, `created_at`),
+  KEY `idx_jobs_client` (`client_id`),
+  CONSTRAINT `fk_jobs_client` FOREIGN KEY (`client_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `proposals` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `job_id` BIGINT UNSIGNED NOT NULL,
+  `creator_id` BIGINT UNSIGNED NOT NULL,
+  `cover_letter` TEXT NOT NULL,
+  `amount` INT UNSIGNED NOT NULL,
+  `days` INT UNSIGNED NOT NULL,
+  `status` VARCHAR(12) NOT NULL DEFAULT 'submitted',
+  `created_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_proposal` (`job_id`, `creator_id`),
+  CONSTRAINT `fk_proposal_job` FOREIGN KEY (`job_id`) REFERENCES `jobs` (`id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_proposal_creator` FOREIGN KEY (`creator_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `threads` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `job_id` BIGINT UNSIGNED NOT NULL,
+  `client_id` BIGINT UNSIGNED NOT NULL,
+  `creator_id` BIGINT UNSIGNED NOT NULL,
+  `last_message_at` DATETIME NOT NULL,
+  `client_read_at` DATETIME NULL,
+  `creator_read_at` DATETIME NULL,
+  `created_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_thread` (`job_id`, `creator_id`),
+  KEY `idx_thread_client` (`client_id`, `last_message_at`),
+  KEY `idx_thread_creator` (`creator_id`, `last_message_at`),
+  CONSTRAINT `fk_thread_job` FOREIGN KEY (`job_id`) REFERENCES `jobs` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- `body` is what the other person sees (contact details masked); `original` is kept only when masking changed it, for moderators.
+CREATE TABLE IF NOT EXISTS `messages` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `thread_id` BIGINT UNSIGNED NOT NULL,
+  `sender_id` BIGINT UNSIGNED NOT NULL,
+  `kind` VARCHAR(12) NOT NULL DEFAULT 'text',
+  `body` TEXT NOT NULL,
+  `original` TEXT NULL,
+  `risk` SMALLINT NOT NULL DEFAULT 0,
+  `created_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_messages_thread` (`thread_id`, `id`),
+  CONSTRAINT `fk_message_thread` FOREIGN KEY (`thread_id`) REFERENCES `threads` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- One contract per hire. While Pamsika payments are switched off, the creator adds how they want to be paid
+-- (payout_note, seen only by the client) and the client marks it paid directly (payment_status = 'paid_direct').
+CREATE TABLE IF NOT EXISTS `contracts` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `job_id` BIGINT UNSIGNED NOT NULL,
+  `proposal_id` BIGINT UNSIGNED NULL,
+  `thread_id` BIGINT UNSIGNED NOT NULL,
+  `client_id` BIGINT UNSIGNED NOT NULL,
+  `creator_id` BIGINT UNSIGNED NOT NULL,
+  `title` VARCHAR(140) NOT NULL,
+  `scope` TEXT NOT NULL,
+  `amount` INT UNSIGNED NOT NULL,
+  `currency` CHAR(3) NOT NULL DEFAULT 'MWK',
+  `due_date` DATE NULL,
+  `status` VARCHAR(12) NOT NULL DEFAULT 'offered',
+  `payment_status` VARCHAR(16) NOT NULL DEFAULT 'not_collected',
+  `payout_note` VARCHAR(300) NULL,
+  `fee_percent` DECIMAL(5,2) NOT NULL DEFAULT 0,
+  `offered_at` DATETIME NOT NULL,
+  `accepted_at` DATETIME NULL,
+  `delivered_at` DATETIME NULL,
+  `completed_at` DATETIME NULL,
+  `ended_at` DATETIME NULL,
+  `client_rating` TINYINT NULL,
+  `client_review` VARCHAR(600) NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_contract_client` (`client_id`, `status`),
+  KEY `idx_contract_creator` (`creator_id`, `status`),
+  CONSTRAINT `fk_contract_job` FOREIGN KEY (`job_id`) REFERENCES `jobs` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---------------------------------------------------------------------------
+-- Off-platform deal detection. Signals are scored automatically; a person decides every outcome.
+-- ---------------------------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `trust_cases` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `status` VARCHAR(10) NOT NULL DEFAULT 'open',
+  `score` INT NOT NULL DEFAULT 0,
+  `outcome` VARCHAR(12) NULL,
+  `decision_note` VARCHAR(1000) NULL,
+  `decided_by` BIGINT UNSIGNED NULL,
+  `decided_at` DATETIME NULL,
+  `opened_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_cases_status` (`status`, `score`),
+  KEY `idx_cases_user` (`user_id`),
+  CONSTRAINT `fk_case_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `trust_signals` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `case_id` BIGINT UNSIGNED NULL,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `source` VARCHAR(16) NOT NULL,
+  `source_id` BIGINT UNSIGNED NULL,
+  `score` INT NOT NULL,
+  `reasons` JSON NULL,
+  `excerpt` VARCHAR(600) NOT NULL DEFAULT '',
+  `ai_verdict` VARCHAR(400) NULL,
+  `reported_by` BIGINT UNSIGNED NULL,
+  `created_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_signals_user` (`user_id`, `created_at`),
+  KEY `idx_signals_case` (`case_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

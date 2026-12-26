@@ -1,8 +1,8 @@
 import type {ReactNode} from 'react';
 import {ShieldCheck} from 'lucide-react';
 /** The frame every account page shares: a short promise on the left, the task on the right. */
-export function AccountShell({kicker,title,intro,children,aside}:{kicker:string;title:string;intro:string;children:ReactNode;aside?:ReactNode}){
- return <section className="container acct">
+export function AccountShell({kicker,title,intro,children,aside,wide=false}:{kicker:string;title:string;intro:string;children:ReactNode;aside?:ReactNode;wide?:boolean}){
+ return <section className={`container acct${wide?' acct-wide-layout':''}`}>
   <div className="acct-copy">
    <p className="eyebrow">{kicker}</p>
    <h1>{title}</h1>

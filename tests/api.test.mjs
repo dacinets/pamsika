@@ -275,6 +275,88 @@ test('creator pages escape what creators type',async()=>{
  assert.ok(html.includes('&lt;script&gt;x()&lt;/script&gt;'));
 });
 
+const verify=async email=>client().call('/api/account/verify-email.php',{token:linkToken(email,'verify')});
+const jobBody=(extra={})=>({title:'Product photos for a new juice',description:'We need twelve product photos of our new orange drink for the launch posters and social media.',discipline:'Photography',budgetType:'fixed',budgetMin:150000,budgetMax:300000,location:'Lilongwe',remote:false,orgName:'Lalanje Drinks',...extra});
+const letter='I would shoot the bottles in natural light at my Area 47 studio, then style a lifestyle set at a market stall. You get 12 edited photos.';
+async function market(tag){
+ const org=await enrolled(`org-${tag}@example.com`,['organisation']);await verify(`org-${tag}@example.com`);
+ const cr=await enrolled(`cr-${tag}@example.com`);await verify(`cr-${tag}@example.com`);
+ await cr.c.call('/api/creator/profile.php',{handle:`cr-${tag}`,headline:'Product photographer',disciplines:['Photography'],available:true});
+ const job=(await org.c.call('/api/market/jobs.php',jobBody())).data.job;
+ return {org:org.c,cr:cr.c,job};
+}
+
+test('jobs: contact details are refused, open jobs are public and escaped',async()=>{
+ const {c}=await enrolled('jobs-org@example.com',['organisation']);
+ assert.equal((await c.call('/api/market/jobs.php',jobBody())).data.code,'email_unverified');
+ await verify('jobs-org@example.com');
+ const short=await c.call('/api/market/jobs.php',jobBody({description:'Photos please',discipline:'Nope'}));
+ assert.equal(short.status,422);assert.ok(short.data.errors.description);assert.ok(short.data.errors.discipline);
+ const phone=await c.call('/api/market/jobs.php',jobBody({description:jobBody().description+' WhatsApp me on 0991 234 567 for details.'}));
+ assert.equal(phone.status,422);assert.match(phone.data.errors.description,/phone numbers/);
+ const ok=await c.call('/api/market/jobs.php',jobBody({title:'<script>alert(1)</script> poster shoot'}));assert.equal(ok.status,201);
+ const board=await (await fetch(`${base}/api/render/jobs.php`)).text();
+ assert.ok(board.includes('&lt;script&gt;alert(1)&lt;/script&gt; poster shoot'));assert.ok(!board.includes('<script>alert(1)</script>'));
+ const page=await fetch(`${base}/api/render/job.php?id=${ok.data.job.id}`);assert.equal(page.status,200);assert.ok((await page.text()).includes('/account/propose/?job='+ok.data.job.id));
+ await c.call('/api/market/jobs.php',{action:'close',id:ok.data.job.id});
+ assert.ok(!(await (await fetch(`${base}/api/render/jobs.php`)).text()).includes('poster shoot'),'closed jobs leave the board');
+});
+
+test('proposal to completed contract, with direct payment while payments are off',async()=>{
+ const {org,cr,job}=await market('flow');
+ assert.equal((await cr.call('/api/market/proposals.php',{jobId:job.id,coverLetter:'Too short',amount:5,days:0})).status,422);
+ const p=await cr.call('/api/market/proposals.php',{jobId:job.id,coverLetter:letter,amount:220000,days:10});assert.equal(p.status,201);
+ assert.equal((await cr.call('/api/market/proposals.php',{jobId:job.id,coverLetter:letter,amount:220000,days:10})).status,409,'one proposal per job');
+ assert.equal((await org.call('/api/market/proposals.php',{jobId:job.id,coverLetter:letter,amount:1000,days:1})).status,409,'clients cannot propose to their own job without a creator page');
+ const view=await org.call(`/api/market/jobs.php?id=${job.id}`);assert.equal(view.data.proposals.length,1);
+ const list=await org.call('/api/market/messages.php');assert.equal(list.data.threads[0].unread,1);
+ const tid=p.data.threadId;
+ // Stranger cannot read the thread.
+ const {c:other}=await enrolled('nosy@example.com');assert.equal((await other.call(`/api/market/messages.php?t=${tid}`)).status,404);
+ // Offer, accept with payout details, deliver, mark paid, complete.
+ assert.equal((await cr.call('/api/market/contracts.php',{action:'offer',threadId:tid,scope:'x'.repeat(40),amount:220000})).status,403,'only the client offers');
+ const offer=await org.call('/api/market/contracts.php',{action:'offer',threadId:tid,title:'Lalanje launch photos',scope:'Twelve edited product photos, 3000 px, white and lifestyle backgrounds.',amount:220000});assert.equal(offer.status,201);
+ const id=offer.data.contractId;
+ assert.equal((await cr.call('/api/market/contracts.php',{action:'accept',id})).status,422,'payout details needed while payments are off');
+ assert.equal((await cr.call('/api/market/contracts.php',{action:'accept',id,payoutNote:'Airtel Money, registered name Test Creator'})).status,200);
+ const seen=await org.call(`/api/market/messages.php?t=${tid}`);
+ assert.equal(seen.data.contract.status,'active');assert.equal(seen.data.contract.payoutNote,'Airtel Money, registered name Test Creator');assert.equal(seen.data.paymentsEnabled,false);
+ assert.equal(JSON.parse(sql(`SELECT status FROM jobs WHERE id=${job.id}`))[0].status,'filled');
+ assert.equal((await cr.call('/api/market/contracts.php',{action:'mark_paid',id})).status,403,'only the client records payment');
+ assert.equal((await org.call('/api/market/contracts.php',{action:'mark_paid',id})).status,200);
+ assert.equal((await org.call('/api/market/contracts.php',{action:'mark_paid',id})).status,409);
+ assert.equal((await cr.call('/api/market/contracts.php',{action:'deliver',id,note:'Files are in the delivery folder.'})).status,200);
+ assert.equal((await org.call('/api/market/contracts.php',{action:'complete',id,rating:5,review:'Lovely light and on time.'})).status,200);
+ const end=(await cr.call(`/api/market/messages.php?t=${tid}`)).data;
+ assert.equal(end.contract.status,'completed');assert.equal(end.contract.paymentStatus,'paid_direct');
+ assert.ok(end.messages.some(m=>m.kind==='event'&&/paid/.test(m.body)));
+});
+
+test('messages hide contact details, reports open a case, and a person decides the ban',async()=>{
+ const {org,cr,job}=await market('trust');
+ const {data:{threadId:tid}}=await cr.call('/api/market/proposals.php',{jobId:job.id,coverLetter:letter,amount:200000,days:7});
+ const plain=await cr.call('/api/market/messages.php',{threadId:tid,body:'I can start on Monday. Is the 12th a good date for the shoot?'});
+ assert.equal(plain.status,201);assert.equal(plain.data.masked,false);assert.equal(plain.data.warning,null);
+ const sneaky=await cr.call('/api/market/messages.php',{threadId:tid,body:'Lets do this outside the site, call me on zero nine nine one two three four five six seven or wa.me/265991234567'});
+ assert.equal(sneaky.data.masked,true);assert.match(sneaky.data.warning,/hid the contact details/);
+ const seen=(await org.call(`/api/market/messages.php?t=${tid}`)).data.messages;
+ const last=seen[seen.length-1];assert.ok(!/wa\.me|265991234567/.test(last.body));assert.match(last.body,/contact details hidden/);
+ const orig=JSON.parse(sql(`SELECT original FROM messages WHERE id=${sneaky.data.id}`))[0].original;assert.match(orig,/wa\.me/,'the original is kept for review');
+ assert.equal((await org.call('/api/market/messages.php',{action:'report',messageId:last.id,reason:'Asked to pay off the site'})).status,200);
+ // The case waits for a person.
+ assert.equal(JSON.parse(sql(`SELECT status FROM users WHERE email='cr-trust@example.com'`))[0].status,'active');
+ const m=await admin();
+ const cases=(await m.call('/api/admin/trust.php')).data.cases;const k=cases.find(x=>x.user.email==='cr-trust@example.com');
+ assert.ok(k);assert.ok(k.score>=10);assert.ok(k.signals.some(s=>s.source==='report'));
+ assert.equal((await m.call('/api/admin/trust.php',{caseId:k.id,outcome:'ban'})).status,422,'a reason is required');
+ assert.equal((await m.call('/api/admin/trust.php',{caseId:k.id,outcome:'ban',note:'Shared a WhatsApp link to take payment off Pamsika.'})).status,200);
+ assert.equal((await cr.call('/api/account/session.php')).data.signedIn,false,'a ban ends their sessions');
+ assert.ok(mails().some(x=>x.to==='cr-trust@example.com'&&/closed/.test(x.subject)));
+ assert.equal((await org.call('/api/market/messages.php',{threadId:tid,body:'Hello?'})).status,409,'banned members cannot receive messages');
+ const uid=k.user.id;assert.equal((await m.call('/api/admin/trust.php',{userId:uid,outcome:'restore',note:'Appeal accepted.'})).status,200);
+ assert.equal(JSON.parse(sql(`SELECT status FROM users WHERE id=${uid}`))[0].status,'active');
+});
+
 test('private helpers are not web-accessible through Apache rules',()=>{
  assert.match(readFileSync(join(root,'public/api/inc/.htaccess'),'utf8'),/Require all denied/);
 });

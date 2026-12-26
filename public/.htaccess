@@ -54,6 +54,8 @@ ErrorDocument 404 /404.html
     # Creators' Work pages are rendered by PHP so new creators appear at once.
     RewriteRule ^creators-shell(/.*)?$ - [R=404,L]
     RewriteRule ^creators/?$ api/render/creators.php [L,QSA]
+    RewriteRule ^jobs/?$ api/render/jobs.php [L,QSA]
+    RewriteRule ^jobs/([0-9]{1,10})/?$ api/render/job.php?id=$1 [L,QSA]
     RewriteRule ^sitemap-creators\.xml$ api/render/sitemap-creators.php [L]
     RewriteRule ^creators/([a-z0-9-]{3,30})/?$ api/render/creator.php?handle=$1 [L,QSA]
 
