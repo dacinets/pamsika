@@ -72,7 +72,7 @@ export default function WhyPamsika(){return <>
  </section>
 
  {/* 4 · What drives us: eight reasons, a horizontal reel on wide screens */}
- <section className="why-drive" data-scrub="pin" aria-labelledby="why-drives">
+ <section className="why-drive" aria-labelledby="why-drives">
   <div className="why-drive-pin">
    <div className="why-drive-track">
     <header className="why-drive-intro">
