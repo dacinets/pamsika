@@ -1,0 +1,13 @@
+import {getSession,type AccountSession} from '@/lib/account';
+export const DISCIPLINES=['Film and video','Design and branding','Photography','Writing and content','Sound and voice','Animation and motion','Illustration and 3D design','Translation and localisation','Web design and development','User experience and interface design','E-commerce','AI and business automation','Software and app development','Search and campaign analytics'];
+export type Job={id:number;title:string;description:string;discipline:string;budgetType:'fixed'|'hourly';budgetMin:number|null;budgetMax:number|null;currency:string;location:string;remote:boolean;deadline:string|null;status:'open'|'closed'|'filled'|'removed';client:string;createdAt:string;proposals?:number;newProposals?:number};
+export type Contract={id:number;jobId:number;threadId:number;title:string;scope:string;amount:number;currency:string;dueDate:string|null;status:'offered'|'active'|'delivered'|'completed'|'declined'|'cancelled';paymentStatus:string;payoutNote:string|null;feePercent:number;creatorReceives:number;role:'client'|'creator';offeredAt:string;acceptedAt:string|null;deliveredAt:string|null;completedAt:string|null;rating:number|null;review:string|null;counterpart:string|null};
+export const mwk=(n:number|null|undefined)=>n==null?'':`MWK ${n.toLocaleString('en-GB')}`;
+export const budget=(j:Pick<Job,'budgetMin'|'budgetMax'|'budgetType'>)=>{const s=j.budgetType==='hourly'?' an hour':'';if(j.budgetMin&&j.budgetMax&&j.budgetMin!==j.budgetMax)return `${mwk(j.budgetMin)} – ${j.budgetMax.toLocaleString('en-GB')}${s}`;const v=j.budgetMax??j.budgetMin;return v?mwk(v)+s:'Open to proposals'};
+export const day=(utc:string|null)=>utc?new Date(utc.replace(' ','T')+(utc.length>10?'Z':'')).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}):'';
+export const time=(utc:string)=>new Date(utc.replace(' ','T')+'Z').toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+export const CONTRACT_LABEL:Record<Contract['status'],string>={offered:'Offer waiting',active:'In progress',delivered:'Delivered',completed:'Completed',declined:'Declined',cancelled:'Ended'};
+/** Signed in fully, or off to sign in and come back here. */
+export async function needSession(next:string):Promise<AccountSession|null>{const s=await getSession();if(!s.signedIn){location.assign(`/account/sign-in/?next=${encodeURIComponent(next)}`);return null}return s}
+
+export const PAYMENT_LABEL:Record<string,string>={not_collected:'paid directly by the client',paid_direct:'paid directly',awaiting:'waiting for the client to pay Pamsika',held:'paid, held by Pamsika',release_due:'being paid out to the creator',released:'paid out',refund_due:'being refunded',refunded:'refunded'};

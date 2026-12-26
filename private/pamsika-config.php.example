@@ -21,15 +21,16 @@ return [
         'url' => 'https://pamsika.com',
         // Long random string. Generate with: php -r "echo bin2hex(random_bytes(32));"
         'hash_salt' => 'CHANGE-ME-64-HEX-CHARACTERS',
+        // A DIFFERENT long random string: encrypts authenticator-app secrets. Generate the same way.
+        // Never change it once accounts exist, or every authenticator app has to be set up again.
+        'secret_key' => 'CHANGE-ME-64-HEX-CHARACTERS',
         // Extra origins allowed to post forms (the site's own origin is always allowed).
         'allowed_origins' => ['https://pamsika.com', 'https://www.pamsika.com'],
     ],
 
-    // Dashboard sign-in at /admin/. Generate a hash with:
-    //   php tools/hash-password.php 'your-long-password'
-    'admins' => [
-        ['email' => 'you@pamsika.com', 'password_hash' => '$2y$10$REPLACE-WITH-GENERATED-HASH'],
-    ],
+    // Admins are accounts in the database now. Create the first one on the server with:
+    //   php tools/create-admin.php you@pamsika.com "Your Name"
+    // then sign in at /account/sign-in/, set up an authenticator app and add a passkey.
 
     // New-enquiry emails. "from" must be a mailbox on your Bluehost domain.
     'notify' => [
@@ -37,7 +38,51 @@ return [
         'from' => 'website@pamsika.com',
     ],
 
+    // Account emails (confirm email, reset password, new sign-in alerts).
+    // A Brevo API key (free plan: 300 emails a day) keeps them out of spam; without
+    // one, PHP mail() is used. "from" must be a sender you verified with Brevo.
+    'mail' => [
+        'from' => 'accounts@pamsika.com',
+        'brevo_api_key' => '',
+    ],
+
+    // Where uploaded work samples are kept. 'local' writes to public_html/uploads (fine to start).
+    // 'r2' sends them to a Cloudflare R2 bucket: create the bucket, an API token with Object Read & Write,
+    // and connect a custom domain such as media.pamsika.com to it (add that domain to the CSP in .htaccess).
+    'storage' => [
+        'driver' => 'local',
+        'local_dir' => '',          // default: public_html/uploads
+        'local_url' => '/uploads',
+        'r2_account_id' => '',
+        'r2_bucket' => '',
+        'r2_access_key' => '',
+        'r2_secret_key' => '',
+        'r2_public_url' => '',      // e.g. https://media.pamsika.com
+    ],
+
+    // Off-platform deal detection. Rules always run; they only open cases for a person to decide.
+    'detection' => [
+        'ai_check' => false,        // optional second opinion from Claude on flagged messages
+        'anthropic_api_key' => '',
+        'ai_model' => 'claude-opus-5-6',
+    ],
+
+    // Built but switched off. While off, clients pay creators directly and mark contracts paid.
+    // Payments go live only when an admin switches them on in Admin > Payments AND the keys below are set.
+    // 'enabled' and 'fee_percent' are just the starting values for that switch.
+    'payments' => [
+        'enabled' => false,
+        'fee_percent' => 0,
+        'provider' => 'paychangu',
+        'paychangu_secret_key' => '',       // PayChangu dashboard > Settings > API keys (use the test key first)
+        'paychangu_webhook_secret' => '',   // PayChangu dashboard > Webhooks; set the URL to https://<domain>/api/payments/webhook.php
+    ],
+
     'security' => [
         'enquiries_per_hour' => 6,
+        // Checks new passwords against known breaches (only 5 characters of a hash leave the server).
+        'check_breached_passwords' => true,
+        // The dashboard only opens after a passkey sign-in. Keep this true.
+        'admin_requires_passkey' => true,
     ],
 ];

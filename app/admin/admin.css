@@ -121,3 +121,51 @@
  .admin-shell{padding-inline:12px}
  .lead-details div{grid-template-columns:1fr;gap:2px}
 }
+
+/* ---- Moderation ---- */
+.admin-mod-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.admin-mod-tabs button{display:inline-flex;gap:8px;align-items:center;min-height:40px;padding:8px 14px;border-radius:8px;border:1px solid rgba(var(--fg-rgb),.14);background:transparent;color:var(--text-secondary);font-weight:600;font-size:.85rem}
+.admin-mod-tabs button[aria-selected=true]{color:var(--text-primary);border-color:var(--color-brand-accent)}
+.admin-mod-tabs span{font-size:.75rem;padding:1px 7px;border-radius:999px;background:rgba(var(--fg-rgb),.1)}
+.admin-mod-list{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.admin-mod-list>li{display:grid;grid-template-columns:minmax(180px,300px) minmax(0,1fr);gap:20px;padding:16px}
+.admin-mod-media img{width:100%;border-radius:6px;display:block}
+.admin-mod-audio{display:grid;gap:8px;justify-items:center;padding:12px;border-radius:6px;background:rgba(var(--fg-rgb),.05)}
+.admin-mod-audio audio{width:100%}
+.admin-mod-video{display:flex;gap:6px;align-items:center;justify-content:center;aspect-ratio:16/9;border-radius:6px;background:rgba(var(--fg-rgb),.06);text-decoration:underline}
+.admin-mod-info h2{font-size:1.15rem}
+.admin-mod-info>p{margin-top:6px;font-size:.88rem}
+.admin-mod-desc{white-space:pre-wrap}
+.admin-mod-by a{text-decoration:underline}
+.admin-flag{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;font-size:.72rem;background:rgba(255,92,92,.15);color:#ff9a9a}
+.admin-mod-note{display:grid;gap:6px;margin-top:14px;font-size:.8rem;color:var(--text-secondary)}
+.admin-mod-note input{min-height:40px;padding:8px 10px;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.2);background:transparent;color:var(--text-primary)}
+.admin-mod-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.admin-mod-actions .button{min-height:40px;padding:8px 14px;font-size:.85rem}
+@media (max-width:760px){.admin-mod-list>li{grid-template-columns:1fr}}
+.admin-trust-list{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+.admin-trust-list>li{padding:20px}
+.admin-trust-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.admin-trust-head h2{font-size:1.15rem}
+.admin-trust-head a{text-decoration:underline}
+.admin-trust-score{display:grid;text-align:center;min-width:64px;padding:6px 10px;border-radius:8px;background:rgba(255,92,92,.12);color:#ff9a9a}
+.admin-trust-score b{font:800 1.5rem/1 var(--font-display)}
+.admin-trust-score span{font-size:.68rem;text-transform:uppercase;letter-spacing:.1em}
+.admin-trust-signals{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.admin-trust-signals>li{padding:10px 12px;border-left:2px solid rgba(255,122,0,.6);background:rgba(var(--fg-rgb),.04);border-radius:0 6px 6px 0;font-size:.88rem}
+.admin-trust-reasons{color:var(--accent-ink);font-size:.8rem;margin-top:2px}
+.admin-trust-signals blockquote{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.admin-trust-list .admin-mod-actions{display:grid}
+.admin-trust-list textarea{width:100%;padding:8px 10px;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.2);background:transparent;color:var(--text-primary)}
+.admin-mod-buttons{display:flex;flex-wrap:wrap;gap:8px}
+.admin-mod-buttons .button{min-height:40px;padding:8px 14px;font-size:.85rem}
+.admin-danger{background:#c43838!important;border-color:#c43838!important;color:#fff!important}
+.admin-pay-switch{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:20px;margin-bottom:16px}
+.admin-pay-switch h2{font-size:1.2rem}
+.admin-pay-switch p{margin-top:6px;max-width:60ch}
+.admin-pay-controls{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.admin-pay-controls label{display:grid;gap:6px;font-size:.8rem;color:var(--text-secondary)}
+.admin-pay-controls label span{display:flex;gap:6px;align-items:center}
+.admin-pay-controls input,.admin-trust-list .admin-mod-actions input{min-height:40px;padding:8px 10px;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.2);background:transparent;color:var(--text-primary)}
+.admin-pay-controls input{width:80px}
+.admin-pay-controls .button{min-height:40px;padding:8px 14px;font-size:.85rem}
