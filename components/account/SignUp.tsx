@@ -42,5 +42,6 @@ export function SignUp(){
   {fieldError('terms')}
   <button className="button button-primary" type="submit" disabled={busy}>{busy?'Creating your account…':'Create a free account'}</button>
   <p className="acct-alt">Already have an account? <a href="/account/sign-in/">Sign in</a></p>
+  <p className="acct-guide-link">New here? <a href={form.organisation&&!form.creator?'/creative-market/#guide-business-sign-up':'/creative-market/#guide-creator-sign-up'} target="_blank" rel="noopener">Watch the 2-minute guide</a></p>
  </form>;
 }
