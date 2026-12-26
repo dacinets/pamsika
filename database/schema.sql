@@ -201,6 +201,21 @@ CREATE TABLE IF NOT EXISTS `work_items` (
 -- ---------------------------------------------------------------------------
 -- Creative Market: jobs, proposals, messages, contracts (stage 4)
 -- ---------------------------------------------------------------------------
+-- What an organisation tells creators about itself. Shown on its jobs.
+CREATE TABLE IF NOT EXISTS `org_profiles` (
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `name` VARCHAR(120) NOT NULL,
+  `sector` VARCHAR(60) NOT NULL DEFAULT '',
+  `location` VARCHAR(80) NOT NULL DEFAULT '',
+  `website` VARCHAR(300) NOT NULL DEFAULT '',
+  `about` TEXT NULL,
+  `logo_key` VARCHAR(160) NULL,
+  `created_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`user_id`),
+  CONSTRAINT `fk_org_profile_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `jobs` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
   `client_id` BIGINT UNSIGNED NOT NULL,

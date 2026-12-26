@@ -3,6 +3,7 @@
 declare(strict_types=1);
 require __DIR__ . '/_shell.php';
 require_once __DIR__ . '/../inc/market.php';
+require_once __DIR__ . '/../inc/business.php';
 require_method('GET', 'HEAD');
 $id = (int)($_GET['id'] ?? 0);
 $stmt = db()->prepare("SELECT j.*, u.display_name AS client_name, u.created_at AS client_joined, u.status AS client_status,
@@ -14,7 +15,19 @@ $j = $stmt->fetch();
 if (!$j || $j['client_status'] !== 'active') {
     render_page(404, 'Job not found', 'This job does not exist or is no longer listed.', '/jobs/', '<section class="container cw-empty"><p class="eyebrow">Open jobs</p><h1>We couldn’t find that job.</h1><p class="lead">It may have been filled or taken down.</p><p><a class="button button-primary" href="/jobs/">See open jobs</a></p></section>');
 }
-$client = $j['org_name'] !== '' ? $j['org_name'] : $j['client_name'];
+$biz = business_public((int)$j['client_id']);
+$client = $j['org_name'] !== '' ? $j['org_name'] : ($biz['name'] ?? $j['client_name']);
+// The business's own description, when it has filled one in: creators decide faster when they know who is hiring.
+$about = '';
+if ($biz && ($biz['about'] !== '' || $biz['logo'] !== '' || $biz['sector'] !== '')) {
+    $meta = implode(' · ', array_filter([$biz['sector'], $biz['location']]));
+    $about = '<section class="jd-biz" aria-label="About the business">'
+        . '<header>' . ($biz['logo'] ? '<img src="' . e($biz['logo']) . '" alt="" width="64" height="64" loading="lazy">' : '<span class="jd-biz-ini" aria-hidden="true">' . e(mb_strtoupper(mb_substr($biz['name'], 0, 1, 'UTF-8'), 'UTF-8')) . '</span>')
+        . '<div><p class="eyebrow">About the business</p><h2>' . e($biz['name']) . '</h2>' . ($meta ? '<p>' . e($meta) . '</p>' : '') . '</div></header>'
+        . ($biz['about'] !== '' ? '<p class="jd-biz-about">' . nl2br(e($biz['about'])) . '</p>' : '')
+        . ($biz['website'] ? '<a class="jd-biz-web" href="' . e($biz['website']) . '" rel="nofollow ugc noopener" target="_blank">' . e(preg_replace('#^https://(www\.)?#', '', rtrim($biz['website'], '/'))) . '</a>' : '')
+        . '</section>';
+}
 $open = $j['status'] === 'open';
 $facts = [
     ['Budget', budget_label($j)],
@@ -30,7 +43,7 @@ foreach ($facts as [$k, $v]) {
 $html = '<article class="jd container">'
     . '<a class="cp-back" href="/jobs/?d=' . e(discipline_slug($j['discipline'])) . '">' . e($j['discipline']) . ' jobs</a>'
     . '<header class="jd-head"><h1>' . e($j['title']) . '</h1><p class="jd-client">Posted by <b>' . e($client) . '</b> · ' . e(gmdate('j M Y', strtotime($j['created_at']))) . ((int)$j['hires'] > 0 ? ' · ' . (int)$j['hires'] . ' completed hire' . ((int)$j['hires'] === 1 ? '' : 's') . ' on Pamsika' : '') . '</p></header>'
-    . '<div class="jd-grid"><div class="jd-body">' . nl2br(e($j['description'])) . '</div>'
+    . '<div class="jd-grid"><div class="jd-main"><div class="jd-body">' . nl2br(e($j['description'])) . '</div>' . $about . '</div>'
     . '<aside class="jd-side"><dl>' . $dl . '</dl>'
     . ($open ? '<a class="button button-primary" href="/account/propose/?job=' . (int)$j['id'] . '">Send a proposal</a>' : '<p class="jd-closed">' . ($j['status'] === 'filled' ? 'This job has been filled.' : 'This job is no longer taking proposals.') . '</p>')
     . '<p class="cp-safe">Free for creators. Keep messages, the contract and payment on Pamsika: work agreed outside it is not covered, and sharing contact details can get an account suspended.</p></aside></div>'

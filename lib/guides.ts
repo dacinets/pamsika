@@ -27,22 +27,13 @@ export const guides:Guide[]=[
   "slug": "business-sign-up",
   "title": "How to sign up as a business",
   "audience": "For businesses",
-  "description": "Create a free organisation account, protect it, post your first job and compare the proposals creators send.",
+  "description": "Create a free organisation account, protect it, fill in your business details and logo, post your first job and compare proposals.",
   "src": "/media/guides/business-sign-up.mp4",
   "poster": "/media/guides/business-sign-up-poster.webp",
-  "duration": "2:11",
-  "isoDuration": "PT2M11S",
-  "steps": [
-   "Your details",
-   "Two-step sign-in",
-   "Recovery codes",
-   "Confirm your email",
-   "Post your first job",
-   "Compare proposals",
-   "Coming back later",
-   "Keep your account safe"
-  ],
-  "transcript": "Here's how to set up your business on Pamsika, and post your first job. Go to pamsika.com and tap Join free. Choose An organisation. Type your name and work email. Make a password of 12 or more characters. Read and accept the terms. Tap Create a free account. Next, protect your business account. Install a free authenticator app, like Google or Microsoft Authenticator. Tap Add to my authenticator app. Your app now shows a 6-digit code. Type the code here. It changes every thirty seconds. Tap Turn on two-step sign-in. Save your ten recovery codes, and keep them somewhere safe. Download them, or write them down. Tick the box, then go to your account. You’re in! Now confirm your email. You need this before you post a job. Open the email from Pamsika and tap the button. Email confirmed. Open Jobs and contracts. Tap Post a job. Name the job clearly. Choose the kind of creator you need. Add your business name. Creators see it instead of your own. Say what you need and when. Set a budget in kwacha, or leave it empty to ask for prices. Tap Post the job. Your job is live on the jobs board. Creators send you proposals, and we email you when one arrives. Read each one and open their creator page. Next time, sign in with your password… …and the code from your app. Change a job any time. Change your password or add a passkey in Security. Change your password here. Find the right creator. Join free at pamsika.com."
+  "duration": "2:24",
+  "isoDuration": "PT2M24S",
+  "steps": ["Your details", "Two-step sign-in", "Recovery codes", "Confirm your email", "Your business details", "Post your first job", "Compare proposals", "Coming back later"],
+  "transcript": "Here's how to set up your business on Pamsika, and post your first job. Go to pamsika.com and tap Join free. Choose An organisation. Type your name and work email. Make a password of 12 or more characters. Read and accept the terms. Tap Create a free account. Next, protect your business account. Install a free authenticator app, like Google or Microsoft Authenticator. Tap Add to my authenticator app. Your app now shows a 6-digit code. Type the code here. It changes every thirty seconds. Tap Turn on two-step sign-in. Save your ten recovery codes, and keep them somewhere safe. Download them, or write them down. Tick the box, then go to your account. You’re in! Now confirm your email. You need this before you post a job. Open the email from Pamsika and tap the button. Email confirmed. Open Your business. Add your business name. Creators see it instead of your own. Choose what kind of business you are. Say what you do in a few lines. Leave out phone numbers and emails: creators reply on Pamsika. Tap Save business details. Now add your logo. This is how creators see you, on every job you post. Go to Jobs and contracts and tap Post a job. Name the job clearly. Choose the kind of creator you need. Your business name is already filled in. Say what you need and when. Set a budget in kwacha, or leave it empty to ask for prices. Tap Post the job. Your job is live on the jobs board, with your logo and details. Creators send you proposals, and we email you when one arrives. Read each one and open their creator page. Next time, sign in with your password… …and the code from your app. Update your business details any time. Change your password or add a passkey in Security. Find the right creator. Join free at pamsika.com."
  },
  {
   "slug": "find-a-job",
