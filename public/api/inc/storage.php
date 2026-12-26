@@ -145,15 +145,15 @@ function new_storage_key(string $folder, string $ext): string
  * Check an uploaded image and re-encode it to WebP at two sizes.
  * @return array{ok:bool, error?:string, full?:string, thumb?:string, width?:int, height?:int}
  */
-function process_image(string $tmpPath, int $fullEdge = 2000, int $thumbEdge = 720): array
+function process_image(string $tmpPath, int $fullEdge = 2000, int $thumbEdge = 720, int $minW = 400, int $minH = 300): array
 {
     $size = @getimagesize($tmpPath);
     if (!$size || !isset(UPLOAD_IMAGE_TYPES[$size['mime'] ?? ''])) {
         return ['ok' => false, 'error' => 'Upload a JPG, PNG or WebP image.'];
     }
     [$w, $h] = $size;
-    if ($w < 400 || $h < 300) {
-        return ['ok' => false, 'error' => 'This image is too small to show well. Upload one at least 1200 pixels wide.'];
+    if ($w < $minW || $h < $minH) {
+        return ['ok' => false, 'error' => $minW < 400 ? "This image is too small. Upload one at least {$minW} pixels across." : 'This image is too small to show well. Upload one at least 1200 pixels wide.'];
     }
     if ($w * $h > UPLOAD_IMAGE_MAX_PIXELS) {
         return ['ok' => false, 'error' => 'This image has too many pixels. Export it at 6000 pixels wide or less.'];

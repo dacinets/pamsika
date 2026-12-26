@@ -248,3 +248,10 @@ a.acct-tile:hover{border-color:var(--color-brand-accent)}
   .ms-back{display:grid}
   .ms-msg{max-width:90%}
 }
+/* Business profile: a live preview of the card creators see on the business's jobs. */
+.be-preview{margin:0 0 24px}
+.be-preview figcaption{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--text-muted);margin-bottom:10px}
+.be-preview .jd-biz{margin:0}
+.be-logo>img{object-fit:contain;background:#fff;padding:6px}
+.be-logo>span{background:rgba(var(--fg-rgb),.06);color:var(--text-secondary)}
+.acct-card .helper a{color:var(--text-brand);text-decoration:underline;text-underline-offset:3px}

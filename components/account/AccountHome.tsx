@@ -1,6 +1,6 @@
 'use client';
 import {useEffect,useState} from 'react';
-import {ArrowUpRight,BadgeCheck,Briefcase,Images,MessagesSquare,LayoutDashboard,LogOut,MailWarning,ShieldCheck} from 'lucide-react';
+import {ArrowUpRight,BadgeCheck,Briefcase,Building2,Images,MessagesSquare,LayoutDashboard,LogOut,MailWarning,ShieldCheck} from 'lucide-react';
 import {accountApi,AccountError,getSession,type AccountSession} from '@/lib/account';
 import {Notice} from './Shell';
 
@@ -23,6 +23,7 @@ export function AccountHome(){
    <a className="acct-tile" href="/account/messages/"><MessagesSquare size={22} aria-hidden/><b>Messages</b><span>Conversations about jobs, with their contracts</span></a>
    <a className="acct-tile" href="/account/jobs/"><Briefcase size={22} aria-hidden/><b>Jobs and contracts</b><span>{a.roles.includes('organisation')?'Post a job and compare proposals':'Your proposals and contracts'}</span></a>
    <a className="acct-tile" href="/account/security/"><ShieldCheck size={22} aria-hidden/><b>Security</b><span>{[a.totp&&'Authenticator app',a.passkeys&&`${a.passkeys} passkey${a.passkeys>1?'s':''}`].filter(Boolean).join(' · ')} · {a.recoveryCodesLeft} recovery codes</span></a>
+   {a.roles.includes('organisation')&&<a className="acct-tile" href="/account/business/"><Building2 size={22} aria-hidden/><b>Your business</b><span>Name, logo and the details creators see on your jobs</span></a>}
    {a.roles.includes('creator')?<><a className="acct-tile" href="/account/profile/"><BadgeCheck size={22} aria-hidden/><b>Your creator page</b><span>Headline, disciplines, bio and links</span></a>
     <a className="acct-tile" href="/account/work/"><Images size={22} aria-hidden/><b>Your work</b><span>Add images, audio and video links for review</span></a></>
    :<a className="acct-tile is-soon" href="/account/profile/"><BadgeCheck size={22} aria-hidden/><b>Show your work too</b><span>Set up a free creator page alongside your organisation.</span></a>}

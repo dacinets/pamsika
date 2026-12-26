@@ -6,14 +6,17 @@ import {DISCIPLINES,needSession,type Job} from './shared';
 
 /** Post a job, or edit one (?id=). Contact details are refused: creators reply on Pamsika. */
 export function JobForm(){
- const [id,setId]=useState<number|null>(null),[ready,setReady]=useState(false),[verified,setVerified]=useState(true);
+ const [id,setId]=useState<number|null>(null),[ready,setReady]=useState(false),[verified,setVerified]=useState(true),[fromBusiness,setFromBusiness]=useState(false);
  const [f,setF]=useState({title:'',description:'',discipline:DISCIPLINES[0],budgetType:'fixed',budgetMin:'',budgetMax:'',location:'',remote:true,deadline:'',orgName:''});
  const [errors,setErrors]=useState<Record<string,string>>({}),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  useEffect(()=>{(async()=>{
   const s=await needSession(location.pathname+location.search);if(!s)return;setVerified(!!s.account?.emailVerified);
   const q=new URLSearchParams(location.search),jid=Number(q.get('id'));
   if(jid){const r=await accountApi<{job:Job}>(`/api/market/jobs.php?id=${jid}`);const j=r.job;setId(jid);setF({title:j.title,description:j.description,discipline:j.discipline,budgetType:j.budgetType,budgetMin:j.budgetMin?String(j.budgetMin):'',budgetMax:j.budgetMax?String(j.budgetMax):'',location:j.location,remote:j.remote,deadline:j.deadline??'',orgName:j.client})}
-  else{const d=q.get('discipline');if(d&&DISCIPLINES.includes(d))setF(x=>({...x,discipline:d}))}
+  else{const d=q.get('discipline');if(d&&DISCIPLINES.includes(d))setF(x=>({...x,discipline:d}))
+   /* New jobs start with the name from the business details, if they've been filled in. */
+   const b=await accountApi<{business:{saved:boolean;name:string}}>('/api/business/profile.php').catch(()=>null);
+   if(b?.business.saved){setFromBusiness(true);setF(x=>x.orgName?x:{...x,orgName:b.business.name})}}
   setReady(true);
  })().catch(e=>setError(e instanceof AccountError?e.message:'Jobs run on the Pamsika server and are not reachable from here.'))},[]);
  if(!ready)return <p className="acct-wait" role="status">{error||'Loading…'}</p>;
@@ -28,7 +31,7 @@ export function JobForm(){
   <div className="form-field"><label htmlFor="jf-title">Job title</label><input id="jf-title" maxLength={140} value={f.title} onChange={set('title')} placeholder="Product photos for a new juice range" aria-invalid={!!errors.title}/>{err('title')}</div>
   <div className="form-grid">
    <div className="form-field"><label htmlFor="jf-disc">Discipline</label><select id="jf-disc" value={f.discipline} onChange={set('discipline')}>{DISCIPLINES.map(d=><option key={d}>{d}</option>)}</select>{err('discipline')}</div>
-   <div className="form-field"><label htmlFor="jf-org">Organisation (optional)</label><input id="jf-org" maxLength={120} value={f.orgName} onChange={set('orgName')} placeholder="Shown instead of your name"/></div>
+   <div className="form-field"><label htmlFor="jf-org">Organisation (optional)</label><input id="jf-org" maxLength={120} value={f.orgName} onChange={set('orgName')} placeholder="Shown instead of your name"/><p className="helper">{fromBusiness?<>From <a href="/account/business/">your business details</a>.</>:<>Add a logo and description in <a href="/account/business/">your business details</a>.</>}</p></div>
   </div>
   <div className="form-field"><label htmlFor="jf-desc">What you need</label><textarea id="jf-desc" rows={8} maxLength={8000} value={f.description} onChange={set('description')} aria-invalid={!!errors.description} placeholder={'What the work is for and who will see it.\nWhat you will receive (files, sizes, how many).\nAnything the creator must know: brand, language, places, timing.'}/><p className="helper">Please don’t add phone numbers or emails. Creators reply to you on Pamsika.</p>{err('description')}</div>
   <fieldset className="jf-budget"><legend>Budget (Malawi kwacha)</legend>

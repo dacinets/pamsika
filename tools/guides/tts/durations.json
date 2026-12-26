@@ -318,5 +318,45 @@
 "Your next client is posting now. Find open jobs at pamsika.com.": {
 "f": "wav/c9800f851c.wav",
 "d": 4.61
+},
+"Open \u201cYour business\u201d": {
+"f": "wav/3a3949227c.wav",
+"d": 1.09
+},
+"Choose what kind of business you are": {
+"f": "wav/1000c99aac.wav",
+"d": 1.73
+},
+"Say what you do in a few lines. Leave out phone numbers and emails: creators reply on Pamsika.": {
+"f": "wav/bca15a449a.wav",
+"d": 6.08
+},
+"Tap \u201cSave business details\u201d": {
+"f": "wav/53dc616a16.wav",
+"d": 1.58
+},
+"Now add your logo": {
+"f": "wav/335834456e.wav",
+"d": 1.17
+},
+"This is how creators see you, on every job you post.": {
+"f": "wav/11cfef5e0d.wav",
+"d": 3.22
+},
+"Go to \u201cJobs and contracts\u201d and tap \u201cPost a job\u201d": {
+"f": "wav/df5b45a054.wav",
+"d": 3.01
+},
+"Your business name is already filled in": {
+"f": "wav/a2c74b1d47.wav",
+"d": 1.9
+},
+"Your job is live on the jobs board, with your logo and details.": {
+"f": "wav/20fd0a1df6.wav",
+"d": 3.99
+},
+"Update your business details any time": {
+"f": "wav/369e3015a4.wav",
+"d": 2.05
 }
 }
