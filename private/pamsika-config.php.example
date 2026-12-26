@@ -68,9 +68,14 @@ return [
     ],
 
     // Built but switched off. While off, clients pay creators directly and mark contracts paid.
+    // Payments go live only when an admin switches them on in Admin > Payments AND the keys below are set.
+    // 'enabled' and 'fee_percent' are just the starting values for that switch.
     'payments' => [
         'enabled' => false,
         'fee_percent' => 0,
+        'provider' => 'paychangu',
+        'paychangu_secret_key' => '',       // PayChangu dashboard > Settings > API keys (use the test key first)
+        'paychangu_webhook_secret' => '',   // PayChangu dashboard > Webhooks; set the URL to https://<domain>/api/payments/webhook.php
     ],
 
     'security' => [

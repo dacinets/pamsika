@@ -65,7 +65,7 @@ if ($action === 'offer') {
     }
     $p = db()->prepare('SELECT id FROM proposals WHERE job_id = ? AND creator_id = ?');
     $p->execute([$t['job_id'], $t['creator_id']]);
-    $fee = (float)(pamsika_config()['payments']['fee_percent'] ?? 0);
+    $fee = payments_enabled() ? payments_fee_percent() : 0.0;
     db()->prepare("INSERT INTO contracts (job_id, proposal_id, thread_id, client_id, creator_id, title, scope, amount, currency, due_date, status, payment_status, fee_percent, offered_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'MWK', ?, 'offered', 'not_collected', ?, ?, ?)")
         ->execute([$t['job_id'], $p->fetchColumn() ?: null, $t['id'], $uid, $t['creator_id'], $title, $scope, $amount, $due, payments_enabled() ? $fee : 0, $now, $now]);
     $id = (int)db()->lastInsertId();
@@ -107,8 +107,11 @@ switch ($action) {
             json_response(403, ['error' => 'Only the creator can accept this offer.']);
         }
         $payout = mb_substr(trim((string)($in['payoutNote'] ?? '')), 0, 300, 'UTF-8');
-        if (!payments_enabled() && $payout === '') {
-            json_response(422, ['error' => 'Say how the client should pay you, for example “Airtel Money, registered name Chikondi Banda”.', 'errors' => ['payoutNote' => 'Add how you want to be paid.']]);
+        if ($payout === '') {
+            json_response(422, ['error' => 'Say how you want to be paid, for example “Airtel Money, registered name Chikondi Banda”.', 'errors' => ['payoutNote' => 'Add how you want to be paid.']]);
+        }
+        if (payments_enabled()) {
+            db()->prepare("UPDATE contracts SET payment_status = 'awaiting' WHERE id = ? AND payment_status = 'not_collected'")->execute([$c['id']]);
         }
         db()->prepare("UPDATE proposals SET status = 'hired', updated_at = ? WHERE job_id = ? AND creator_id = ?")->execute([$now, $c['job_id'], $c['creator_id']]);
         db()->prepare("UPDATE jobs SET status = 'filled', updated_at = ? WHERE id = ? AND status = 'open'")->execute([$now, $c['job_id']]);
@@ -137,12 +140,17 @@ switch ($action) {
             record_signal($uid, 'review', (int)$c['id'], $s, $review);
             $review = $s['masked'];
         }
+        if ($c['payment_status'] === 'held') {
+            db()->prepare("UPDATE contracts SET payment_status = 'release_due' WHERE id = ?")->execute([$c['id']]);
+            db()->prepare("UPDATE payments SET status = 'release_due', updated_at = ? WHERE contract_id = ? AND status = 'held'")->execute([$now, $c['id']]);
+        }
         $move('delivered|active', 'completed', ['completed_at' => $now, 'client_rating' => $rating, 'client_review' => $review ?: null], 'Contract completed. Thank you both.', "{$user['display_name']} closed the contract “{$c['title']}” as complete.");
     case 'mark_paid':
-        if (!$isClient || payments_enabled()) {
+        if (!$isClient) {
             json_response(403, ['error' => 'Only the client can record a direct payment.']);
         }
-        if (!in_array($c['status'], ['active', 'delivered', 'completed'], true) || $c['payment_status'] === 'paid_direct') {
+        // Contracts agreed while payments were off stay direct, even after payments are switched on.
+        if (!in_array($c['status'], ['active', 'delivered', 'completed'], true) || $c['payment_status'] !== 'not_collected') {
             json_response(409, ['error' => 'This contract cannot be marked paid now.']);
         }
         db()->prepare("UPDATE contracts SET payment_status = 'paid_direct', updated_at = ? WHERE id = ?")->execute([$now, $c['id']]);
@@ -156,6 +164,11 @@ switch ($action) {
         }
         if ($c['status'] !== 'offered' && $reason === '') {
             json_response(422, ['error' => 'Say why you are ending the contract.', 'errors' => ['reason' => 'Add a short reason.']]);
+        }
+        if ($c['payment_status'] === 'held') {
+            // The money goes back to the client. A person checks before it is refunded.
+            db()->prepare("UPDATE contracts SET payment_status = 'refund_due' WHERE id = ?")->execute([$c['id']]);
+            db()->prepare("UPDATE payments SET status = 'refund_due', updated_at = ? WHERE contract_id = ? AND status = 'held'")->execute([$now, $c['id']]);
         }
         $move('offered|active|delivered', 'cancelled', ['ended_at' => $now], ($isClient ? 'The client' : 'The creator') . ' ended the contract.' . ($reason ? " Reason: {$reason}" : ''), "{$user['display_name']} ended the contract “{$c['title']}”." . ($reason ? " Reason: {$reason}" : ''));
 }

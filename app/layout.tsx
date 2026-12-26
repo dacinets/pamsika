@@ -7,6 +7,7 @@ import './redesign.css';
 import './one-idea.css';
 import './home.css';
 import './account.css';
+import './legal.css';
 import './creators.css';
 import './adlab-lens.css';
 import './why.css';

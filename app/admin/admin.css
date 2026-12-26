@@ -160,3 +160,12 @@
 .admin-mod-buttons{display:flex;flex-wrap:wrap;gap:8px}
 .admin-mod-buttons .button{min-height:40px;padding:8px 14px;font-size:.85rem}
 .admin-danger{background:#c43838!important;border-color:#c43838!important;color:#fff!important}
+.admin-pay-switch{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:20px;margin-bottom:16px}
+.admin-pay-switch h2{font-size:1.2rem}
+.admin-pay-switch p{margin-top:6px;max-width:60ch}
+.admin-pay-controls{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.admin-pay-controls label{display:grid;gap:6px;font-size:.8rem;color:var(--text-secondary)}
+.admin-pay-controls label span{display:flex;gap:6px;align-items:center}
+.admin-pay-controls input,.admin-trust-list .admin-mod-actions input{min-height:40px;padding:8px 10px;border-radius:6px;border:1px solid rgba(var(--fg-rgb),.2);background:transparent;color:var(--text-primary)}
+.admin-pay-controls input{width:80px}
+.admin-pay-controls .button{min-height:40px;padding:8px 14px;font-size:.85rem}

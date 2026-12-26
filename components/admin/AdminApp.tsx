@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
-import {BarChart3,Inbox,ShieldAlert,ShieldCheck,LogOut,LockKeyhole,ArrowUpRight,Fingerprint} from 'lucide-react';
+import {BarChart3,Inbox,ShieldAlert,ShieldCheck,Wallet,LogOut,LockKeyhole,ArrowUpRight,Fingerprint} from 'lucide-react';
 import {Logo} from '@/components/brand/Logo';
 import {SiteLink} from '@/components/site/SiteLink';
 import {api,ApiError,setCsrf,type Session} from './api';
@@ -8,8 +8,9 @@ import {Overview} from './Overview';
 import {Leads} from './Leads';
 import {Moderation} from './Moderation';
 import {Trust} from './Trust';
+import {Payments} from './Payments';
 
-type Tab='overview'|'leads'|'moderation'|'trust';
+type Tab='overview'|'leads'|'moderation'|'trust'|'payments';
 export function AdminApp(){
  const [session,setSession]=useState<Session|null>(null);
  const [error,setError]=useState('');
@@ -25,7 +26,7 @@ export function AdminApp(){
    setSession({signedIn:false});
   }
  },[]);
- useEffect(()=>{void load();setTab(location.hash==='#leads'?'leads':location.hash==='#moderation'?'moderation':location.hash==='#trust'?'trust':'overview');},[load]);
+ useEffect(()=>{void load();setTab(location.hash==='#leads'?'leads':location.hash==='#moderation'?'moderation':location.hash==='#trust'?'trust':location.hash==='#payments'?'payments':'overview');},[load]);
  const switchTab=(next:Tab)=>{setTab(next);history.replaceState(null,'',next==='overview'?'#':`#${next}`);};
  const onExpired=useCallback(()=>setSession({signedIn:false}),[]);
 
@@ -42,10 +43,11 @@ export function AdminApp(){
     <button type="button" aria-current={tab==='leads'?'page':undefined} onClick={()=>switchTab('leads')}><Inbox size={16} aria-hidden/>Leads</button>
     <button type="button" aria-current={tab==='moderation'?'page':undefined} onClick={()=>switchTab('moderation')}><ShieldCheck size={16} aria-hidden/>Moderation</button>
     <button type="button" aria-current={tab==='trust'?'page':undefined} onClick={()=>switchTab('trust')}><ShieldAlert size={16} aria-hidden/>Trust</button>
+    <button type="button" aria-current={tab==='payments'?'page':undefined} onClick={()=>switchTab('payments')}><Wallet size={16} aria-hidden/>Payments</button>
    </nav>
    <div className="admin-user"><span>{session.email}</span><SiteLink className="admin-icon-button" href="/" target="_blank" rel="noopener" aria-label="Open website in a new tab"><ArrowUpRight size={16} aria-hidden/></SiteLink><button type="button" className="admin-icon-button" onClick={signOut} aria-label="Sign out"><LogOut size={16} aria-hidden/></button></div>
   </header>
-  <main className="admin-main" id="main">{tab==='overview'?<Overview onExpired={onExpired} onOpenLeads={()=>switchTab('leads')}/>:tab==='leads'?<Leads onExpired={onExpired}/>:tab==='moderation'?<Moderation onExpired={onExpired}/>:<Trust onExpired={onExpired}/>}</main>
+  <main className="admin-main" id="main">{tab==='overview'?<Overview onExpired={onExpired} onOpenLeads={()=>switchTab('leads')}/>:tab==='leads'?<Leads onExpired={onExpired}/>:tab==='moderation'?<Moderation onExpired={onExpired}/>:tab==='trust'?<Trust onExpired={onExpired}/>:<Payments onExpired={onExpired}/>}</main>
  </div>;
 }
 

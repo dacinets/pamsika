@@ -20,7 +20,7 @@ before(async()=>{
  dir=mkdtempSync(join(tmpdir(),'pamsika-api-'));
  const db=join(dir,'test.sqlite');
  execFileSync('php',['-r',`$p=new PDO('sqlite:${db}');$p->exec(file_get_contents('${join(root,'tools/dev-schema.sqlite.sql')}'));`]);
- writeFileSync(join(dir,'config.php'),`<?php return ['db'=>['driver'=>'sqlite','path'=>'${db}'],'app'=>['url'=>'${base}','hash_salt'=>'test-salt','secret_key'=>'${'ab'.repeat(32)}','allowed_origins'=>[]],'notify'=>['to'=>'','from'=>''],'mail'=>['log_only'=>true,'log_file'=>'${join(dir,'mail.log')}'],'storage'=>['driver'=>'local','local_dir'=>'${join(dir,'uploads')}'],'security'=>['enquiries_per_hour'=>100,'check_breached_passwords'=>false,'admin_requires_passkey'=>false,'rate_limit_scale'=>20]];`);
+ writeFileSync(join(dir,'config.php'),`<?php return ['db'=>['driver'=>'sqlite','path'=>'${db}'],'app'=>['url'=>'${base}','hash_salt'=>'test-salt','secret_key'=>'${'ab'.repeat(32)}','allowed_origins'=>[]],'notify'=>['to'=>'','from'=>''],'mail'=>['log_only'=>true,'log_file'=>'${join(dir,'mail.log')}'],'storage'=>['driver'=>'local','local_dir'=>'${join(dir,'uploads')}'],'payments'=>['enabled'=>false,'provider'=>'sandbox','fee_percent'=>0],'security'=>['enquiries_per_hour'=>100,'check_breached_passwords'=>false,'admin_requires_passkey'=>false,'rate_limit_scale'=>20]];`);
  server=spawn('php',['-S',`127.0.0.1:${port}`,'-t',join(root,'public')],{env:{...process.env,PAMSIKA_CONFIG:join(dir,'config.php')},stdio:'ignore'});
  for(let i=0;i<50;i++){try{await fetch(`${base}/api/health.php`);return}catch{await new Promise(r=>setTimeout(r,100))}}
  throw new Error('PHP server did not start');
@@ -355,6 +355,45 @@ test('messages hide contact details, reports open a case, and a person decides t
  assert.equal((await org.call('/api/market/messages.php',{threadId:tid,body:'Hello?'})).status,409,'banned members cannot receive messages');
  const uid=k.user.id;assert.equal((await m.call('/api/admin/trust.php',{userId:uid,outcome:'restore',note:'Appeal accepted.'})).status,200);
  assert.equal(JSON.parse(sql(`SELECT status FROM users WHERE id=${uid}`))[0].status,'active');
+});
+
+test('payments stay off until an admin switches them on, then money is held and paid out',async()=>{
+ const {org,cr,job}=await market('pay');
+ const {data:{threadId:tid}}=await cr.call('/api/market/proposals.php',{jobId:job.id,coverLetter:letter,amount:100000,days:5});
+ const off=await org.call('/api/market/contracts.php',{action:'offer',threadId:tid,scope:'Ten edited photos for the launch posters.',amount:100000});
+ await cr.call('/api/market/contracts.php',{action:'accept',id:off.data.contractId,payoutNote:'Airtel Money, Test Creator'});
+ assert.equal((await org.call('/api/market/pay.php',{contractId:off.data.contractId})).data.code,'payments_off');
+ const m=await admin();
+ const s0=(await m.call('/api/admin/payments.php')).data;assert.equal(s0.live,false);assert.equal(s0.providerReady,true);
+ assert.equal((await m.call('/api/admin/payments.php',{action:'settings',enabled:true,feePercent:50})).status,422);
+ assert.equal((await m.call('/api/admin/payments.php',{action:'settings',enabled:true,feePercent:10})).status,200);
+ try{
+  // The contract agreed while payments were off stays direct.
+  assert.equal((await org.call('/api/market/contracts.php',{action:'mark_paid',id:off.data.contractId})).status,200);
+  await org.call('/api/market/contracts.php',{action:'cancel',id:off.data.contractId,reason:'Starting a new contract.'});
+  const offer=await org.call('/api/market/contracts.php',{action:'offer',threadId:tid,scope:'Ten edited photos for the launch posters.',amount:100000});const id=offer.data.contractId;
+  await cr.call('/api/market/contracts.php',{action:'accept',id,payoutNote:'Airtel Money, Test Creator'});
+  const seenByClient=(await org.call(`/api/market/messages.php?t=${tid}`)).data.contract;
+  assert.equal(seenByClient.paymentStatus,'awaiting');assert.equal(seenByClient.payoutNote,null,'payout details are private once Pamsika pays out');
+  assert.equal((await cr.call(`/api/market/messages.php?t=${tid}`)).data.contract.creatorReceives,90000);
+  assert.equal((await org.call('/api/market/contracts.php',{action:'mark_paid',id})).status,409);
+  assert.equal((await cr.call('/api/market/pay.php',{contractId:id})).status,404,'only the client pays');
+  const start=await org.call('/api/market/pay.php',{contractId:id});assert.equal(start.status,201);assert.match(start.data.url,/sandbox=1/);
+  assert.equal((await org.call(`/api/market/pay.php?ref=${start.data.ref}`)).data.status,'held');
+  assert.equal((await post('/api/payments/webhook.php',{tx_ref:start.data.ref})).status,200,'a repeated webhook changes nothing');
+  assert.equal(JSON.parse(sql(`SELECT COUNT(*) AS n FROM messages WHERE thread_id=${tid} AND body LIKE '%held safely%'`))[0].n,1);
+  await org.call('/api/market/contracts.php',{action:'complete',id,rating:4});
+  const due=(await m.call('/api/admin/payments.php')).data.payments.find(p=>p.txRef===start.data.ref);
+  assert.equal(due.status,'release_due');assert.equal(due.payout,90000);assert.equal(due.fee,10000);
+  assert.equal((await m.call('/api/admin/payments.php',{action:'paid_out',paymentId:due.id})).status,422,'a reference is required');
+  assert.equal((await m.call('/api/admin/payments.php',{action:'paid_out',paymentId:due.id,reference:'AM-123'})).status,200);
+  assert.equal((await cr.call(`/api/market/messages.php?t=${tid}`)).data.contract.paymentStatus,'released');
+ }finally{await m.call('/api/admin/payments.php',{action:'settings',enabled:false,feePercent:0})}
+});
+
+test('legal drafts are linked from sign-up and kept out of search while they are drafts',()=>{
+ for(const page of ['terms','privacy']){const src=readFileSync(join(root,`app/(site)/legal/${page}/page.tsx`),'utf8');assert.match(src,/index:false/);assert.match(src,/LegalPage/)}
+ assert.match(readFileSync(join(root,'components/legal/LegalPage.tsx'),'utf8'),/Draft for legal review/);
 });
 
 test('private helpers are not web-accessible through Apache rules',()=>{

@@ -339,3 +339,33 @@ CREATE TABLE IF NOT EXISTS `trust_signals` (
   KEY `idx_signals_user` (`user_id`, `created_at`),
   KEY `idx_signals_case` (`case_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Payments (stage 5): built, switched off until an admin turns them on.
+CREATE TABLE IF NOT EXISTS `settings` (
+  `name` VARCHAR(64) NOT NULL,
+  `value` VARCHAR(255) NOT NULL,
+  `updated_by` BIGINT UNSIGNED NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`name`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `payments` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `contract_id` BIGINT UNSIGNED NOT NULL,
+  `provider` VARCHAR(20) NOT NULL,
+  `tx_ref` VARCHAR(64) NOT NULL,
+  `amount` INT UNSIGNED NOT NULL,
+  `fee` INT UNSIGNED NOT NULL DEFAULT 0,
+  `currency` CHAR(3) NOT NULL DEFAULT 'MWK',
+  `status` VARCHAR(16) NOT NULL DEFAULT 'started',
+  `provider_ref` VARCHAR(100) NULL,
+  `payout_ref` VARCHAR(120) NULL,
+  `paid_out_by` BIGINT UNSIGNED NULL,
+  `paid_out_at` DATETIME NULL,
+  `created_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_payment_ref` (`tx_ref`),
+  KEY `idx_payment_contract` (`contract_id`, `status`),
+  CONSTRAINT `fk_payment_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

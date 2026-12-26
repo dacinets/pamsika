@@ -113,16 +113,22 @@ function notify_thread(array $thread, int $senderId, string $subject, string $li
     send_mail($u['email'], $subject, "Hi " . explode(' ', $u['display_name'])[0] . ",\n\n{$line}\n\nReply on Pamsika: " . site_url('/account/messages/?t=' . $thread['id']) . "\n\nKeep messages and payment on Pamsika. It protects both of you if something goes wrong.\n\nThe Pamsika team\n");
 }
 
+require_once __DIR__ . '/payments.php';
+
+/** Payments through Pamsika are live (an admin switched them on and a provider is set up). */
 function payments_enabled(): bool
 {
-    return (bool)(pamsika_config()['payments']['enabled'] ?? false);
+    return payments_live();
 }
 
 function contract_public(array $c, int $viewer): array
 {
     return [
         'id' => (int)$c['id'], 'jobId' => (int)$c['job_id'], 'threadId' => (int)$c['thread_id'], 'title' => $c['title'], 'scope' => $c['scope'],
-        'amount' => (int)$c['amount'], 'currency' => $c['currency'], 'dueDate' => $c['due_date'], 'status' => $c['status'], 'paymentStatus' => $c['payment_status'], 'payoutNote' => $c['payout_note'] ?? null,
+        'amount' => (int)$c['amount'], 'currency' => $c['currency'], 'dueDate' => $c['due_date'], 'status' => $c['status'], 'paymentStatus' => $c['payment_status'],
+        // While payments are off the client needs the creator's payout details to pay them; once on, only the creator and Pamsika see them.
+        'payoutNote' => ((int)$c['client_id'] !== $viewer || $c['payment_status'] === 'not_collected' || $c['payment_status'] === 'paid_direct') ? ($c['payout_note'] ?? null) : null,
+        'feePercent' => (float)$c['fee_percent'], 'creatorReceives' => (int)$c['amount'] - fee_for((int)$c['amount'], (float)$c['fee_percent']),
         'role' => (int)$c['client_id'] === $viewer ? 'client' : 'creator', 'offeredAt' => $c['offered_at'], 'acceptedAt' => $c['accepted_at'],
         'deliveredAt' => $c['delivered_at'], 'completedAt' => $c['completed_at'], 'rating' => $c['client_rating'] !== null ? (int)$c['client_rating'] : null, 'review' => $c['client_review'],
         'counterpart' => $c['counterpart_name'] ?? null,

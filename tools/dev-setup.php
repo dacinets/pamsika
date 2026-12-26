@@ -20,6 +20,8 @@ file_put_contents($dir . '/config.php', "<?php\nreturn " . var_export([
     'notify' => ['to' => '', 'from' => ''],
     'mail' => ['log_only' => true, 'log_file' => $dir . '/mail.log'],
     'storage' => ['driver' => 'local', 'local_dir' => $dir . '/uploads', 'local_url' => '/uploads'],
+    // Local only: a fake payment provider so the payments flow can be tried without real money.
+    'payments' => ['enabled' => false, 'fee_percent' => 0, 'provider' => 'sandbox'],
     'security' => ['enquiries_per_hour' => 50, 'check_breached_passwords' => false, 'admin_requires_passkey' => true, 'rate_limit_scale' => 20],
 ], true) . ";\n");
 $now = gmdate('Y-m-d H:i:s');
