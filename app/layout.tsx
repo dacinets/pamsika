@@ -6,6 +6,7 @@ import './globals.css';
 import './redesign.css';
 import './one-idea.css';
 import './home.css';
+import './account.css';
 import './adlab-lens.css';
 import './why.css';
 import './case-study.css';

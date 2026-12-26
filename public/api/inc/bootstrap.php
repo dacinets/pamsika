@@ -149,6 +149,8 @@ function ip_hash(): string
  */
 function rate_limit(string $action, int $max, int $windowSeconds): bool
 {
+    // Tests and local development can raise every allowance at once.
+    $max *= max(1, (int)(pamsika_config()['security']['rate_limit_scale'] ?? 1));
     $pdo = db();
     $window = (int)floor(time() / $windowSeconds);
     $key = substr(hash('sha256', $action . '|' . ip_hash() . '|' . $window), 0, 40);
@@ -182,58 +184,24 @@ function audit(string $event, array $detail = []): void
 }
 
 /* ------------------------------------------------------------------------
- * Admin sessions
+ * Admin access
+ * Admins are ordinary accounts with is_admin set (see tools/create-admin.php).
+ * They sign in at /account/sign-in/ and, by default, must use a passkey.
  * --------------------------------------------------------------------- */
-
-function start_admin_session(): void
-{
-    if (session_status() === PHP_SESSION_ACTIVE) {
-        return;
-    }
-    $secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-    session_name($secure ? '__Host-pamsika_admin' : 'pamsika_admin');
-    session_set_cookie_params([
-        'lifetime' => 0,
-        'path' => '/',
-        'secure' => $secure,
-        'httponly' => true,
-        'samesite' => 'Strict',
-    ]);
-    ini_set('session.use_strict_mode', '1');
-    ini_set('session.gc_maxlifetime', '28800');
-    session_start();
-
-    // Idle timeout: 8 hours.
-    if (isset($_SESSION['seen']) && time() - (int)$_SESSION['seen'] > 28800) {
-        $_SESSION = [];
-        session_regenerate_id(true);
-    }
-    $_SESSION['seen'] = time();
-}
-
-function csrf_token(): string
-{
-    start_admin_session();
-    if (empty($_SESSION['csrf'])) {
-        $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    }
-    return $_SESSION['csrf'];
-}
 
 /** Gate for every admin endpoint. State-changing requests also need the CSRF header. */
 function require_admin(): array
 {
-    start_admin_session();
-    if (empty($_SESSION['admin'])) {
-        json_response(401, ['error' => 'Please sign in.']);
+    require_once __DIR__ . '/auth.php';
+    $user = session_user();
+    if (!$user || ($_SESSION['stage'] ?? '') !== 'full' || !$user['is_admin'] || $user['status'] !== 'active') {
+        json_response(401, ['error' => 'Please sign in with an admin account.', 'code' => 'signed_out']);
     }
-    $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
-    if ($method !== 'GET') {
-        require_same_origin();
-        $sent = $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
-        if (!is_string($sent) || !hash_equals(csrf_token(), $sent)) {
-            json_response(403, ['error' => 'Your session expired. Refresh the page and try again.']);
-        }
+    if (admin_requires_passkey() && ($_SESSION['mfa'] ?? '') !== 'passkey') {
+        json_response(403, ['error' => 'The dashboard needs a passkey sign-in. Add a passkey in your account security, then sign in with it.', 'code' => 'passkey_required']);
     }
-    return $_SESSION['admin'];
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
+        require_csrf();
+    }
+    return ['id' => (int)$user['id'], 'email' => $user['email'], 'name' => $user['display_name']];
 }

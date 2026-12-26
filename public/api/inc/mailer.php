@@ -67,3 +67,40 @@ function notify_new_enquiry(array $d, string $reference): void
         error_log('Pamsika: lead notification failed: ' . $e->getMessage());
     }
 }
+
+/**
+ * Account email (confirmations, resets, sign-in alerts). Uses Brevo's HTTP API
+ * when mail.brevo_api_key is set, so codes and links don't land in spam; falls
+ * back to PHP mail() otherwise. In development (mail.log_only) it only logs.
+ */
+function send_mail(string $to, string $subject, string $text): bool
+{
+    $cfg = pamsika_config()['mail'] ?? [];
+    $from = $cfg['from'] ?? (pamsika_config()['notify']['from'] ?? '');
+    if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
+        return false;
+    }
+    if (!empty($cfg['log_only']) || !filter_var($from, FILTER_VALIDATE_EMAIL)) {
+        error_log("Pamsika mail (not sent) to {$to}: {$subject}\n{$text}");
+        if (!empty($cfg['log_file'])) {
+            @file_put_contents($cfg['log_file'], json_encode(['to' => $to, 'subject' => $subject, 'text' => $text]) . "\n", FILE_APPEND);
+        }
+        return false;
+    }
+    $clean = static fn(string $v): string => trim(preg_replace('/[\r\n]+/', ' ', $v) ?? '');
+    if (!empty($cfg['brevo_api_key']) && function_exists('curl_init')) {
+        $ch = curl_init('https://api.brevo.com/v3/smtp/email');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 8, CURLOPT_POST => true,
+            CURLOPT_HTTPHEADER => ['api-key: ' . $cfg['brevo_api_key'], 'Content-Type: application/json', 'Accept: application/json'],
+            CURLOPT_POSTFIELDS => json_encode(['sender' => ['name' => 'Pamsika', 'email' => $from], 'to' => [['email' => $to]], 'subject' => $clean($subject), 'textContent' => $text])]);
+        curl_exec($ch);
+        $ok = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE) < 300;
+        curl_close($ch);
+        if (!$ok) {
+            error_log('Pamsika: Brevo send failed');
+        }
+        return $ok;
+    }
+    $headers = ['From: Pamsika <' . $from . '>', 'MIME-Version: 1.0', 'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: 8bit'];
+    return @mail($to, '=?UTF-8?B?' . base64_encode($clean($subject)) . '?=', $text, implode("\r\n", $headers), '-f' . $from);
+}

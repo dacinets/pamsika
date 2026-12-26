@@ -1,6 +1,6 @@
 'use client';
 import {useCallback,useEffect,useState} from 'react';
-import {BarChart3,Inbox,LogOut,LockKeyhole,ArrowUpRight} from 'lucide-react';
+import {BarChart3,Inbox,LogOut,LockKeyhole,ArrowUpRight,Fingerprint} from 'lucide-react';
 import {Logo} from '@/components/brand/Logo';
 import {SiteLink} from '@/components/site/SiteLink';
 import {api,ApiError,setCsrf,type Session} from './api';
@@ -10,20 +10,26 @@ import {Leads} from './Leads';
 export function AdminApp(){
  const [session,setSession]=useState<Session|null>(null);
  const [error,setError]=useState('');
+ const [gate,setGate]=useState<'signed_out'|'passkey_required'>('signed_out');
  const [tab,setTab]=useState<'overview'|'leads'>('overview');
 
  const load=useCallback(async()=>{
   try{const s=await api<Session>('session.php');if(s.csrf)setCsrf(s.csrf);setSession(s);setError('');}
-  catch(e){setError(e instanceof ApiError&&e.status===503?'The dashboard can’t reach its database. Check the private config file on the server.':'The dashboard API isn’t reachable. It runs on the Bluehost server, not in local `next dev`.');setSession({signedIn:false});}
+  catch(e){
+   const status=e instanceof ApiError?e.status:0;
+   setGate(e instanceof ApiError&&e.code==='passkey_required'?'passkey_required':'signed_out');
+   setError(status===401||status===403?'':status===503?'The dashboard can’t reach its database. Check the private config file on the server.':'The dashboard API isn’t reachable. It runs on the Bluehost server, not in local `next dev`.');
+   setSession({signedIn:false});
+  }
  },[]);
  useEffect(()=>{void load();setTab(location.hash==='#leads'?'leads':'overview');},[load]);
  const switchTab=(next:'overview'|'leads')=>{setTab(next);history.replaceState(null,'',next==='leads'?'#leads':'#');};
  const onExpired=useCallback(()=>setSession({signedIn:false}),[]);
 
  if(!session)return <main className="admin-loading" role="status">Loading dashboard…</main>;
- if(!session.signedIn)return <Login onSignedIn={s=>{if(s.csrf)setCsrf(s.csrf);setSession(s)}} notice={error}/>;
+ if(!session.signedIn)return <SignInGate gate={gate} notice={error}/>;
 
- async function signOut(){try{await api('logout.php',{method:'POST'})}finally{setSession({signedIn:false})}}
+ async function signOut(){try{await api('logout.php',{method:'POST'})}finally{location.assign('/account/sign-in/?next=/admin/')}}
 
  return <div className="admin-shell">
   <header className="admin-top glass">
@@ -38,17 +44,15 @@ export function AdminApp(){
  </div>;
 }
 
-function Login({onSignedIn,notice}:{onSignedIn:(s:Session)=>void;notice:string}){
- const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[busy,setBusy]=useState(false),[error,setError]=useState('');
- async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');try{onSignedIn(await api<Session>('login.php',{method:'POST',body:{email,password}}))}catch(err){setError(err instanceof Error?err.message:'Sign-in failed.')}finally{setBusy(false)}}
- return <main className="admin-login-wrap" id="main"><form className="admin-login glass" onSubmit={submit}>
+/** Admins sign in like everyone else, with two steps. The dashboard also needs a passkey sign-in. */
+function SignInGate({gate,notice}:{gate:'signed_out'|'passkey_required';notice:string}){
+ const passkey=gate==='passkey_required';
+ return <main className="admin-login-wrap" id="main"><div className="admin-login glass">
   <Logo width={140}/>
-  <h1><LockKeyhole size={20} aria-hidden/>Dashboard sign in</h1>
-  <p className="admin-muted">Analytics and enquiries for the Pamsika website.</p>
+  <h1>{passkey?<Fingerprint size={20} aria-hidden/>:<LockKeyhole size={20} aria-hidden/>}{passkey?'Passkey needed':'Dashboard sign in'}</h1>
+  <p className="admin-muted">{passkey?'You are signed in, but the dashboard needs a sign-in with your passkey. Add one on your security page if you have not yet, then sign in again with it.':'Analytics and enquiries for the Pamsika website. Sign in with your Pamsika account and its second step.'}</p>
   {notice&&<p className="admin-alert" role="status">{notice}</p>}
-  {error&&<p className="admin-alert" role="alert">{error}</p>}
-  <label htmlFor="admin-email">Email</label><input id="admin-email" type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/>
-  <label htmlFor="admin-password">Password</label><input id="admin-password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/>
-  <button className="button button-primary" type="submit" disabled={busy}>{busy?'Signing in…':'Sign in'}</button>
- </form></main>;
+  {passkey?<SiteLink className="button button-primary" href="/account/security/">Go to my security page</SiteLink>
+   :<SiteLink className="button button-primary" href="/account/sign-in/?next=/admin/">Sign in</SiteLink>}
+ </div></main>;
 }

@@ -21,15 +21,16 @@ return [
         'url' => 'https://pamsika.com',
         // Long random string. Generate with: php -r "echo bin2hex(random_bytes(32));"
         'hash_salt' => 'CHANGE-ME-64-HEX-CHARACTERS',
+        // A DIFFERENT long random string: encrypts authenticator-app secrets. Generate the same way.
+        // Never change it once accounts exist, or every authenticator app has to be set up again.
+        'secret_key' => 'CHANGE-ME-64-HEX-CHARACTERS',
         // Extra origins allowed to post forms (the site's own origin is always allowed).
         'allowed_origins' => ['https://pamsika.com', 'https://www.pamsika.com'],
     ],
 
-    // Dashboard sign-in at /admin/. Generate a hash with:
-    //   php tools/hash-password.php 'your-long-password'
-    'admins' => [
-        ['email' => 'you@pamsika.com', 'password_hash' => '$2y$10$REPLACE-WITH-GENERATED-HASH'],
-    ],
+    // Admins are accounts in the database now. Create the first one on the server with:
+    //   php tools/create-admin.php you@pamsika.com "Your Name"
+    // then sign in at /account/sign-in/, set up an authenticator app and add a passkey.
 
     // New-enquiry emails. "from" must be a mailbox on your Bluehost domain.
     'notify' => [
@@ -37,7 +38,19 @@ return [
         'from' => 'website@pamsika.com',
     ],
 
+    // Account emails (confirm email, reset password, new sign-in alerts).
+    // A Brevo API key (free plan: 300 emails a day) keeps them out of spam; without
+    // one, PHP mail() is used. "from" must be a sender you verified with Brevo.
+    'mail' => [
+        'from' => 'accounts@pamsika.com',
+        'brevo_api_key' => '',
+    ],
+
     'security' => [
         'enquiries_per_hour' => 6,
+        // Checks new passwords against known breaches (only 5 characters of a hash leave the server).
+        'check_breached_passwords' => true,
+        // The dashboard only opens after a passkey sign-in. Keep this true.
+        'admin_requires_passkey' => true,
     ],
 ];

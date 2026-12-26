@@ -1,12 +1,12 @@
 /** Thin client for the PHP admin API. Every write carries the session's CSRF token. */
-export class ApiError extends Error{constructor(message:string,public status:number){super(message)}}
+export class ApiError extends Error{constructor(message:string,public status:number,public code=''){super(message)}}
 let csrf='';
 export function setCsrf(token:string){csrf=token}
 export async function api<T>(path:string,init:{method?:'GET'|'POST';body?:unknown}={}):Promise<T>{
  const method=init.method??'GET';
  const response=await fetch(`/api/admin/${path}`,{method,credentials:'same-origin',headers:method==='POST'?{'Content-Type':'application/json','X-CSRF-Token':csrf}:undefined,body:init.body===undefined?undefined:JSON.stringify(init.body),signal:AbortSignal.timeout(20000)});
  let data:unknown=null;try{data=await response.json()}catch{/* empty */}
- if(!response.ok)throw new ApiError((data as {error?:string}|null)?.error||'Something went wrong. Please try again.',response.status);
+ if(!response.ok){const d=data as {error?:string;code?:string}|null;throw new ApiError(d?.error||'Something went wrong. Please try again.',response.status,d?.code??'')}
  return data as T;
 }
 export type Session={signedIn:boolean;email?:string;csrf?:string};

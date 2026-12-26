@@ -30,7 +30,9 @@ The site is plain files plus PHP, so it runs on any Bluehost shared (cPanel) pla
    - `db`: the database name, user and password from step 1 (host stays `localhost`).
    - `app.url`: your live address, e.g. `https://pamsika.com`.
    - `app.hash_salt`: a long random string. On your computer run `php -r "echo bin2hex(random_bytes(32));"`, or use any password generator for 64 characters.
-   - `admins`: your email and a password hash. Run `php tools/hash-password.php 'your-long-password'` locally and paste the `$2y$…` output. Add more entries for more people.
+   - `app.secret_key`: a second, different 64-character random string (same command). It encrypts authenticator-app secrets, so **never change it** once people have signed up, or every authenticator app has to be set up again.
+   - `mail`: put a [Brevo](https://www.brevo.com) API key in `brevo_key` (free plan, 300 emails a day) and a sender address you verified there in `from`. Sign-up, password reset and new-device emails go through it. Without a key the site falls back to Bluehost's own mail, which often lands in spam.
+   - `security.admin_requires_passkey`: leave `true`. Admins then need a passkey sign-in (fingerprint, face or screen lock) to open the dashboard.
    - `notify`: where new-enquiry emails go (`to`) and a mailbox on your domain to send from (`from`). Create the `from` mailbox in cPanel → Email Accounts so the mail isn't flagged as spam.
 4. Set its permissions to **600** (File Manager → Permissions).
 
@@ -53,7 +55,8 @@ cPanel → **SSL/TLS Status** → run AutoSSL for the domain (Bluehost's free ce
 ### 6. Check it works
 - `https://your-domain/api/health.php` should show `{"ok":true,…}`. A 503 means the config file or database details are wrong.
 - Send a test enquiry from **Start a campaign**. You should get a `PAM-…` reference and an email.
-- Sign in at `https://your-domain/admin/`. The enquiry appears under **Leads**; visits appear under **Analytics** within a minute (your own visits count unless your browser sends Do Not Track).
+- Create your admin account. In cPanel → **Terminal** (or over SSH), upload `tools/create-admin.php` to your home folder (not `public_html`) and run `PAMSIKA_CONFIG=~/private/pamsika-config.php php ~/create-admin.php you@example.com 'Your Name'`, then delete the file. It prints a one-time password. Sign in at `https://your-domain/account/sign-in/` with it, set up an authenticator app, save the recovery codes, add a passkey on the **Security** page, change the password there, then sign out and sign in again with the passkey.
+- Open `https://your-domain/admin/`. The enquiry appears under **Leads**; visits appear under **Analytics** within a minute (your own visits count unless your browser sends Do Not Track).
 - `https://your-domain/api/inc/bootstrap.php` must return **403**.
 
 ### 7. Tell search engines

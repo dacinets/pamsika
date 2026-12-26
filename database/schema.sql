@@ -66,3 +66,81 @@ CREATE TABLE IF NOT EXISTS `audit_log` (
   PRIMARY KEY (`id`),
   KEY `idx_audit_created` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ============================================================================
+-- Accounts (stage 2): creators, organisations and admins share one table.
+-- Every account must set up a second factor before it can do anything.
+-- ============================================================================
+CREATE TABLE IF NOT EXISTS `users` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `email` VARCHAR(254) NOT NULL,
+  `password_hash` VARCHAR(255) NOT NULL,
+  `display_name` VARCHAR(120) NOT NULL,
+  `is_creator` TINYINT(1) NOT NULL DEFAULT 0,
+  `is_org` TINYINT(1) NOT NULL DEFAULT 0,
+  `is_admin` TINYINT(1) NOT NULL DEFAULT 0,
+  `status` VARCHAR(16) NOT NULL DEFAULT 'active' COMMENT 'active, suspended or banned',
+  `email_verified_at` DATETIME NULL,
+  `totp_secret` VARCHAR(255) NULL COMMENT 'Encrypted with app.secret_key (libsodium secretbox)',
+  `totp_enabled_at` DATETIME NULL,
+  `totp_last_step` BIGINT NOT NULL DEFAULT 0 COMMENT 'Last accepted 30 s step; blocks code replay',
+  `session_version` INT UNSIGNED NOT NULL DEFAULT 1 COMMENT 'Bumped to sign out every device',
+  `terms_version` VARCHAR(16) NOT NULL,
+  `terms_accepted_at` DATETIME NOT NULL,
+  `last_login_at` DATETIME NULL,
+  `created_at` DATETIME NOT NULL,
+  `updated_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_users_email` (`email`),
+  KEY `idx_users_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `user_recovery_codes` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `code_hash` CHAR(64) NOT NULL,
+  `used_at` DATETIME NULL,
+  `created_at` DATETIME NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_recovery_user` (`user_id`),
+  CONSTRAINT `fk_recovery_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `user_passkeys` (
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `credential_id` VARCHAR(512) NOT NULL COMMENT 'base64url',
+  `public_key` TEXT NOT NULL COMMENT 'PEM',
+  `sign_count` BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  `label` VARCHAR(80) NOT NULL DEFAULT '',
+  `created_at` DATETIME NOT NULL,
+  `last_used_at` DATETIME NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_passkey_credential` (`credential_id`(255)),
+  KEY `idx_passkeys_user` (`user_id`),
+  CONSTRAINT `fk_passkey_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- One-time links: email confirmation and password reset. Only hashes are stored.
+CREATE TABLE IF NOT EXISTS `auth_tokens` (
+  `token_hash` CHAR(64) NOT NULL,
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `purpose` VARCHAR(20) NOT NULL,
+  `expires_at` DATETIME NOT NULL,
+  `used_at` DATETIME NULL,
+  `created_at` DATETIME NOT NULL,
+  PRIMARY KEY (`token_hash`),
+  KEY `idx_tokens_user` (`user_id`),
+  CONSTRAINT `fk_tokens_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Devices that have completed two-factor sign-in; a new one triggers an email.
+CREATE TABLE IF NOT EXISTS `user_devices` (
+  `user_id` BIGINT UNSIGNED NOT NULL,
+  `device_hash` CHAR(64) NOT NULL,
+  `label` VARCHAR(80) NOT NULL DEFAULT '',
+  `first_seen` DATETIME NOT NULL,
+  `last_seen` DATETIME NOT NULL,
+  PRIMARY KEY (`user_id`, `device_hash`),
+  CONSTRAINT `fk_devices_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
