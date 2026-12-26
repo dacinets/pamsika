@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Node scripts that film the guide videos (CommonJS, run by hand).
+    "tools/guides/**",
   ]),
   {
     // The site is a static export with no server components at request time:
