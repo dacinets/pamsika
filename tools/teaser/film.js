@@ -2,7 +2,7 @@
 // Open film.html?w=1920&h=1080 (or 1080x1920). The end card text lives in END below.
 const END = {eyebrow: 'Malawi’s creative market', main: 'Coming soon', url: 'pamsika.com', foot: 'Follow us for launch day'};
 const Q = new URLSearchParams(location.search);
-const W = +Q.get('w') || 1920, H = +Q.get('h') || 1080, V = H > W, S = Math.min(W, H) / 1080;
+const W = +Q.get('w') || 1920, H = +Q.get('h') || 1080, V = H > W, F45 = V && H / W < 1.5, S = Math.min(W, H) / 1080;
 const R = document.documentElement.style;
 R.setProperty('--w', W + 'px'); R.setProperty('--h', H + 'px'); R.setProperty('--s', S);
 const $ = id => document.getElementById(id);
@@ -74,21 +74,91 @@ drawHand();
   const R0 = (V ? W * .62 : H * .62);
   s._sun = el('circle', {cx: PX + (V ? 0 : R0 * .08), cy: PY - (V ? PH * .12 : 0), r: R0, fill: '#E3DCCD'}, g);
   s._dots = el('circle', {cx: PX - R0 * .55, cy: PY + R0 * .35, r: R0 * .42, fill: 'url(#dots)', opacity: .35}, g);
-  s._ring = el('circle', {cx: PX + R0 * .7, cy: PY - R0 * .55, r: R0 * .22, fill: 'none', stroke: C.orange, 'stroke-width': 10 * S}, g);
+  // a café cup with steam where the ring was (Thoko runs a café)
+  const cupX = V ? W * .87 : PX + R0 * .7, cupY = PY - R0 * (F45 ? .22 : V ? .5 : .52), cu = S * (V ? .72 : 1.1);
+  s._ring = el('g', {transform: `translate(${cupX} ${cupY}) scale(${cu})`, stroke: C.ink, 'stroke-width': 5, 'stroke-linejoin': 'round'}, g);
+  el('ellipse', {cx: 0, cy: 70, rx: 120, ry: 22, fill: '#F3EFE6'}, s._ring);
+  el('path', {d: 'M70 -10 C120 -10 120 50 66 46', fill: 'none', 'stroke-width': 12}, s._ring);
+  el('path', {d: 'M-80 -30 L80 -30 L66 60 C40 74 -40 74 -66 60 Z', fill: C.orange}, s._ring);
+  el('path', {d: 'M-74 6 L74 6', stroke: C.ink, 'stroke-width': 4, opacity: .5}, s._ring);
+  s._steam = [-34, 0, 34].map(x => el('path', {d: `M${x} -50 C${x - 18} -80 ${x + 18} -100 ${x} -130 C${x - 14} -152 ${x + 10} -170 ${x} -190`, fill: 'none', stroke: C.ink, 'stroke-width': 4, 'stroke-linecap': 'round', opacity: .55}, s._ring));
+  // jacaranda blossom (Lilongwe's December trees)
+  const jx = V ? -30 * S : W + 20 * S, jy = V ? H * .44 : -20 * S, jr = rng(9), jac = el('g', {}, g); s._jac = jac;
+  el('path', {d: V ? `M${jx} ${jy} C ${jx + 120 * S} ${jy - 30 * S}, ${jx + 170 * S} ${jy + 40 * S}, ${jx + 230 * S} ${jy + 10 * S}` : `M${jx} ${jy} C ${jx - 120 * S} ${jy + 60 * S}, ${jx - 200 * S} ${jy + 40 * S}, ${jx - 300 * S} ${jy + 120 * S}`, fill: 'none', stroke: '#4A2E22', 'stroke-width': 12 * S, 'stroke-linecap': 'round'}, jac);
+  for (let i = 0; i < 60; i++) { const f = jr(); const bx = V ? jx + f * 240 * S : jx - f * 310 * S, by = V ? jy + (jr() - .5) * 130 * S : jy + f * 120 * S + (jr() - .5) * 110 * S;
+    el('circle', {cx: bx, cy: by, r: (9 + jr() * 10) * S, fill: jr() < .5 ? '#8E7CC3' : '#A897DA', stroke: C.ink, 'stroke-width': 2 * S, opacity: .95}, jac); }
+  // a Lilongwe minibus passing behind (wide formats only)
+  if (!V) {
+    el('path', {d: `M${W * .64} ${H * .78 + 172 * S} L${W + 20} ${H * .78 + 172 * S}`, stroke: C.ink, 'stroke-width': 4 * S, 'stroke-dasharray': `${40 * S} ${22 * S}`, opacity: .5}, g);
+    const bus = el('g', {stroke: C.ink, 'stroke-width': 5, 'stroke-linejoin': 'round'}, g); s._bus = bus;
+    el('path', {d: 'M0 0 L300 0 C340 0 360 30 362 70 L364 140 L0 140 Z', fill: '#F3EFE6'}, bus);
+    el('rect', {x: 0, y: 84, width: 364, height: 26, fill: C.blue, stroke: 'none'}, bus);
+    for (let i = 0; i < 4; i++) el('rect', {x: 18 + i * 72, y: 18, width: 58, height: 46, rx: 6, fill: '#9CC3EE'}, bus);
+    el('path', {d: 'M310 18 C334 20 344 40 346 64 L310 64 Z', fill: '#9CC3EE'}, bus);
+    el('rect', {x: 40, y: -38, width: 150, height: 34, rx: 6, fill: C.ink}, bus);
+    const sign = el('text', {x: 115, y: -14, 'text-anchor': 'middle', fill: '#fff', stroke: 'none', 'font-family': 'Inter', 'font-weight': 800, 'font-size': 20, 'letter-spacing': 2}, bus); sign.textContent = 'AREA 25';
+    for (const x of [70, 290]) { el('circle', {cx: x, cy: 140, r: 30, fill: C.ink}, bus); el('circle', {cx: x, cy: 140, r: 11, fill: '#9CA3AF'}, bus); }
+  }
   // hand-drawn arrow for the note
   const ax = V ? W * .2 : W * .2, ay = V ? H * .17 : H * .55;
   s._arrow = el('path', {d: V ? `M${ax} ${ay} C ${ax + 10 * S} ${ay + 90 * S}, ${PX - PW * .55} ${ay + 120 * S}, ${PX - PW * .42} ${PY - PH * .38}` : `M${ax + 120 * S} ${ay + 40 * S} C ${ax + 260 * S} ${ay + 90 * S}, ${PX - PW * .9} ${ay + 40 * S}, ${PX - PW * .56} ${ay - 30 * S}`, fill: 'none', stroke: C.ink, 'stroke-width': 4.5 * S, 'stroke-linecap': 'round'}, g);
   s._arrowLen = s._arrow.getTotalLength();
   const note = document.createElement('div'); note.className = 'note'; note.id = 'noteA';
-  note.style.cssText = `position:absolute;font-size:${(V ? 64 : 60) * S}px;line-height:1;color:${C.ink};transform:rotate(-4deg);white-space:nowrap`;
+  note.style.cssText = `position:absolute;font-size:${(V ? 54 : 50) * S}px;line-height:1;color:${C.ink};transform:rotate(-4deg);white-space:nowrap`;
   note.innerHTML = 'How Malawi finds a creator:<br><span style="color:#FF7A00">step 1, ask around</span>';
   $('sA').insertBefore(note, $('phone'));
-  place(note, V ? W * .08 : W * .07, V ? H * .09 : H * .42);
+  place(note, V ? W * .07 : W * .06, V ? H * .075 : H * .13);
 })();
+// the business owner, Thoko: a sticker portrait whose face falls as the replies pile up
+const OWN = (function owner() {
+  const s = $('paperArt'), R0 = (V ? 125 : 205) * S, ox = V ? W * .8 : W * .2, oy = V ? H * .135 : H * .6;
+  const d = s.querySelector('defs'); const cp = el('clipPath', {id: 'ownClip'}, d); el('circle', {cx: 0, cy: 0, r: 230}, cp);
+  const g = el('g', {}, s); const k = R0 / 230;
+  const inner = el('g', {transform: `scale(${k})`, filter: 'url(#paperArtB)'}, g);
+  el('circle', {r: 236, fill: C.ink}, inner);
+  const c = el('g', {'clip-path': 'url(#ownClip)'}, inner);
+  el('circle', {r: 230, fill: C.blue}, c);
+  el('circle', {cx: -40, cy: -40, r: 260, fill: 'url(#dots)', opacity: .25}, c);
+  el('path', {d: 'M-210 300 C-200 170 -120 128 -60 122 L60 122 C120 128 200 170 210 300 Z', fill: C.orange, stroke: C.ink, 'stroke-width': 6}, c);
+  for (let i = 0; i < 5; i++) el('circle', {cx: -150 + i * 75, cy: 220, r: 18, fill: 'none', stroke: C.ink, 'stroke-width': 7}, c);
+  el('path', {d: 'M-34 60 L-34 132 C-10 146 10 146 34 132 L34 60 Z', fill: C.skin2, stroke: C.ink, 'stroke-width': 6}, c);
+  el('circle', {cx: 0, cy: -168, r: 78, fill: C.hair, stroke: C.ink, 'stroke-width': 6}, c);                  // puff
+  el('path', {d: 'M-60 -232 C-30 -248 30 -248 60 -232', fill: 'none', stroke: C.orange, 'stroke-width': 12, 'stroke-linecap': 'round'}, c); // headband
+  for (const sx of [-1, 1]) el('ellipse', {cx: sx * 88, cy: -16, rx: 17, ry: 26, fill: C.skin, stroke: C.ink, 'stroke-width': 6}, c);
+  el('ellipse', {cx: 0, cy: -26, rx: 88, ry: 106, fill: C.skin, stroke: C.ink, 'stroke-width': 6}, c);         // face
+  el('path', {d: 'M-90 -40 C-96 -110 -50 -140 0 -140 C50 -140 96 -110 90 -40 C70 -80 30 -100 0 -100 C-30 -100 -70 -80 -90 -40 Z', fill: C.hair, stroke: C.ink, 'stroke-width': 6}, c);
+  for (const sx of [-1, 1]) el('circle', {cx: sx * 90, cy: 26, r: 16, fill: 'none', stroke: C.orange, 'stroke-width': 7}, c);
+  el('ellipse', {cx: 0, cy: 40, rx: 70, ry: 50, fill: '#9CC3EE', opacity: .16}, c);                             // phone glow
+  const eyes = [-1, 1].map(sx => { const e = el('g', {transform: `translate(${sx * 34} -24)`}, c);
+    el('ellipse', {rx: 15, ry: 10, fill: '#F3EFE6'}, e); el('circle', {cx: 2, cy: 3, r: 7, fill: C.ink}, e);
+    const lid = el('rect', {x: -18, y: -14, width: 36, height: 0, fill: C.skin}, e);
+    const lash = el('path', {d: 'M-16 -2 C-8 -12 8 -12 16 -2', fill: 'none', stroke: C.ink, 'stroke-width': 4.5, 'stroke-linecap': 'round'}, e);
+    return {e, lid, lash, sx}; });
+  const brows = [-1, 1].map(sx => el('path', {fill: 'none', stroke: C.hair, 'stroke-width': 8, 'stroke-linecap': 'round'}, c));
+  el('path', {d: 'M-2 -8 C-8 12 -14 20 -8 24 C-2 27 6 27 11 23', fill: 'none', stroke: C.skin2, 'stroke-width': 5, 'stroke-linecap': 'round'}, c);
+  const mouth = el('path', {fill: 'none', stroke: '#4A1C17', 'stroke-width': 6, 'stroke-linecap': 'round'}, c);
+  const tag = document.createElement('div');
+  tag.style.cssText = `position:absolute;font:700 ${(V ? 19 : 22) * S}px/1 Inter;letter-spacing:.14em;text-transform:uppercase;background:${C.ink};color:#fff;padding:${10 * S}px ${16 * S}px;border-radius:${6 * S}px;white-space:nowrap`;
+  tag.innerHTML = `<span style="color:${C.orange}">Thoko</span> · runs a café`; $('sA').insertBefore(tag, $('phone'));
+  place(tag, ox, oy + R0 + 6 * S, .5, 0);
+  return {g, ox, oy, eyes, brows, mouth, tag};
+})();
+function renderOwner(t) {
+  const pop = eBack(P(t, -.35, .1)), out = P(t, 5.5, 5.9);
+  OWN.g.setAttribute('transform', `translate(${OWN.ox} ${OWN.oy}) scale(${pop * (1 - .2 * out)})`); OWN.g.style.opacity = 1 - out;
+  OWN.tag.style.opacity = P(t, -.1, .2) * (1 - out);
+  const w = eIO(P(t, 3.3, 4.6));                       // 0 hopeful -> 1 worn out
+  const blink = [1.3, 3.0, 5.0].some(b => t > b && t < b + .13);
+  OWN.eyes.forEach(o => { const h = blink ? 26 : lerp(0, 11, w); o.lid.setAttribute('height', h); o.lash.setAttribute('transform', `translate(0 ${h})`); });
+  OWN.brows.forEach((b, i) => { const sx = i ? 1 : -1, inn = lerp(-58, -54, w) - 10 * w, outr = lerp(-58, -48, w);
+    b.setAttribute('d', `M${sx * 16} ${inn} Q${sx * 34} ${lerp(-66, -56, w)} ${sx * 54} ${outr}`); });
+  const curve = lerp(16, -5, w), wid = lerp(28, 20, w);
+  OWN.mouth.setAttribute('d', `M${-wid} 50 Q0 ${50 + curve} ${wid} 50`);
+}
 // chat
 const ME = 'Anyone know a good videographer? Need one by Friday, please!';
-const REPLIES = [[3.30, 'Chikondi', 'Ask my cousin, he has a camera'], [3.80, 'Mphatso', 'There’s a guy from church'], [4.28, 'Grace', 'I’ll forward your number to someone'], [4.72, 'Tawonga', 'Try the Blantyre group?'], [5.12, 'Kelvin', 'He moved to Joburg I think']];
-const NAMECOL = ['#005ABD', '#B85600', '#0F7B5F', '#8A3FB0', '#B0304A'];
+const REPLIES = [[2.30, 'Chikondi', 'Ask my cousin, he has a camera'], [2.75, 'Mphatso', 'There’s a guy from church'], [3.20, 'Esther', 'What’s the budget?'], [3.65, 'Grace', 'I’ll forward your number to someone'], [4.10, 'Tawonga', 'Try the Blantyre group?'], [4.55, 'Lusungu', 'Following'], [5.00, 'Kelvin', 'He moved to Joburg I think']];
+const NAMECOL = ['#005ABD', '#B85600', '#0F7B5F', '#8A3FB0', '#B0304A', '#005ABD', '#B85600'];
 const msgs = $('msgs');
 const meB = document.createElement('div'); meB.className = 'bub me'; meB.innerHTML = ME + '<small>09:14</small>'; msgs.appendChild(meB);
 const repB = REPLIES.map(([t, n, m], i) => { const b = document.createElement('div'); b.className = 'bub'; b.innerHTML = `<b style="color:${NAMECOL[i]}">${n}</b>${m}`; msgs.appendChild(b); return b; });
@@ -106,9 +176,9 @@ const flies = FLY.map(([m, n, k], i) => {
 });
 function layoutArrow() {
   const art = $('paperArt'), n = $('noteA').getBoundingClientRect();
-  const a = V ? [n.left + n.width * .55, n.bottom + 14 * S] : [n.left + n.width * .45, n.bottom + 22 * S];
-  const b = V ? [PX - PW * .52, PY - PH * .3] : [PX - PW * .58, PY + PH * .1];
-  const c1 = V ? [a[0] - 20 * S, a[1] + 120 * S] : [a[0] - 10 * S, a[1] + 150 * S], c2 = V ? [b[0] - 120 * S, b[1] - 60 * S] : [b[0] - 170 * S, b[1] + 10 * S];
+  const a = V ? [n.left + n.width * .4, n.bottom + 14 * S] : [n.right + 14 * S, n.top + n.height * .72];
+  const b = V ? [PX - PW * .52, PY - PH * .3] : [PX - PW * .56, n.top + n.height * .72 + 40 * S];
+  const c1 = V ? [a[0] - 20 * S, a[1] + 120 * S] : [a[0] + 50 * S, a[1] - 30 * S], c2 = V ? [b[0] - 120 * S, b[1] - 60 * S] : [b[0] - 60 * S, b[1] - 10 * S];
   art._arrow.setAttribute('d', `M${a} C${c1} ${c2} ${b} M${b[0] - 26 * S} ${b[1] - 18 * S} L${b} L${b[0] - 30 * S} ${b[1] + 18 * S}`);
   art._arrowLen = art._arrow.getTotalLength();
 }
@@ -136,22 +206,25 @@ function renderA(t) {
   const push = 1 + .05 * eIO(P(t, 0, 9));
   $('sA').style.transform = `scale(${push})`;
   // phone rises in, then shakes as replies pile up
-  const up = eOut(P(t, .1, 1.1));
+  const up = eOut(P(t, -.45, .35));
   const shake = Math.pow(P(t, 6.3, 8.7), 2) * 10 * S;
   const sx = Math.sin(t * 61) * shake, sy = Math.cos(t * 47) * shake * .6, sr = Math.sin(t * 37) * shake * .12;
   phone.style.transform = `translate(${PX - PW / 2 + sx}px,${PY - PH / 2 + (1 - up) * H * .7 + sy}px) rotate(${-2 + sr + (1 - up) * 6}deg)`;
   // art
-  art._sun.setAttribute('r', (V ? W * .62 : H * .62) * (0.6 + .4 * eOut(P(t, 0, 1.2))));
-  art._ring.style.opacity = eOut(P(t, .6, 1.2)); art._dots.style.opacity = .35 * eOut(P(t, .4, 1.2));
-  const ap = eOut(P(t, 1.25, 1.9)); art._arrow.setAttribute('stroke-dasharray', `${art._arrowLen * ap} ${art._arrowLen}`);
-  const nA = $('noteA'); nA.style.clipPath = `inset(0 ${100 - 100 * eOut(P(t, .8, 1.5))}% 0 0)`;
+  art._sun.setAttribute('r', (V ? W * .62 : H * .62) * (0.9 + .1 * eOut(P(t, 0, .8))));
+  art._ring.style.opacity = eOut(P(t, .1, .5));
+  art._steam.forEach((p, i) => { p.setAttribute('stroke-dasharray', '40 30'); p.setAttribute('stroke-dashoffset', -((t * 60 + i * 23) % 70)); });
+  art._jac.style.opacity = P(t, 0, .4);
+  if (art._bus) { const bx = lerp(W + 40 * S, W * .7, eOut(P(t, .2, 2.6))) - Math.max(0, t - 2.6) * 22 * S, by = H * .78 + Math.sin(t * 14) * 1.5 * S; art._bus.setAttribute('transform', `translate(${bx} ${by}) scale(${S})`); } art._dots.style.opacity = .35 * eOut(P(t, 0, .6));
+  const ap = eOut(P(t, .35, .8)); art._arrow.setAttribute('stroke-dasharray', `${art._arrowLen * ap} ${art._arrowLen}`);
+  const nA = $('noteA'); nA.style.clipPath = `inset(0 ${100 - 100 * eOut(P(t, -.15, .4))}% 0 0)`;
   nA.style.opacity = 1 - P(t, 5.6, 6.1); art._arrow.style.opacity = 1 - P(t, 5.6, 6.1);
-  place($('hudA'), 64 * S, 56 * S); $('hudA').style.opacity = P(t, .3, .8);
+  place($('hudA'), 64 * S, 56 * S); $('hudA').style.opacity = P(t, 0, .4); renderOwner(t);
   // typing
-  const typ = P(t, .95, 2.55), n = Math.round(ME.length * typ), sent = t >= 2.72;
+  const typ = P(t, .1, 1.7), n = Math.round(ME.length * typ), sent = t >= 1.85;
   const inp = $('input');
   inp.innerHTML = sent || n === 0 ? '<span class="ph">Message</span>' : ME.slice(Math.max(0, n - 27), n) + '<span class="car"></span>';
-  meB.style.display = sent ? '' : 'none'; meB.style.transform = `scale(${lerp(.6, 1, eBack(P(t, 2.72, 3.05)))})`;
+  meB.style.display = sent ? '' : 'none'; meB.style.transform = `scale(${lerp(.6, 1, eBack(P(t, 1.85, 2.15)))})`;
   REPLIES.forEach(([t0], i) => { const b = repB[i]; b.style.display = t >= t0 ? '' : 'none'; b.style.transform = `scale(${lerp(.5, 1, eBack(P(t, t0, t0 + .3)))})`; });
   // replies burst out of the phone
   flies.forEach(f => {
@@ -174,7 +247,7 @@ function renderA(t) {
 }
 
 // ================= Scene C: the creator at night =================
-const CX = V ? W * .55 : W * .7, CY = V ? H * .66 : H * .56; // laptop screen centre
+const CX = V ? W * (F45 ? .62 : .55) : W * .7, CY = V ? H * (F45 ? .64 : .66) : H * .56; // laptop screen centre
 (function nightArt() {
   const s = $('nightArt'); s.setAttribute('viewBox', `0 0 ${W} ${H}`); const d = boilDefs(s, 2.6); boilers.push(s);
   const lg = el('linearGradient', {id: 'sky', x1: 0, y1: 0, x2: 0, y2: 1}, d); el('stop', {offset: 0, 'stop-color': '#0A1A3A'}, lg); el('stop', {offset: 1, 'stop-color': '#15294F'}, lg);
@@ -183,7 +256,7 @@ const CX = V ? W * .55 : W * .7, CY = V ? H * .66 : H * .56; // laptop screen ce
   const g = el('g', {filter: 'url(#nightArtB)', 'stroke-linejoin': 'round'}, s); s._g = g;
   const u = S; // unit
   // window with the city
-  const wx = V ? W * .1 : W * .57, wy = V ? H * .34 : H * .07, ww = V ? W * .8 : W * .36, wh = V ? H * .2 : H * .36;
+  const wx = V ? W * (F45 ? .42 : .1) : W * .57, wy = V ? H * (F45 ? .1 : .34) : H * .07, ww = V ? W * (F45 ? .5 : .8) : W * .36, wh = V ? H * (F45 ? .3 : .2) : H * .36;
   el('rect', {x: wx, y: wy, width: ww, height: wh, fill: 'url(#sky)', stroke: '#22345A', 'stroke-width': 10 * u}, g);
   el('circle', {cx: wx + ww * .8, cy: wy + wh * .22, r: 34 * u, fill: C.paper, opacity: .9}, g);
   const cr = rng(3); let bx = wx + 6 * u;
@@ -204,7 +277,7 @@ const CX = V ? W * .55 : W * .7, CY = V ? H * .66 : H * .56; // laptop screen ce
   el('path', {d: `M${lx - 70 * u} ${dy} L${lx + 50 * u} ${dy} M${lx} ${dy} L${lx - 30 * u} ${dy - 170 * u} L${lx + 30 * u} ${dy - 260 * u}`, stroke: '#2C3B60', 'stroke-width': 14 * u, fill: 'none', 'stroke-linecap': 'round'}, g);
   el('path', {d: `M${lx - 40 * u} ${dy - 210 * u} L${lx + 70 * u} ${dy - 300 * u} L${lx + 95 * u} ${dy - 215 * u} Z`, fill: C.orange, stroke: C.ink, 'stroke-width': 4 * u}, g);
   // plant
-  const px = V ? W * .12 : W * .47;
+  const px = V ? W * .12 : W * .33;
   el('rect', {x: px - 40 * u, y: dy - 80 * u, width: 80 * u, height: 82 * u, rx: 10 * u, fill: '#B85600'}, g);
   [[-60, -210, -20], [10, -250, 10], [55, -190, 35], [-25, -170, -40]].forEach(([x, y, r]) => el('ellipse', {cx: px + x * u * .5, cy: dy - 80 * u + y * u * .5, rx: 22 * u, ry: 70 * u, fill: '#1F6B52', transform: `rotate(${r} ${px + x * u * .5} ${dy - 80 * u + y * u * .5})`}, g));
   // laptop glow + laptop (back of the lid faces us slightly; screen visible over the shoulder)
@@ -218,33 +291,89 @@ const CX = V ? W * .55 : W * .7, CY = V ? H * .66 : H * .56; // laptop screen ce
   el('rect', {x: gx, y: CY - lh / 2 + 34 * u, width: 170 * u, height: 16 * u, rx: 8 * u, fill: '#111827'}, sc);
   th.forEach(([c, i, j]) => el('rect', {x: gx + i * (tw + 16 * u), y: gy + j * (thh + 16 * u), width: tw, height: thh, rx: 6 * u, fill: c}, sc));
   el('path', {d: `M${CX - lw / 2 - 60 * u} ${CY + lh / 2 + 4 * u} L${CX + lw / 2 + 60 * u} ${CY + lh / 2 + 4 * u} L${CX + lw / 2 + 20 * u} ${CY + lh / 2 + 26 * u} L${CX - lw / 2 - 20 * u} ${CY + lh / 2 + 26 * u} Z`, fill: '#3A4A6E'}, g);
-  // the creator, seen from behind, lit by the screen
-  const hx = V ? W * .36 : W * .55, hy = V ? H * .8 : H * .83, k = V ? 1.2 * u : 1.1 * u;
-  const p = el('g', {transform: `translate(${hx} ${hy}) scale(${k})`, stroke: C.ink, 'stroke-width': 5}, g); s._person = p;
-  el('path', {d: 'M-330 520 C-330 300 -260 190 -120 170 L120 170 C260 190 330 300 330 520 Z', fill: '#005ABD'}, p);       // shirt
-  el('path', {d: 'M140 180 C250 205 320 300 330 520', fill: 'none', stroke: '#4D93E6', 'stroke-width': 12, opacity: .8}, p);  // rim light
-  el('path', {d: 'M-60 110 L-62 190 C-30 215 30 215 62 190 L60 110 Z', fill: C.skin2}, p);                                  // neck
-  el('path', {d: 'M-150 200 C-170 120 -100 70 -60 120 M150 200 C170 120 100 70 60 120', fill: 'none', stroke: C.orange, 'stroke-width': 22, 'stroke-linecap': 'round'}, p); // headphones
-  el('rect', {x: -175, y: 110, width: 50, height: 80, rx: 22, fill: C.orange}, p); el('rect', {x: 125, y: 110, width: 50, height: 80, rx: 22, fill: C.orange}, p);
-  el('ellipse', {cx: 0, cy: -10, rx: 112, ry: 130, fill: C.hair}, p);                                                        // head
-  const hr = rng(11); for (let i = 0; i < 46; i++) { const a = hr() * Math.PI * 2, rr = Math.sqrt(hr()); el('circle', {cx: Math.cos(a) * 92 * rr, cy: -10 + Math.sin(a) * 112 * rr, r: 15 + hr() * 6, fill: '#211812', 'stroke-width': 3}, p); }
-  el('path', {d: 'M100 -60 C130 0 120 70 80 110', fill: 'none', stroke: '#4D93E6', 'stroke-width': 9, opacity: .8}, p);      // rim on hair
+  // the creator, in three-quarter profile, lit by her screen, one hand on the trackpad
+  const hx = V ? W * (F45 ? .3 : .27) : W * .45, hy = V ? H * (F45 ? .8 : .79) : H * .64, k = (V ? (F45 ? .85 : .95) : 1.0) * u;
+  const p = el('g', {transform: `translate(${hx} ${hy}) scale(${k})`}, g); s._person = p;
+  const toL = (x, y) => [(x - hx) / k, (y - hy) / k];
+  const hand = toL(CX - 70 * u, CY + lh / 2 + 16 * u), sh = [120, 250], elb = [lerp(sh[0], hand[0], .5), toL(0, CY + lh / 2 + 56 * u)[1]];
+  el('path', {d: 'M-120 -60 C-175 10 -175 150 -150 230 C-130 290 -100 330 -60 345 L20 340 C-20 260 -30 170 0 110 Z', fill: C.hair}, p); // braids behind
+  for (let i = 0; i < 6; i++) el('path', {d: `M${-130 + i * 22} ${-20 + i * 6} C${-150 + i * 22} 120 ${-125 + i * 20} 240 ${-80 + i * 16} 335`, fill: 'none', stroke: '#2A1D15', 'stroke-width': 5}, p);
+  el('path', {d: 'M-270 560 C-262 360 -180 250 -60 228 L95 228 C190 242 255 320 270 560 Z', fill: '#005ABD'}, p);            // top
+  el('path', {d: 'M-20 230 C40 250 100 248 140 232', fill: 'none', stroke: '#0B3F86', 'stroke-width': 10}, p);               // neckline
+  el('path', {d: `M${sh[0]} ${sh[1]} Q${sh[0] + 40} ${elb[1] + 40} ${elb[0]} ${elb[1]}`, fill: 'none', stroke: '#0A4FA6', 'stroke-width': 86, 'stroke-linecap': 'round'}, p); // upper arm
+  el('path', {d: `M${elb[0]} ${elb[1]} L${hand[0] - 30} ${hand[1] + 6}`, fill: 'none', stroke: C.skin, 'stroke-width': 54, 'stroke-linecap': 'round'}, p);           // forearm
+  el('ellipse', {cx: hand[0], cy: hand[1], rx: 46, ry: 26, fill: C.skin}, p);
+  el('path', {d: `M${elb[0] + 20} ${elb[1] - 24} L${hand[0] - 30} ${hand[1] - 18}`, fill: 'none', stroke: '#4D93E6', 'stroke-width': 6, opacity: .7, 'stroke-linecap': 'round'}, p);
+  el('path', {d: 'M-12 95 L-22 236 L66 236 L58 95 Z', fill: C.skin2}, p);                                                   // neck
+  el('ellipse', {cx: -10, cy: -12, rx: 104, ry: 118, fill: C.skin}, p);                                                      // cranium
+  const face = 'M30 -112 C80 -104 98 -76 101 -48 C103 -32 110 -16 123 0 C127 8 119 14 108 16 C112 25 110 31 104 35 C110 43 108 51 100 55 C102 70 95 88 79 96 C55 108 20 112 -5 104 L-20 40 Z';
+  el('path', {d: face, fill: C.skin}, p);
+  el('path', {d: 'M101 -48 C103 -32 110 -16 123 0 C127 8 119 14 108 16 C112 25 110 31 104 35 C110 43 108 51 100 55 C102 70 95 88 79 96', fill: 'none', stroke: '#7FB2EE', 'stroke-width': 7, opacity: .85, 'stroke-linecap': 'round'}, p); // screen light on her profile
+  el('path', {d: 'M88 -84 C52 -140 -60 -152 -112 -86 C-140 -48 -136 10 -120 48 L-66 40 C-58 -6 -26 -52 52 -70 C70 -73 82 -76 88 -84 Z', fill: C.hair}, p); // hair
+  for (let i = 0; i < 5; i++) el('path', {d: `M${70 - i * 34} ${-80 + i * 4} C${40 - i * 34} ${-110 + i * 6} ${-20 - i * 30} ${-120 + i * 14} ${-60 - i * 18} ${-100 + i * 20}`, fill: 'none', stroke: '#2A1D15', 'stroke-width': 5}, p);
+  el('ellipse', {cx: -26, cy: 8, rx: 17, ry: 25, fill: C.skin2}, p);                                                         // ear
+  el('circle', {cx: -24, cy: 50, r: 15, fill: 'none', stroke: C.orange, 'stroke-width': 6}, p);                              // hoop earring
+  el('path', {d: 'M54 -54 C66 -60 82 -60 96 -52', fill: 'none', stroke: C.hair, 'stroke-width': 8, 'stroke-linecap': 'round'}, p); // brow
+  const eye = el('g', {transform: 'translate(78 -30)'}, p); s._eye = eye;
+  el('path', {d: 'M-16 0 C-8 -9 8 -9 16 -2 C8 6 -8 7 -16 0 Z', fill: '#F3EFE6'}, eye);
+  el('circle', {cx: 7, cy: -1, r: 6, fill: C.ink}, eye);
+  el('path', {d: 'M-17 -1 C-8 -11 9 -11 18 -3', fill: 'none', stroke: C.ink, 'stroke-width': 4, 'stroke-linecap': 'round'}, eye);
+  el('path', {d: 'M104 35 C96 37 92 42 99 45 C93 48 95 53 100 55', fill: '#5E2A22'}, p);                                    // lips
+  el('path', {d: 'M108 16 C100 18 96 14 98 8', fill: 'none', stroke: C.skin2, 'stroke-width': 4}, p);                        // nostril
 })();
 const cText1 = head($('cText1'), ['Across town,'], (V ? 50 : 46) * S, {color: 'rgba(255,255,255,.72)'}); cText1.style.fontFamily = 'Inter'; cText1.style.fontWeight = 500; cText1.style.textTransform = 'none';
-const cText2 = head($('cText2'), V ? ['the right', 'creator is', 'waiting to', 'be *found.*'] : ['the right creator', 'is waiting', 'to be *found.*'], (V ? 120 : 104) * S, {accent: C.blue3});
-const CARDS = [['Brand film · 0:30', '#005ABD', 'play'], ['Poster series', '#FF7A00'], ['Logo for a juice bar', '#F3EFE6'], ['Wedding shoot', '#B85600'], ['Animation reel', '#4D93E6', 'play'], ['Podcast intro', '#1F6B52']];
-const cards = CARDS.map(([cap, col, k], i) => {
+const cText2 = head($('cText2'), F45 ? ['the right', 'creator', 'is waiting', 'to be *found.*'] : V ? ['the right', 'creator is', 'waiting to', 'be *found.*'] : ['the right creator', 'is waiting', 'to be *found.*'], (F45 ? 84 : V ? 120 : 104) * S, {accent: C.blue3});
+const CARDS = [['Brand film · 0:30', 'film'], ['Poster series', 'poster'], ['Logo for a juice bar', 'logo'], ['Wedding shoot', 'photo'], ['Animation reel', 'anim'], ['Podcast intro', 'pod']];
+function thumb(kind) {
+  const u = S, box = (bg, inner) => `<div style="height:${120 * u}px;border-radius:${6 * u}px;background:${bg};position:relative;overflow:hidden">${inner}</div>`;
+  const play = `<div style="position:absolute;left:50%;top:50%;width:${44 * u}px;height:${44 * u}px;margin:${-22 * u}px 0 0 ${-22 * u}px;border-radius:50%;background:rgba(255,255,255,.9)"><div style="position:absolute;left:${17 * u}px;top:${12 * u}px;border-left:${16 * u}px solid #111827;border-top:${10 * u}px solid transparent;border-bottom:${10 * u}px solid transparent"></div></div>`;
+  if (kind === 'film') return box('linear-gradient(180deg,#F2A65A 0%,#C8553D 55%,#2B1B2E 100%)',
+    `<div style="position:absolute;left:0;right:0;top:0;height:${12 * u}px;background:#000"></div><div style="position:absolute;left:0;right:0;bottom:0;height:${12 * u}px;background:#000"></div>
+     <div style="position:absolute;left:${120 * u}px;top:${30 * u}px;width:${34 * u}px;height:${34 * u}px;border-radius:50%;background:#FFE2B8"></div>
+     <div style="position:absolute;left:${40 * u}px;bottom:${12 * u}px;width:${30 * u}px;height:${62 * u}px;border-radius:${15 * u}px ${15 * u}px 0 0;background:#1A1020"></div>
+     <div style="position:absolute;left:${46 * u}px;bottom:${70 * u}px;width:${18 * u}px;height:${18 * u}px;border-radius:50%;background:#1A1020"></div>${play}
+     <div style="position:absolute;right:${8 * u}px;bottom:${16 * u}px;font:700 ${12 * u}px Inter;color:#fff">00:30</div>`);
+  if (kind === 'poster') return box('#FF7A00',
+    `<div style="position:absolute;left:${14 * u}px;top:${12 * u}px;font:800 ${30 * u}px/.85 Sora;letter-spacing:-.04em;color:#111827;text-transform:uppercase">Msasa<br>Nights</div>
+     <div style="position:absolute;right:${-20 * u}px;bottom:${-24 * u}px;width:${110 * u}px;height:${110 * u}px;border-radius:50%;background:#005ABD"></div>
+     <div style="position:absolute;right:${22 * u}px;bottom:${22 * u}px;width:${40 * u}px;height:${40 * u}px;border-radius:50%;border:${5 * u}px solid #F3EFE6"></div>
+     <div style="position:absolute;left:${14 * u}px;bottom:${12 * u}px;font:700 ${11 * u}px/1.3 Inter;letter-spacing:.12em;color:#111827">LIVE · SAT 8 PM</div>`);
+  if (kind === 'logo') return box('#FFFFFF',
+    `<div style="position:absolute;left:50%;top:${14 * u}px;width:${54 * u}px;height:${54 * u}px;margin-left:${-27 * u}px;border-radius:50%;background:#1F6B52"></div>
+     <div style="position:absolute;left:50%;top:${22 * u}px;width:${22 * u}px;height:${34 * u}px;margin-left:${-4 * u}px;border-radius:0 ${22 * u}px 0 ${22 * u}px;background:#9BD770;transform:rotate(20deg)"></div>
+     <div style="position:absolute;left:50%;top:${28 * u}px;width:${20 * u}px;height:${20 * u}px;margin-left:${-18 * u}px;border-radius:50%;background:#FF7A00"></div>
+     <div style="position:absolute;left:0;right:0;top:${76 * u}px;text-align:center;font:800 ${17 * u}px/1 Sora;letter-spacing:-.02em;color:#1F6B52">chisomo</div>
+     <div style="position:absolute;left:0;right:0;top:${96 * u}px;text-align:center;font:700 ${9 * u}px/1 Inter;letter-spacing:.3em;color:#FF7A00">JUICES</div>`);
+  if (kind === 'photo') return box('linear-gradient(160deg,#F6D7A7,#D9945B 60%,#8C4A2F)',
+    `<div style="position:absolute;left:${56 * u}px;bottom:0;width:${56 * u}px;height:${82 * u}px;border-radius:${28 * u}px ${28 * u}px 0 0;background:#F3EFE6"></div>
+     <div style="position:absolute;left:${68 * u}px;bottom:${76 * u}px;width:${32 * u}px;height:${32 * u}px;border-radius:50%;background:#5E3622"></div>
+     <div style="position:absolute;left:${108 * u}px;bottom:0;width:${60 * u}px;height:${90 * u}px;border-radius:${30 * u}px ${30 * u}px 0 0;background:#1B2440"></div>
+     <div style="position:absolute;left:${122 * u}px;bottom:${84 * u}px;width:${32 * u}px;height:${32 * u}px;border-radius:50%;background:#4A2A1A"></div>
+     <div style="position:absolute;inset:0;background:radial-gradient(circle at 70% 20%,rgba(255,255,255,.55),rgba(255,255,255,0) 40%)"></div>`);
+  if (kind === 'anim') return box('#4D93E6',
+    `<div style="position:absolute;left:${60 * u}px;top:${28 * u}px;width:${86 * u}px;height:${72 * u}px;border-radius:${40 * u}px ${46 * u}px ${30 * u}px ${36 * u}px;background:#FF7A00;border:${3 * u}px solid #111827"></div>
+     <div style="position:absolute;left:${82 * u}px;top:${46 * u}px;width:${16 * u}px;height:${20 * u}px;border-radius:50%;background:#fff;border:${3 * u}px solid #111827"></div>
+     <div style="position:absolute;left:${106 * u}px;top:${44 * u}px;width:${16 * u}px;height:${20 * u}px;border-radius:50%;background:#fff;border:${3 * u}px solid #111827"></div>
+     <div style="position:absolute;left:${92 * u}px;top:${74 * u}px;width:${22 * u}px;height:${10 * u}px;border-radius:0 0 ${11 * u}px ${11 * u}px;background:#111827"></div>
+     <div style="position:absolute;left:${10 * u}px;bottom:${10 * u}px;font:700 ${11 * u}px Inter;color:#fff;letter-spacing:.1em">12 FPS</div>`);
+  const bars = Array.from({length: 22}, (_, i) => `<span style="display:inline-block;width:${4 * u}px;margin-right:${3 * u}px;height:${(10 + 34 * Math.abs(Math.sin(i * 1.7))) * u}px;background:#FF7A00;border-radius:${2 * u}px;vertical-align:middle"></span>`).join('');
+  return box('#111827', `<div style="position:absolute;left:${12 * u}px;top:${12 * u}px;font:700 ${11 * u}px Inter;letter-spacing:.16em;color:#9CC3EE">EPISODE 12</div>
+     <div style="position:absolute;left:${12 * u}px;top:${30 * u}px;font:800 ${18 * u}px/1 Sora;color:#fff;text-transform:uppercase;letter-spacing:-.02em">Made in Malawi</div>
+     <div style="position:absolute;left:${12 * u}px;bottom:${14 * u}px;height:${48 * u}px;line-height:${48 * u}px">${bars}</div>`);
+}
+const cards = CARDS.map(([cap, kind], i) => {
   const d = document.createElement('div');
   d.style.cssText = `position:absolute;left:0;top:0;width:${230 * S}px;background:#F3EFE6;border:${3 * S}px solid #111827;border-radius:${10 * S}px;padding:${10 * S}px;box-shadow:0 ${18 * S}px ${40 * S}px rgba(0,0,0,.4)`;
-  d.innerHTML = `<div style="height:${120 * S}px;border-radius:${6 * S}px;background:${col};position:relative;border:${col === '#F3EFE6' ? 2 * S + 'px solid #111827' : 0}">${k ? `<div style="position:absolute;left:50%;top:50%;width:0;height:0;margin:${-16 * S}px 0 0 ${-10 * S}px;border-left:${30 * S}px solid #fff;border-top:${17 * S}px solid transparent;border-bottom:${17 * S}px solid transparent"></div>` : ''}</div>
+  d.innerHTML = `${thumb(kind)}
   <div style="font:600 ${21 * S}px/1.3 Inter;color:#111827;margin-top:${10 * S}px">${cap}</div><div style="font:600 ${16 * S}px/1.3 Inter;color:rgba(17,24,39,.55);margin-top:${4 * S}px;letter-spacing:.06em;text-transform:uppercase">Seen by ${[3, 2, 4, 1, 3, 2][i]}</div>`;
   $('cards').appendChild(d);
-  const r = rng(40 + i); return {d, t0: 12.0 + i * .55, ang: (V ? -Math.PI / 2 : -Math.PI / 2 + .45) + (r() - .5) * (V ? 1.6 : 1.1), dist: (V ? .4 : .5) * Math.min(W, H) + r() * 120 * S, rot: (r() - .5) * 26};
+  const r = rng(40 + i); return {d, t0: 12.0 + i * .55, ang: (F45 ? -Math.PI / 2 + .55 : V ? -Math.PI / 2 : -Math.PI / 2 + .45) + (r() - .5) * (V && !F45 ? 1.6 : 1.0), dist: (V ? .4 : .5) * Math.min(W, H) + r() * 120 * S, rot: (r() - .5) * 26};
 });
 function renderC(t) {
   const on = t >= 10.6 && t < 17.7; $('sC').style.display = on ? 'block' : 'none'; if (!on) return;
   const k = 1.06 - .06 * eOut(P(t, 10.6, 16.8));
-  const art = $('nightArt'); art._g.style.transform = `scale(${k})`; art._g.style.transformOrigin = `${CX}px ${CY}px`;
+  const art = $('nightArt'); art._g.style.transform = `scale(${k})`;
+  const bl = [12.6, 14.9, 16.2].some(b => t > b && t < b + .14); art._eye.setAttribute('transform', `translate(78 -30) scale(1 ${bl ? .12 : 1})`); art._g.style.transformOrigin = `${CX}px ${CY}px`;
   place($('hudC'), 64 * S, 56 * S); $('hudC').style.opacity = P(t, 10.9, 11.4);
   const tx = V ? 70 * S : 110 * S;
   place(cText1, tx, V ? 150 * S : 200 * S); rise(cText1, t, 11.1, .08, .5, 16.3, .3);
@@ -309,7 +438,7 @@ const MAP = (function buildMap() {
     const tgt = []; for (let m = 0; m < M; m++) { const f = m / (M - 1); tgt.push(f < .5 ? [lerp(b[0], hub[0], f * 2), lerp(b[1], hub[1], f * 2)] : [lerp(hub[0], c[0], f * 2 - 1), lerp(hub[1], c[1], f * 2 - 1)]); }
     pr.pts = pts; pr.tgt = tgt;
     pr.path = el('path', {fill: 'none', stroke: C.paper, 'stroke-width': 3.2 * S, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', opacity: .55}, lines);
-    pr.t0 = 17.5 + i * .32 + (i === 0 ? 0 : .3);
+    pr.t0 = 17.05 + i * .22;
     pr.bd = dot(dots, b, C.orange); pr.cd = dot(dots, c, C.blue3);
     pr.pulse = [0, 1, 2].map(() => el('circle', {cx: 0, cy: 0, r: 5 * S, fill: '#fff'}, lines));
   });
@@ -351,18 +480,22 @@ const dText2 = head($('dText2'), ['No one place', 'to be *found.*'], (V ? 118 : 
 const eText = head($('eText'), V ? ['Not for', 'much', '*longer.*'] : ['Not for much *longer.*'], (V ? 190 : 150) * S, {align: 'center'});
 // craft roll
 const craftEl = $('craft');
-craftEl.innerHTML = `<div class="who" id="who">We know people who</div><div class="d" id="roll" style="position:absolute;overflow:hidden;font-size:${(V ? 200 : 210) * S}px;height:1.0em;line-height:1.0em"><div id="rollIn"></div></div>`;
+craftEl.innerHTML = `<div class="who" id="who">We know people who</div><div class="d" id="roll" style="position:absolute;overflow:hidden;font-size:${(V ? 200 : 210) * S}px;height:1.2em;line-height:1.2em"><div id="rollIn"></div></div>`;
 const CRAFTS = ['Film.', 'Shoot.', 'Design.', 'Write.', 'Record.', 'Animate.'];
-$('rollIn').innerHTML = CRAFTS.map((c, i) => `<div style="height:1em;color:${i % 2 ? C.blue3 : C.orange}">${c}</div>`).join('');
+$('rollIn').innerHTML = CRAFTS.map((c, i) => `<div style="height:1.2em;color:${i % 2 ? C.blue3 : C.orange}">${c}</div>`).join('');
 const gHead = head(document.createElement('div'), V ? ['Creators', 'and briefs.', '*One market.*'] : ['Creators and briefs.', '*One market.*'], (V ? 150 : 140) * S, {align: 'center'});
 gHead.className = 'head d'; craftEl.appendChild(gHead);
 const gSub = head(document.createElement('div'), ['Find a creator. Post a brief. Get found.'], (V ? 44 : 40) * S, {align: 'center', color: 'rgba(255,255,255,.8)'});
 gSub.className = 'head'; gSub.style.fontWeight = 500; craftEl.appendChild(gSub);
 // end card
 const ec = $('endCard');
+const bigSym = document.createElement('img'); bigSym.src = 'assets/pamsika-ik-symbol-full-color.svg';
+bigSym.style.cssText = `position:absolute;left:50%;top:50%;width:${(V ? 420 : 360) * S}px;height:auto;pointer-events:none`;
+const burst = document.createElement('div');
+burst.style.cssText = `position:absolute;left:50%;top:50%;border-radius:50%;border:${6 * S}px solid ${C.orange};pointer-events:none`;
 ec.innerHTML = `<div id="ecIn" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;width:${V ? W * .86 : W * .6}px">
  <div id="ec1" style="font:600 ${26 * S}px/1 Inter;letter-spacing:.22em;text-transform:uppercase;color:rgba(255,255,255,.72)">${END.eyebrow}</div>
- <img id="ec2" src="assets/wordmark-rev.svg" style="display:block;width:${V ? W * .78 : W * .4}px;margin:${44 * S}px auto ${30 * S}px">
+ <div id="ec2w" style="position:relative;width:${V ? W * .78 : W * .4}px;margin:${44 * S}px auto ${30 * S}px"><img id="ec2" src="assets/wordmark-rev.svg" style="display:block;width:100%"><img id="ecSheen" src="assets/wordmark-rev.svg" style="position:absolute;left:0;top:0;width:100%;filter:brightness(1.9) saturate(.6)"></div>
  <div id="ec3" class="d" style="font-size:${(V ? 130 : 120) * S}px;color:${C.orange}">${END.main}</div>
  <div id="ecRule" style="width:${80 * S}px;height:${6 * S}px;background:#fff;margin:${44 * S}px auto ${36 * S}px"></div>
  <div id="ec4" style="font:700 ${(V ? 56 : 50) * S}px/1 Inter;color:#fff;letter-spacing:-.01em">${END.url}</div>
@@ -373,14 +506,14 @@ function renderD(t) {
   const {pairs, hub} = MAP;
   // camera: ease out from the creator's dot, then a slow drift
   const z0 = eIO(P(t, 16.8, 19.5)), D0 = pairs[0].c;
-  let sc = lerp(1.9, 1.0, z0), ox = lerp(D0[0], W / 2, z0), oy = lerp(D0[1], H / 2, z0);
+  let sc = lerp(1.55, 1.0, z0), ox = lerp(D0[0], W / 2, z0), oy = lerp(D0[1], H / 2, z0);
   sc *= 1 + .06 * eIO(P(t, 25.0, 33.4)) - .04 * eIO(P(t, 33.4, 41));
   MAP.root.style.transformOrigin = '0 0';
   MAP.root.setAttribute('transform', `translate(${W / 2} ${H / 2}) scale(${sc}) translate(${-ox} ${-oy})`);
   MAP.streets.style.opacity = lerp(.25, 1, P(t, 16.9, 18.5)) * (1 - .45 * P(t, 23.2, 23.8)) * (1 + .35 * P(t, 25.4, 26.2));
   const snapT = 25.0;
   pairs.forEach((pr, i) => {
-    const appear = eBack(P(t, i === 0 ? 16.9 : pr.t0 - .4, (i === 0 ? 16.9 : pr.t0 - .4) + .4));
+    const ta = 16.85 + i * .07, appear = eBack(P(t, ta, ta + .4));
     pr.bd.g.setAttribute('transform', `translate(${pr.b[0]} ${pr.b[1]}) scale(${appear})`);
     pr.cd.g.setAttribute('transform', `translate(${pr.c[0]} ${pr.c[1]}) scale(${i === 0 ? 1 : appear})`);
     // creators send out unanswered pings
@@ -419,8 +552,9 @@ function renderD(t) {
   MAP.hubG.setAttribute('transform', `translate(${hub[0]} ${hub[1]}) scale(${hb})`);
   MAP.hubGlow.setAttribute('opacity', .4 + .6 * Math.exp(-Math.max(0, t - snapT - .6) * 1.5));
   const rp = P(t, snapT + .6, snapT + 1.8); MAP.hubRing.setAttribute('r', (100 + 260 * eOut(rp)) * S); MAP.hubRing.setAttribute('opacity', 1 - rp);
-  MAP.hubG.style.opacity = 1 - P(t, 26.3, 26.8) * .85 - P(t, 33.0, 33.5) * .15;
-  $('flash').style.opacity = .35 * Math.exp(-Math.max(0, t - snapT - .58) * 9) * (t > snapT + .55 ? 1 : 0);
+  MAP.hubG.style.opacity = 1 - P(t, 26.3, 26.8) * .85 - P(t, 33.0, 33.4) * .15;
+  $('flash').style.background = `radial-gradient(circle at ${hub[0]}px ${hub[1]}px, rgba(255,150,40,.95), rgba(255,122,0,.35) 35%, rgba(255,122,0,0) 70%)`;
+  $('flash').style.opacity = .9 * Math.exp(-Math.max(0, t - snapT - .58) * 9) * (t > snapT + .55 ? 1 : 0);
   // overall dim for the text beats
   const dim = Math.max(.55 * P(t, 23.0, 23.6) * (1 - P(t, snapT, snapT + .3)), .55 * P(t, 26.3, 26.9), .82 * P(t, 33.3, 34.1));
   MAP.s.style.opacity = 1 - dim;
@@ -435,17 +569,26 @@ function renderD(t) {
   const who = $('who'), roll = $('roll');
   const cy = V ? H * .44 : H * .44;
   place(who, W / 2, cy - (V ? 150 : 150) * S, .5, 1); who.style.opacity = cOn ? Math.min(P(t, 26.5, 26.9), 1 - P(t, 30.4, 30.7)) : 0;
-  roll.style.left = '0'; roll.style.width = W + 'px'; roll.style.textAlign = 'center'; roll.style.top = (cy - (V ? 120 : 120) * S) + 'px';
+  roll.style.left = '0'; roll.style.width = W + 'px'; roll.style.textAlign = 'center'; roll.style.top = (cy - (V ? 130 : 135) * S) + 'px';
   roll.style.visibility = cOn ? 'visible' : 'hidden';
   const ci = craftIndex(t), cf = t < 26.75 ? 0 : ci + eExpo(P((t - 26.75) % .6, .0, .22)) - 1;
   const enter = eOut(P(t, 26.6, 26.9)), leave = eIn(P(t, 30.4, 30.7));
-  $('rollIn').style.transform = `translateY(${-Math.max(0, cf) + (1 - enter) * 1.1 - leave * 1.1 - (t >= 26.8 ? 0 : 0)}em)`;
+  $('rollIn').style.transform = `translateY(${(-Math.max(0, cf) + (1 - enter) - leave) * 1.2}em)`;
   place(gHead, W / 2, H / 2 - (V ? 40 : 30) * S, .5, .5); rise(gHead, t, 30.75, .1, .5, 33.1, .3);
   place(gSub, W / 2, H / 2 + (V ? 300 : 190) * S, .5, .5); rise(gSub, t, 31.6, .04, .45, 33.1, .3);
   // end card
   ec.style.display = t > 33.4 ? 'block' : 'none';
-  const ea = [33.5, 33.75, 34.05, 34.35, 34.6, 34.8];
-  ['ec1', 'ec2', 'ec3', 'ecRule', 'ec4', 'ec5'].forEach((id, i) => { const n = $(id), a = eOut(P(t, ea[i], ea[i] + .6)); n.style.opacity = a; n.style.transform = id === 'ecRule' ? `scaleX(${a})` : `translateY(${(1 - a) * 30 * S}px)`; });
+  if (!bigSym.parentNode) { ec.appendChild(burst); ec.appendChild(bigSym); }
+  // the symbol rises big from the hub, bursts, then hands over to the wordmark
+  const sIn = eBack(P(t, 33.4, 33.85)), sOut = eIO(P(t, 34.15, 34.6));
+  bigSym.style.transform = `translate(-50%,-50%) translateY(${(1 - sIn) * 120 * S - sOut * 60 * S}px) scale(${lerp(.4, 1, sIn) * lerp(1, .55, sOut)})`;
+  bigSym.style.opacity = Math.min(P(t, 33.4, 33.55), 1 - sOut);
+  const bp = P(t, 33.62, 34.5); burst.style.width = burst.style.height = (200 + 1200 * eOut(bp)) * S + 'px';
+  burst.style.transform = 'translate(-50%,-50%)'; burst.style.opacity = bp > 0 && bp < 1 ? 1 - bp : 0;
+  const ea = [34.35, 34.3, 34.85, 35.1, 35.3, 35.5];
+  ['ec1', 'ec2w', 'ec3', 'ecRule', 'ec4', 'ec5'].forEach((id, i) => { const n = $(id), a = eOut(P(t, ea[i], ea[i] + .6)); n.style.opacity = id === 'ec2w' ? 1 : a; n.style.transform = id === 'ecRule' ? `scaleX(${a})` : id === 'ec2w' ? `scale(${lerp(.92, 1, a)})` : `translateY(${(1 - a) * 30 * S}px)`; });
+  $('ec2').style.clipPath = `inset(0 ${100 - 100 * eOut(P(t, 34.3, 34.95))}% 0 0)`;
+  const shx = lerp(-15, 110, eIO(P(t, 35.0, 36.0))); $('ecSheen').style.clipPath = `polygon(${shx}% 0, ${shx + 9}% 0, ${shx + 3}% 100%, ${shx - 6}% 100%)`; $('ecSheen').style.opacity = t > 35 && t < 36 ? .85 : 0;
   ec.style.opacity = 1 - P(t, 40.3, 41);
   MAP.s.style.opacity = (1 - dim) * (1 - P(t, 40.3, 41));
 }

@@ -56,7 +56,7 @@ export const studioWork:ClientWork[]=[
   ],
   approachTitle:'Two people who keep missing each other.',
   approach:[
-   {title:'Start with the group chat',text:'A business owner asks a busy group for a videographer. The replies pile up and burst out of the phone: “Ask my cousin”, “His number changed”, “He moved to Joburg”. Ask around, for years that’s been the plan.'},
+   {title:'Start with the group chat',text:'Thoko, who runs a café, asks a busy group for a videographer. Her face falls as the replies pile up and burst out of the phone: “Ask my cousin”, “His number changed”, “He moved to Joburg”. Ask around, for years that’s been the plan.'},
    {title:'Then the creator nobody finds',text:'Across town, a young creator works late and posts her portfolio into the dark. Every piece is “seen by 3”. The right person is waiting to be found.'},
    {title:'One picture for the problem',text:'The camera pulls out to a night map of the city. Lines from every business wander, loop and stop short of the creators they are looking for. No one place to look, no one place to be found.'},
    {title:'Then the snap',text:'“Not for much longer.” Every tangled line pulls straight through one point, and that point becomes the Pamsika symbol. The crafts light up across the map, then the promise: creators and briefs, one market.'},
@@ -64,9 +64,9 @@ export const studioWork:ClientWork[]=[
    {title:'Scored for the scroll',text:'An original score moves from a playful kalimba under the chat, to a quiet night with crickets, to a ticking search, a held breath, and an upbeat groove when the market opens. The music was composed for the film, so there are no licensing limits.'},
   ],
   stills:[
-   {image:`${own}/group-chat`,alt:'Illustrated phone in a hand, with dozens of replies bursting out of a business group chat',caption:'The group chat: everyone has a cousin.'},
+   {image:`${own}/group-chat`,alt:'A café owner’s worried face beside her phone, with dozens of replies bursting out of a business group chat',caption:'The group chat: everyone has a cousin.'},
    {image:`${own}/ask-around`,alt:'Bold headline: Ask around. For years, that’s been the plan.',caption:'The frustration, said plainly.'},
-   {image:`${own}/creator`,alt:'A young creator seen from behind at a laptop at night, portfolio cards floating away',caption:'The creator nobody can find.'},
+   {image:`${own}/creator`,alt:'A young creator with braids works at her laptop at night, lit by the screen, as portfolio cards float away',caption:'The creator nobody can find.'},
    {image:`${own}/tangles`,alt:'Tangled lines wander across a night map, never reaching the blue creator dots',caption:'No one place to look, no one place to be found.'},
    {image:`${own}/snap`,alt:'Every line snaps straight into one glowing Pamsika hub',caption:'One place, at last.'},
   ],
@@ -77,7 +77,7 @@ export const studioWork:ClientWork[]=[
    {value:'Sharing international work standards',how:'Motion-graphics craft, an original score and widescreen and vertical cuts for every feed.'},
   ],
   services:['Creative direction','Scriptwriting','Illustration','Motion design','Original music and sound design','Editing'],
-  deliverables:['41 s teaser (16:9)','Vertical cut for Reels, Stories and TikTok (9:16)','Broadcast-quality masters'],
+  deliverables:['41 s teaser (16:9)','Feed cut for Facebook and Instagram (4:5)','Vertical cut for Reels, Stories and TikTok (9:16)','Broadcast-quality masters'],
   note:'This is Pamsika’s own work, made to announce the Creative Market. The people and chat messages in the film are illustrated and made up.',
   cta:{title:'Want people talking before you launch?',text:'Tell us what you’re about to open. We’ll help you make the film that gets people waiting for it.'}},
 ];

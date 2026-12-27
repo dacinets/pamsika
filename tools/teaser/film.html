@@ -43,7 +43,7 @@ body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;position:re
 .w>span{display:inline-block}
 .slab{position:absolute;background:var(--ink)}
 /* craft */
-#craft .who{position:absolute;white-space:nowrap;font:600 calc(26px*var(--s))/1 Inter;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.7)}
+#craft .who{position:absolute;white-space:nowrap;font:700 calc(42px*var(--s))/1 Inter;letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 0 calc(30px*var(--s)) rgba(11,18,32,.9)}
 #grain{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none;opacity:.10;mix-blend-mode:overlay}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)}
 </style></head>
@@ -83,6 +83,6 @@ body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;position:re
 </div>
 <svg id="grain"><filter id="gn"><feTurbulence id="gturb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
 <div id="vig"></div>
-<div id="flash" class="layer" style="background:#FFE2C2;opacity:0;pointer-events:none"></div>
+<div id="flash" class="layer" style="opacity:0;pointer-events:none;mix-blend-mode:screen"></div>
 <script src="film.js"></script>
 </body></html>

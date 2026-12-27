@@ -68,9 +68,9 @@ def crickets(d):
 add('sfx', 0, lp(rng.standard_normal(int(10.6 * SR)), 400) * .05)  # room tone
 ME = 'Anyone know a good videographer? Need one by Friday, please!'
 for i in range(len(ME)):
-    if ME[i] != ' ': add('sfx', .95 + 1.6 * i / len(ME) + rng.normal(0, .004), tick(3800 + rng.uniform(-400, 400)), .13, pan=.15)
-add('sfx', 2.66, whoosh(.25, 800, 6000), .35); add('sfx', 2.72, ping(1568), .5, verb=.2)
-for t0 in (3.30, 3.80, 4.28, 4.72, 5.12): add('sfx', t0, ping(1320 * rng.choice([1, 1.122, .89])), .3, pan=rng.uniform(-.3, .3), verb=.2)
+    if ME[i] != ' ': add('sfx', .1 + 1.6 * i / len(ME) + rng.normal(0, .004), tick(3800 + rng.uniform(-400, 400)), .13, pan=.15)
+add('sfx', 1.79, whoosh(.25, 800, 6000), .35); add('sfx', 1.85, ping(1568), .5, verb=.2)
+for t0 in (2.30, 2.75, 3.20, 3.65, 4.10, 4.55, 5.00): add('sfx', t0, ping(1320 * rng.choice([1, 1.122, .89])), .3, pan=rng.uniform(-.3, .3), verb=.2)
 NF = 34
 for i in range(NF):
     t0 = 5.55 + 3.05 * np.sqrt(i / NF); add('sfx', t0, ping(1320 * rng.choice([.75, .84, 1, 1.12, 1.26, 1.5])), .18 + .1 * i / NF, pan=rng.uniform(-.8, .8), verb=.25)
@@ -139,6 +139,7 @@ add('sfx', 33.45, boom(40, 3), .7, verb=.4); add('music', 33.45, kick(1.2), .6)
 add('music', 33.45, pad([hz('D3'), hz('F#3'), hz('A3'), hz('E4'), hz('D4')], 7.4, 2000, .05, 3.5), .2, verb=.5)
 for i, n in enumerate(['D5', 'F#5', 'A5', 'D6']): add('music', 33.5 + i * .25, kalimba(hz(n), 4), .2, pan=-.3 + .2 * i, verb=.7)
 for i, n in enumerate(['A4', 'D5']): add('music', 34.6 + i * .2, marimba(hz(n), 1.5), .14, verb=.6)
+add('sfx', 34.25, whoosh(.5, 1500, 9000), .18)  # wordmark wipe
 # ---------- mix ----------
 ir_t = T(2.4); ir = rng.standard_normal((len(ir_t), 2)) * np.exp(-ir_t * 2.6)[:, None]; ir[:int(.01 * SR)] = 0
 wet = np.stack([fftconvolve(bus['verb'][:, c], ir[:, c])[:N] for c in range(2)], 1) * .06
