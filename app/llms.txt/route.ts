@@ -16,7 +16,7 @@ AdLab work is quoted per project after a brief; there is no public price list. O
 - [Why Pamsika](${u('/why-pamsika/')}): why Pamsika exists, what guides the work and how we work with clients
 - [AdLab](${u('/adlab/')}): campaigns and commercial production, and the four AdLab services (${u('/adlab/#services')})
 - [Creative Market](${u('/creative-market/')}): creative disciplines and matching
-- [Work](${u('/work/')}): client work, including a launch film for Belle Afrique Private Wellness (${u('/work/belle-afrique-laser/')}), and illustrative creative directions
+- [Work](${u('/work/')}): client work, including a launch film for Belle Afrique Private Wellness (${u('/work/belle-afrique-laser/')}), Pamsika’s own launch teaser (${u('/work/pamsika-launch-teaser/')}), and illustrative creative directions
 - [FAQ](${u('/faq/')}): ${faqs.length} plain-language answers
 - [Start a campaign](${u('/start-a-campaign/')}): campaign brief form
 - [Request a creative match](${u('/creative-market/request/')}): Creative Market request form, for a match found by the Pamsika team
