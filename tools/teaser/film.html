@@ -1,0 +1,91 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Sora;src:url(assets/sora-latin.woff2) format('woff2');font-weight:100 800}
+@font-face{font-family:Inter;src:url(assets/inter-latin.woff2) format('woff2');font-weight:100 900}
+:root{--ink:#111827;--ink2:#0B1220;--blue:#005ABD;--blue3:#4D93E6;--orange:#FF7A00;--paper:#F3EFE6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:var(--w);height:var(--h);overflow:hidden;background:var(--ink)}
+body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;position:relative;color:#fff}
+.layer{position:absolute;inset:0;overflow:hidden}
+.d{font-family:Sora,sans-serif;text-transform:uppercase;font-weight:800;letter-spacing:-.035em;line-height:.9}
+.hud{position:absolute;font:600 calc(20px*var(--s))/1 Inter;letter-spacing:.16em;text-transform:uppercase;display:flex;gap:calc(26px*var(--s));align-items:center;white-space:nowrap}
+.hud i{display:inline-block;width:calc(11px*var(--s));height:calc(11px*var(--s));border-radius:50%;background:var(--orange);margin-right:calc(10px*var(--s));vertical-align:middle}
+/* phone */
+#phone{position:absolute;left:0;top:0;transform-origin:50% 50%}
+#phone .body{position:absolute;inset:0;background:#0B1220;border-radius:calc(64px*var(--ps));box-shadow:0 calc(40px*var(--ps)) calc(80px*var(--ps)) rgba(17,24,39,.35), inset 0 0 0 calc(3px*var(--ps)) #26324a}
+#phone .screen{position:absolute;inset:calc(16px*var(--ps));border-radius:calc(50px*var(--ps));background:#E9E4DA;overflow:hidden}
+#phone .bar{height:calc(150px*var(--ps));background:#F8F5EF;border-bottom:1px solid rgba(17,24,39,.08);display:flex;align-items:flex-end;padding:0 calc(28px*var(--ps)) calc(20px*var(--ps));gap:calc(18px*var(--ps))}
+#phone .av{width:calc(64px*var(--ps));height:calc(64px*var(--ps));border-radius:50%;background:var(--blue);color:#fff;font:700 calc(24px*var(--ps))/calc(64px*var(--ps)) Inter;text-align:center;flex:none}
+#phone .gname{font:700 calc(27px*var(--ps))/1.2 Inter;color:var(--ink)}
+#phone .gsub{font:500 calc(20px*var(--ps))/1.3 Inter;color:rgba(17,24,39,.55)}
+#phone .island{position:absolute;left:50%;top:calc(18px*var(--ps));width:calc(150px*var(--ps));height:calc(40px*var(--ps));margin-left:calc(-75px*var(--ps));background:#0B1220;border-radius:99px}
+#phone .msgs{position:absolute;left:0;right:0;top:calc(150px*var(--ps));bottom:calc(120px*var(--ps));padding:calc(24px*var(--ps));display:flex;flex-direction:column;justify-content:flex-end;gap:calc(14px*var(--ps));overflow:hidden}
+.bub{max-width:78%;padding:calc(16px*var(--ps)) calc(22px*var(--ps));border-radius:calc(26px*var(--ps));font:500 calc(27px*var(--ps))/1.3 Inter;color:var(--ink);background:#fff;box-shadow:0 1px 0 rgba(17,24,39,.08);align-self:flex-start;transform-origin:0 100%}
+.bub b{display:block;font:700 calc(19px*var(--ps))/1.4 Inter;margin-bottom:2px}
+.bub.me{align-self:flex-end;background:var(--blue);color:#fff;transform-origin:100% 100%}
+.bub small{display:block;text-align:right;font:500 calc(17px*var(--ps))/1 Inter;opacity:.7;margin-top:6px}
+#phone .input{position:absolute;left:calc(20px*var(--ps));right:calc(20px*var(--ps));bottom:calc(26px*var(--ps));height:calc(76px*var(--ps));background:#fff;border-radius:99px;font:500 calc(26px*var(--ps))/calc(76px*var(--ps)) Inter;color:var(--ink);padding:0 calc(28px*var(--ps));white-space:nowrap;overflow:hidden}
+#phone .input .ph{color:rgba(17,24,39,.4)}
+#phone .input .car{display:inline-block;width:2px;height:1.1em;background:var(--blue);vertical-align:middle;margin-left:2px}
+#phone .send{position:absolute;right:calc(30px*var(--ps));bottom:calc(36px*var(--ps));width:calc(56px*var(--ps));height:calc(56px*var(--ps));border-radius:50%;background:var(--orange)}
+/* flying bubbles */
+.fly{position:absolute;left:0;top:0;padding:calc(18px*var(--s)) calc(28px*var(--s));border-radius:calc(26px*var(--s));font:500 calc(30px*var(--s))/1.25 Inter;color:var(--ink);white-space:nowrap;background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.5));border:calc(1.5px*var(--s)) solid rgba(255,255,255,.95);box-shadow:0 calc(18px*var(--s)) calc(40px*var(--s)) rgba(27,36,64,.18),inset 0 1px 0 #fff;backdrop-filter:blur(calc(16px*var(--s))) saturate(1.4)}
+.fly b{display:block;font:600 calc(19px*var(--s))/1.4 Inter;color:var(--blue);letter-spacing:.02em}
+.fly.o{background:linear-gradient(150deg,rgba(255,138,30,.92),rgba(224,106,0,.78));color:#fff;border-color:rgba(255,210,160,.9)}.fly.o b{color:#fff;opacity:.85}
+.fly.k{background:linear-gradient(150deg,rgba(30,46,82,.85),rgba(11,18,32,.72));color:#fff;border-color:rgba(255,255,255,.25)}.fly.k b{color:var(--orange)}
+.fly .vn{display:flex;align-items:center;gap:12px}.fly .vn span{display:inline-block;width:6px;background:currentColor;border-radius:3px;opacity:.7}
+/* headlines */
+.head{position:absolute;white-space:nowrap}
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.06em}
+.w>span{display:inline-block}
+.slab{position:absolute;background:var(--ink)}
+/* craft */
+#craft .who{position:absolute;white-space:nowrap;font:700 calc(42px*var(--s))/1 Inter;letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 0 calc(30px*var(--s)) rgba(11,18,32,.9)}
+/* glass */
+.glass{backdrop-filter:blur(calc(22px*var(--s))) saturate(1.4);-webkit-backdrop-filter:blur(calc(22px*var(--s))) saturate(1.4)}
+.glass-light{background:linear-gradient(150deg,rgba(255,255,255,.72),rgba(255,255,255,.38));border:calc(1.5px*var(--s)) solid rgba(255,255,255,.85);box-shadow:0 calc(24px*var(--s)) calc(60px*var(--s)) rgba(27,36,64,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+.glass-dark{background:linear-gradient(150deg,rgba(30,46,82,.62),rgba(11,18,32,.42));border:calc(1.5px*var(--s)) solid rgba(255,255,255,.16);box-shadow:0 calc(24px*var(--s)) calc(60px*var(--s)) rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
+#grain{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none;opacity:.10;mix-blend-mode:overlay}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)}
+</style></head>
+<body>
+<!-- Scene A/B: paper + phone -->
+<div class="layer" id="sA" style="background:var(--paper)">
+  <svg id="paperArt" class="layer" style="width:100%;height:100%"></svg>
+  <div class="hud" id="hudA" style="color:var(--ink)"><span><i></i>Lilongwe</span><span>Tuesday 09:14</span></div>
+  <div id="phone"><svg id="hand" style="position:absolute;overflow:visible;left:0;top:0"></svg><div class="body"></div><div class="screen">
+    <div class="bar"><div class="av">LB</div><div><div class="gname">Lilongwe Business Network</div><div class="gsub">214 members</div></div></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="input" id="input"></div><div class="send"></div></div>
+    <div class="island"></div>
+    <svg id="thumb" style="position:absolute;overflow:visible;left:0;top:0"></svg>
+  </div>
+  <div class="layer" id="flyLayer"></div>
+  <div class="slab" id="slabA"></div>
+  <div class="head d" id="askHead"></div>
+  <div class="head" id="askSub" style="font:500 calc(40px*var(--s))/1.2 Inter"></div>
+</div>
+<!-- Scene C: creator at night -->
+<div class="layer" id="sC" style="background:#0B1220">
+  <svg id="nightArt" class="layer" style="width:100%;height:100%"></svg>
+  <div class="layer" id="cards"></div>
+  <div class="hud" id="hudC" style="z-index:2"><span><i style="background:var(--blue3)"></i>Area 47</span><span>23:40</span></div>
+  <div class="head" id="cText1" style="font:500 calc(44px*var(--s))/1.15 Inter;color:rgba(255,255,255,.75)"></div>
+  <div class="head d" id="cText2"></div>
+</div>
+<!-- Scene D-H: the map -->
+<div class="layer" id="sD" style="background:#0B1220">
+  <svg id="map" class="layer" style="width:100%;height:100%"></svg>
+  <div class="head d" id="dText1"></div>
+  <div class="head d" id="dText2"></div>
+  <div class="head d" id="eText"></div>
+  <div class="layer" id="craft"></div>
+  <div class="layer" id="endCard"></div>
+</div>
+<svg id="grain"><filter id="gn"><feTurbulence id="gturb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
+<div id="vig"></div>
+<div id="flash" class="layer" style="opacity:0;pointer-events:none;mix-blend-mode:screen"></div>
+<script src="people.js"></script>
+<script src="film.js"></script><script src="craft.js"></script>
+</body></html>

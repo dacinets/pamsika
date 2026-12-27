@@ -2,11 +2,11 @@ import {SiteLink as Link} from '@/components/site/SiteLink';
 import {ArrowUpRight} from 'lucide-react';
 import {LoopFilm} from '@/components/home/LoopFilm';
 import type {ClientWork} from '@/lib/work';
-/** A client project shown at full width: the film playing silently, with the facts a buyer looks for. */
+/** A finished project (client or studio) shown at full width: the film playing silently, with the facts a buyer looks for. */
 export function FeaturedWork({work}:{work:ClientWork}){return <article className="fw">
  <Link className="fw-media" href={`/work/${work.slug}/`} data-theme="dark" aria-label={`Watch the case study: ${work.client}, ${work.title}`}>
   <LoopFilm src={work.film.src} poster={`${work.image}-1672.webp`} label={`A silent preview of ${work.client}’s ${work.category.toLowerCase()}`}/>
-  <span className="fw-badge">Client work · {work.category}</span>
+  <span className="fw-badge">{work.kind==='studio'?'Studio work':'Client work'} · {work.category}</span>
   <span className="fw-open">Watch the case study<ArrowUpRight size={18} aria-hidden/></span>
  </Link>
  <div className="fw-info">

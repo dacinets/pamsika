@@ -1,5 +1,5 @@
-// Commissioned client work. Unlike the concepts in campaigns.ts, these are real, approved projects.
-export type ClientWork={slug:string;client:string;title:string;category:string;location:string;year:string;image:string;alt:string;description:string;
+// Finished films. clientWork is commissioned client work; studioWork is Pamsika's own work. Unlike the concepts in campaigns.ts, both are real, finished projects.
+export type ClientWork={slug:string;kind?:'client'|'studio';uploadDate?:string;briefTitle?:string;approachTitle?:string;cta?:{title:string;text:string};client:string;title:string;category:string;location:string;year:string;image:string;alt:string;description:string;
  film:{src:string;vertical:string;captions:string;poster:string;duration:string};
  brief:string;challenges:{title:string;text:string}[];approach:{title:string;text:string}[];stills:{image:string;alt:string;caption:string}[];
  values:{value:string;how:string}[];services:string[];deliverables:string[];note:string};
@@ -39,4 +39,46 @@ export const clientWork:ClientWork[]=[
   services:['Creative direction','Scriptwriting','Motion design','AI video direction','Voice-over','Original music and sound design','Editing'],
   deliverables:['1 min 37 s launch film (16:9)','Vertical cut for Instagram, TikTok and WhatsApp status (9:16)','Broadcast-quality masters'],
   note:'Laser hair reduction. Individual results vary. A consultation and patch test are required. The film includes AI-generated scenes.'},
+];
+const own='/media/work/pamsika-teaser';
+/** Pamsika's own work: shown as studio work, never as a client commission. */
+export const studioWork:ClientWork[]=[
+ {slug:'pamsika-launch-teaser',kind:'studio',uploadDate:'2026-12-27',client:'Pamsika',title:'Ask around.',category:'Launch teaser',location:'Lilongwe',year:'2026',image:`${own}/poster`,alt:'Illustration: lines from businesses and creators across a night map of the city snap straight into one glowing Pamsika hub',
+  description:'An illustrated teaser for the Creative Market, made to get Malawi talking before launch: the long way round to find a creator, and the one place that ends it.',
+  film:{src:`${own}/film-16x9.mp4`,vertical:`${own}/film-9x16.mp4`,captions:`${own}/captions.vtt`,poster:`${own}/poster-1672.webp`,duration:'44 s'},
+  briefTitle:'Make people wait for something.',
+  brief:'Before the Creative Market opens, we wanted one film for Facebook that every business owner and creator in Malawi would recognise themselves in. It had to name a frustration everyone knows, finding the right creative person by asking around, and leave people looking forward to what comes next, without giving away a launch date.',
+  challenges:[
+   {title:'A feeling, not a claim',text:'Everyone has a story about asking around for a photographer or a designer. The film had to show that frustration honestly, without claiming facts we can’t prove.'},
+   {title:'Watched on mute',text:'Most people scroll Facebook with the sound off, so the story had to work from the pictures and the words on screen alone.'},
+   {title:'Two audiences at once',text:'Businesses with briefs and young creators with portfolios on their phones are both waiting for the same thing. The film had to speak to both in under a minute.'},
+   {title:'No date yet',text:'The site isn’t live, so the ending had to build anticipation and point to pamsika.com without promising a day.'},
+  ],
+  approachTitle:'Two people who keep missing each other.',
+  approach:[
+   {title:'Start with the group chat',text:'Thoko, who runs a café, asks a busy group for a videographer. Her face falls as the replies pile up and burst out of the phone: “Ask my cousin”, “His number changed”, “He moved to Joburg”. Ask around, for years that’s been the plan.'},
+   {title:'Then the creator nobody finds',text:'Across town, Tadala, a young graphic designer, works late and posts her portfolio into the dark. Her profile has had three views this week. The right person is waiting to be found.'},
+   {title:'One picture for the problem',text:'The camera pulls out to a night map of the city. Lines from every business wander, loop and stop short of the creators they are looking for. No one place to look, no one place to be found.'},
+   {title:'Then the snap',text:'“Not for much longer.” Every tangled line pulls straight through one point, and that point becomes the Pamsika symbol. Then “We know people who…” takes over the screen, as on the Creative Market page: each word acts out its craft. FILM rolls into a film gate, SHOOT pulls focus and fires a flash, DESIGN is drawn in a selection box, WRITE is typed, RECORD rides the levels and ANIMATE hops. Then the promise: creators and briefs, one market.'},
+   {title:'Original illustration, built in code',text:'Every character and scene is original vector illustration in Pamsika blue, orange and ink, with soft shading, glass panels and lower thirds, animated frame by frame in code. Type uses Sora in bold and light weights, kept inside title-safe and Reels-safe areas. No AI-generated video.'},
+   {title:'Scored for the scroll',text:'An original score moves from a playful kalimba under the chat, to a quiet night with crickets, to a ticking search, a held breath, and an upbeat groove when the market opens. The music was composed for the film, so there are no licensing limits.'},
+  ],
+  stills:[
+   {image:`${own}/group-chat`,alt:'A café owner’s worried face beside her phone, with dozens of replies bursting out of a business group chat',caption:'The group chat: everyone has a cousin.'},
+   {image:`${own}/ask-around`,alt:'Bold headline: Ask around. For years, that’s been the plan.',caption:'The frustration, said plainly.'},
+   {image:`${own}/creator`,alt:'A young creator with glasses and a curly puff works at her laptop at night, lit by the screen, as glass portfolio cards float away',caption:'The creator nobody can find.'},
+   {image:`${own}/tangles`,alt:'Tangled lines wander across a night map, never reaching the blue creator dots',caption:'No one place to look, no one place to be found.'},
+   {image:`${own}/snap`,alt:'Every line snaps straight into one glowing Pamsika hub',caption:'One place, at last.'},
+   {image:`${own}/crafts`,alt:'Big type reads We know people who DESIGN, drawn as orange outlines inside a selection box, over a glass card with a photo of a designer',caption:'We know people who design.'},
+  ],
+  values:[
+   {value:'Helping Malawian businesses grow',how:'The film speaks to the business owner who needs a creator by Friday, and shows there will be one place to find them.'},
+   {value:'Keeping local identity at the centre',how:'Lilongwe group chats, Malawian names and a young Malawian creator carry the story.'},
+   {value:'Using AI with human purpose',how:'AI tools helped build the animation in code, while the story, the words and every design choice were made for Malawi. There is no AI-generated imagery in the film.'},
+   {value:'Sharing international work standards',how:'Motion-graphics craft, an original score and widescreen and vertical cuts for every feed.'},
+  ],
+  services:['Creative direction','Scriptwriting','Illustration','Motion design','Original music and sound design','Editing'],
+  deliverables:['44 s teaser (16:9)','Feed cut for Facebook and Instagram (4:5)','Vertical cut for Reels, Stories and TikTok (9:16)','Broadcast-quality masters'],
+  note:'This is Pamsika’s own work, made to announce the Creative Market. The people and chat messages in the film are illustrated and made up.',
+  cta:{title:'Want people talking before you launch?',text:'Tell us what you’re about to open. We’ll help you make the film that gets people waiting for it.'}},
 ];
