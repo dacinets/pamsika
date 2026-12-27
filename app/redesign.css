@@ -42,7 +42,7 @@
   --icon-blue:var(--pam-blue-300);
   --media-shadow:0 40px 100px -40px rgba(0,0,0,.9);
   --card-shadow:0 40px 90px -50px rgba(0,0,0,.9);
-  --logo-frame-bg:var(--color-brand-dark);
+  --logo-frame-bg:transparent; /* logos sit straight on the page; see components/brand/Logo.tsx */
   --logo-on-dark:inline;--logo-on-light:none;
   --theme-icon-sun:block;--theme-icon-moon:none;
   --accent-ink:var(--color-brand-accent);
@@ -151,7 +151,7 @@ h3{letter-spacing:-.015em}
 .skip-link{background:#fff;color:#0a0f1a;border-radius:var(--radius-sm)}
 
 /* ---- Logo frames on dark surfaces (production assets, solid frame kept) ---- */
-.logo-frame{background:var(--logo-frame-bg)}
+.logo-frame,.logo-frame-dark,.logo-frame-auto{background:var(--logo-frame-bg)}
 
 /* ---- Sections ---- */
 .section{position:relative}
