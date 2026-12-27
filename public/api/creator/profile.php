@@ -39,6 +39,13 @@ if (!$disciplines) {
     $errors['disciplines'] = 'Choose up to four disciplines. Pick the ones you want to be hired for most.';
 }
 $links = clean_links($in['links'] ?? []);
+foreach (is_array($in['links'] ?? null) ? array_slice($in['links'], 0, 5) : [] as $item) {
+    $url = is_array($item) ? (string)($item['url'] ?? '') : (string)$item;
+    if (trim($url) !== '' && is_contact_link($url)) {
+        $errors['links'] = 'Remove WhatsApp, Telegram, phone and email links. Clients message you on Pamsika; link to your work instead.';
+        break;
+    }
+}
 require_once __DIR__ . '/../inc/detection.php';
 $scan = scan_text($headline . "\n" . $bio . "\n" . $location);
 if ($scan['contact']) {

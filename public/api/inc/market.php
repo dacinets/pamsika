@@ -107,7 +107,7 @@ function notify_thread(array $thread, int $senderId, string $subject, string $li
 {
     $to = (int)$thread['client_id'] === $senderId ? (int)$thread['creator_id'] : (int)$thread['client_id'];
     $u = find_user($to);
-    if (!$u || !rate_limit('notify_thread_' . $thread['id'] . '_' . $to, 1, 900)) {
+    if (!$u || !rate_limit('notify_thread_' . $thread['id'] . '_' . $to, 1, 900, false)) {
         return;
     }
     send_mail($u['email'], $subject, "Hi " . explode(' ', $u['display_name'])[0] . ",\n\n{$line}\n\nReply on Pamsika: " . site_url('/account/messages/?t=' . $thread['id']) . "\n\nKeep messages and payment on Pamsika. It protects both of you if something goes wrong.\n\nThe Pamsika team\n");

@@ -28,7 +28,7 @@
 .acct-roles b{display:block;font-family:var(--font-display)}
 .acct-roles small{display:block;color:var(--text-secondary);font-size:.8rem;margin-top:2px}
 .acct-check{display:flex;gap:12px;align-items:flex-start;font-size:.875rem;margin:8px 0 6px;cursor:pointer}
-.acct-tabs{display:flex;gap:6px;margin-bottom:20px;padding:4px;border-radius:8px;background:rgba(var(--fg-rgb),.05);width:fit-content}
+.acct-tabs{display:flex;gap:6px;margin-bottom:20px;padding:4px;border-radius:8px;background:rgba(var(--fg-rgb),.05);width:fit-content;max-width:100%;flex-wrap:wrap}.acct-tabs button{white-space:nowrap}
 .acct-tabs button{display:flex;gap:8px;align-items:center;min-height:40px;padding:8px 14px;border:0;border-radius:6px;background:transparent;color:var(--text-secondary);font-weight:600;font-size:.85rem}
 .acct-tabs button[aria-selected=true]{background:var(--surface-primary);color:var(--text-primary);box-shadow:0 1px 0 rgba(var(--fg-rgb),.1)}
 .acct-steps{margin:0 0 16px;padding-left:20px;color:var(--text-secondary);font-size:.92rem}

@@ -14,9 +14,10 @@ $in = read_json_body(2000);
 $action = (string)($in['action'] ?? '');
 
 if ($action === 'forgot') {
-    if (!rate_limit('password_forgot', 5, 3600)) {
+    if (!rate_limit('password_forgot', 20, 3600)) {
         json_response(429, ['error' => 'Too many requests. Try again in an hour.']);
     }
+    require_turnstile($in, 'password_forgot');
     $user = find_user_by_email((string)($in['email'] ?? ''));
     if ($user && $user['status'] !== 'banned') {
         $token = issue_token((int)$user['id'], 'reset_password', 3600);
@@ -27,7 +28,7 @@ if ($action === 'forgot') {
 }
 
 if ($action === 'reset') {
-    if (!rate_limit('password_reset', 10, 3600)) {
+    if (!rate_limit('password_reset', 30, 3600)) {
         json_response(429, ['error' => 'Too many attempts. Try again in an hour.']);
     }
     $token = (string)($in['token'] ?? '');

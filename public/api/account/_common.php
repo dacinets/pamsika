@@ -18,10 +18,27 @@ function require_enrolment_or_full(): array
 function require_password_again(array $user, array $input): void
 {
     $password = is_string($input['password'] ?? null) ? $input['password'] : '';
-    if (!rate_limit('reauth_' . $user['id'], 8, 900) || !password_verify($password, $user['password_hash'])) {
+    if (!rate_limit('reauth_' . $user['id'], 8, 900, false) || !password_verify($password, $user['password_hash'])) {
         audit('account_reauth_failed', ['user' => (int)$user['id']]);
         json_response(403, ['error' => 'That password is not right.', 'code' => 'password']);
     }
+}
+
+/**
+ * Changing or adding a second step on an account that already has one needs the password
+ * again within the last 5 minutes (see reauth.php), so a stolen session can't lock the owner out.
+ */
+function require_recent_password(array $user): void
+{
+    if (($_SESSION['stage'] ?? '') === 'full' && has_second_factor($user) && time() - (int)($_SESSION['reauth_at'] ?? 0) > 300) {
+        json_response(403, ['error' => 'Enter your password again to change how you sign in.', 'code' => 'reauth']);
+    }
+}
+
+/** Tell the owner by email whenever the way they sign in changes. */
+function alert_second_factor_change(array $user, string $what): void
+{
+    send_mail($user['email'], 'Your Pamsika sign-in settings changed', "Hello {$user['display_name']},\r\n\r\n{$what} on your Pamsika account just now, from " . device_label() . ".\r\n\r\nIf this was you, there is nothing to do. If it was not, reset your password and sign out of every device here:\r\n" . site_url('/account/security/'));
 }
 
 function session_payload(?array $user): array

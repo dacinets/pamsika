@@ -4,7 +4,9 @@ declare(strict_types=1);
 require __DIR__ . '/_common.php';
 require_method('POST');
 $user = require_enrolment_or_full();
-if (!rate_limit('totp_enable_' . $user['id'], 8, 300)) {
+require_recent_password($user);
+$replacing = ($_SESSION['stage'] ?? '') === 'full';
+if (!rate_limit('totp_enable_' . $user['id'], 8, 300, false)) {
     json_response(429, ['error' => 'Too many codes tried. Wait 5 minutes and try again.']);
 }
 $pending = $_SESSION['totp_pending'] ?? '';
@@ -21,5 +23,8 @@ audit('account_totp_enabled', ['user' => (int)$user['id']]);
 $user = find_user((int)$user['id']);
 if (($_SESSION['stage'] ?? '') !== 'full') {
     complete_sign_in($user, 'totp');
+}
+if ($replacing) {
+    alert_second_factor_change($user, 'An authenticator app was set up and new recovery codes were made');
 }
 json_response(200, ['recoveryCodes' => $codes] + session_payload($user));

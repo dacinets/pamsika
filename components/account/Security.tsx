@@ -14,7 +14,7 @@ const day=(s:string|null)=>s?new Date(s.replace(' ','T')+'Z').toLocaleDateString
 export function Security(){
  const [s,setS]=useState<AccountSession|null>(null);
  const [keys,setKeys]=useState<Passkey[]>([]),[devices,setDevices]=useState<Device[]>([]);
- const [panel,setPanel]=useState<''|'app'|'codes'|'password'|'off'|`remove-${number}`>('');
+ const [panel,setPanel]=useState<''|'app'|'confirm-app'|'confirm-passkey'|'codes'|'password'|'off'|`remove-${number}`>('');
  const [codes,setCodes]=useState<string[]>([]);
  const [pw,setPw]=useState(''),[nextPw,setNextPw]=useState('');
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[ok,setOk]=useState('');
@@ -29,6 +29,10 @@ export function Security(){
  const acct=s?.account;
  if(!acct)return <p className="acct-wait" role="status">{error||'Loading your security settings…'}</p>;
  const pwField=<div className="form-field"><label htmlFor="sec-pw">Your current password</label><input id="sec-pw" type="password" autoComplete="current-password" value={pw} onChange={e=>setPw(e.target.value)} required/></div>;
+ const addPasskey=()=>{setBusy(true);setError('');registerPasskey().then(()=>{setOk('Passkey added. We emailed you about the change.');return load()}).catch(e=>setError(passkeyMessage(e))).finally(()=>setBusy(false))};
+ /* Adding or changing a second step asks for the password first (the server checks it too). */
+ const confirmForm=(then:()=>void)=><form className="acct-form" onSubmit={e=>{e.preventDefault();void run(async()=>{await accountApi('reauth.php',{password:pw});setPanel('');then()})}}>
+  <p className="acct-muted">To keep your account safe, confirm it’s you before changing how you sign in.</p>{pwField}<button className="button button-primary" disabled={busy}>Continue</button></form>;
 
  return <div className="acct-sec">
   {s?.adminNeedsPasskey&&<Notice tone="info">The admin dashboard needs a passkey sign-in. {acct.passkeys?'Sign out, then sign in again with your passkey.':'Add a passkey below, then sign in again with it.'}</Notice>}
@@ -38,7 +42,8 @@ export function Security(){
 
   <section className="acct-item">
    <header><Smartphone size={20} aria-hidden/><div><h2>Authenticator app</h2><p>{acct.totp?'On. Your app gives a new 6-digit code every 30 seconds.':'Off.'}</p></div>
-    {acct.totp?<button type="button" className="acct-link" onClick={()=>setPanel(panel==='off'?'':'off')}>Turn off</button>:<button type="button" className="button button-secondary" onClick={()=>setPanel('app')}>Set up</button>}</header>
+    {acct.totp?<button type="button" className="acct-link" onClick={()=>setPanel(panel==='off'?'':'off')}>Turn off</button>:<button type="button" className="button button-secondary" onClick={()=>setPanel(panel==='confirm-app'?'':'confirm-app')}>Set up</button>}</header>
+   {panel==='confirm-app'&&confirmForm(()=>setPanel('app'))}
    {panel==='app'&&<TwoStepSetup initial="app" onDone={r=>{setPanel('');if(r.recoveryCodes)setCodes(r.recoveryCodes);void load()}}/>}
    {panel==='off'&&<form className="acct-form" onSubmit={e=>{e.preventDefault();void run(async()=>{await accountApi('totp-disable.php',{password:pw});close();await load()},'The authenticator app is turned off. Your passkey is now your second step.')}}>
     {acct.passkeys===0&&<Notice tone="info">Add a passkey first. Every account needs at least one second step.</Notice>}
@@ -47,7 +52,8 @@ export function Security(){
 
   <section className="acct-item">
    <header><Fingerprint size={20} aria-hidden/><div><h2>Passkeys</h2><p>{acct.passkeys?`${acct.passkeys} saved. Sign in with your fingerprint, face or screen lock.`:'None yet. A passkey is the safest way to sign in.'}</p></div>
-    {passkeysSupported()&&<button type="button" className="button button-secondary" disabled={busy} onClick={()=>{setBusy(true);setError('');registerPasskey().then(()=>{setOk('Passkey added.');return load()}).catch(e=>setError(passkeyMessage(e))).finally(()=>setBusy(false))}}>Add a passkey</button>}</header>
+    {passkeysSupported()&&<button type="button" className="button button-secondary" disabled={busy} onClick={()=>setPanel(panel==='confirm-passkey'?'':'confirm-passkey')}>Add a passkey</button>}</header>
+   {panel==='confirm-passkey'&&confirmForm(addPasskey)}
    {keys.length>0&&<ul className="acct-list">{keys.map(k=><li key={k.id}><span><b>{k.label}</b><small>Added {day(k.created_at)} · last used {day(k.last_used_at)}</small></span>
     <button type="button" className="acct-icon" aria-label={`Remove ${k.label}`} onClick={()=>setPanel(`remove-${k.id}`)}><Trash2 size={16} aria-hidden/></button>
     {panel===`remove-${k.id}`&&<form className="acct-form acct-inline" onSubmit={e=>{e.preventDefault();void run(async()=>{await accountApi('passkeys.php',{id:k.id,password:pw});close();await load()},'Passkey removed.')}}>{pwField}<button className="button button-secondary" disabled={busy}>Remove</button></form>}

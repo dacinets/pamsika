@@ -399,3 +399,60 @@ test('legal drafts are linked from sign-up and kept out of search while they are
 test('private helpers are not web-accessible through Apache rules',()=>{
  assert.match(readFileSync(join(root,'public/api/inc/.htaccess'),'utf8'),/Require all denied/);
 });
+
+/* ---------------- Pre-launch audit fixes ---------------- */
+
+test('changing two-step sign-in needs the password again, and the owner is emailed',async()=>{
+ const email='reauth@example.com';
+ const {c}=await enrolled(email);
+ const blocked=await c.call('/api/account/totp-begin.php',{});
+ assert.equal(blocked.status,403);assert.equal(blocked.data.code,'reauth');
+ assert.equal((await c.call('/api/account/passkey-options.php',{mode:'register'})).data.code,'reauth');
+ assert.equal((await c.call('/api/account/reauth.php',{password:'not my password'})).status,403);
+ assert.equal((await c.call('/api/account/reauth.php',{password:signupBody(email).password})).status,200);
+ const begin=await c.call('/api/account/totp-begin.php',{});assert.equal(begin.status,200);
+ await new Promise(r=>setTimeout(r,31000-(Date.now()%30000)+500));
+ const swap=await c.call('/api/account/totp-enable.php',{code:totp(begin.data.secret)});
+ assert.equal(swap.status,200);assert.equal(swap.data.recoveryCodes.length,10);
+ assert.ok(mails().some(m=>m.to===email&&m.subject.includes('sign-in settings changed')));
+});
+
+test('chat and contact links are refused on creator and business profiles',async()=>{
+ const {c}=await enrolled('contact-links@example.com',['creator','organisation']);
+ const wa=await c.call('/api/creator/profile.php',{handle:'links-test',headline:'Photographer',disciplines:['Photography'],links:['wa.me/265991234567']});
+ assert.equal(wa.status,422);assert.ok(wa.data.errors.links);
+ for(const bad of ['https://chat.whatsapp.com/abc','t.me/someone','mailto:me@example.com','tel:+265991234567']){
+  const r=await c.call('/api/creator/profile.php',{handle:'links-test',headline:'Photographer',disciplines:['Photography'],links:[bad]});
+  assert.equal(r.status,422,bad);
+ }
+ const ok=await c.call('/api/creator/profile.php',{handle:'links-test',headline:'Photographer',disciplines:['Photography'],links:['instagram.com/links','https://user:pw@evil.example']});
+ assert.equal(ok.status,200);assert.deepEqual(ok.data.profile.links,['https://instagram.com/links']);
+ const biz=await c.call('/api/business/profile.php',{name:'Links Ltd',website:'https://wa.me/265888000111'});
+ assert.equal(biz.status,422);assert.ok(biz.data.errors.website);
+});
+
+test('sign-up refuses links in names',async()=>{
+ const c=client();await c.call('/api/account/session.php');
+ for(const name of ['Win at https://spam.example','Visit www.spam.example','me@spam.example','Call 0991234567']){
+  const r=await c.call('/api/account/signup.php',signupBody('spam-name@example.com',{name}));
+  assert.equal(r.status,422,name);assert.ok(r.data.errors.name,name);
+ }
+});
+
+test('Cloudflare visitor address is trusted only from Cloudflare',()=>{
+ const run=(remote,cf)=>execFileSync('php',['-r',`$_SERVER['REMOTE_ADDR']='${remote}';$_SERVER['HTTP_CF_CONNECTING_IP']='${cf}';$_SERVER['HTTP_X_FORWARDED_PROTO']='https';require '${join(root,'public/api/inc/bootstrap.php')}';echo client_ip(),'|',is_https()?'https':'http';`],{env:{...process.env,PAMSIKA_CONFIG:join(dir,'config.php')}}).toString();
+ assert.equal(run('162.158.10.20','41.77.1.2'),'41.77.1.2|https');
+ assert.equal(run('2a06:98c1::5','41.77.1.2'),'41.77.1.2|https');
+ assert.equal(run('203.0.113.9','41.77.1.2'),'203.0.113.9|http');
+});
+
+test('per-account limits do not reset when the address changes',()=>{
+ const out=execFileSync('php',['-r',`require '${join(root,'public/api/inc/bootstrap.php')}';$r=[];foreach(['198.51.100.1','198.51.100.2'] as $ip){$_SERVER['REMOTE_ADDR']=$ip;for($i=0;$i<5;$i++)$r[]=rate_limit('acct_test_1',6,300,false)?1:0;}echo implode('',$r);`],{env:{...process.env,PAMSIKA_CONFIG:join(dir,'config.php')}}).toString();
+ // rate_limit_scale is 20 in tests, so the allowance is 120: check the counter is shared instead.
+ const hits=execFileSync('php',['-r',`$p=new PDO('sqlite:${join(dir,'test.sqlite')}');echo $p->query("SELECT MAX(hits) FROM rate_limits")->fetchColumn();`]).toString();
+ assert.equal(out,'1111111111');assert.ok(Number(hits)>=10);
+});
+
+test('public site config exposes no secrets and Turnstile stays off without keys',async()=>{
+ const r=await fetch(`${base}/api/site-config.php`);assert.equal(r.status,200);assert.deepEqual(await r.json(),{turnstileSiteKey:''});
+});

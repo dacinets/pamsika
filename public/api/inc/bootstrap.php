@@ -106,7 +106,7 @@ function require_method(string ...$methods): void
 function require_same_origin(): void
 {
     $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' ? 'https' : 'http';
+    $scheme = is_https() ? 'https' : 'http';
     $self = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? '');
     $allowed = array_merge([$self], pamsika_config()['app']['allowed_origins'] ?? []);
     if ($origin === '' || !in_array($origin, $allowed, true)) {
@@ -132,9 +132,78 @@ function read_json_body(int $maxBytes = 24000): array
     return $data;
 }
 
+/**
+ * Cloudflare's published edge ranges (https://www.cloudflare.com/ips/, checked December 2026).
+ * Override with security.trusted_proxies in the private config if Cloudflare adds ranges.
+ */
+const CLOUDFLARE_RANGES = [
+    '173.245.48.0/20', '103.21.244.0/22', '103.22.200.0/22', '103.31.4.0/22', '141.101.64.0/18', '108.162.192.0/18',
+    '190.93.240.0/20', '188.114.96.0/20', '197.234.240.0/22', '198.41.128.0/17', '162.158.0.0/15', '104.16.0.0/13',
+    '104.24.0.0/14', '172.64.0.0/13', '131.0.72.0/22',
+    '2400:cb00::/32', '2606:4700::/32', '2803:f800::/32', '2405:b500::/32', '2405:8100::/32', '2a06:98c0::/29', '2c0f:f248::/32',
+];
+
+function ip_in_range(string $ip, string $cidr): bool
+{
+    [$subnet, $bits] = array_pad(explode('/', $cidr, 2), 2, null);
+    $ipBin = @inet_pton($ip);
+    $subBin = @inet_pton((string)$subnet);
+    if ($ipBin === false || $subBin === false || strlen($ipBin) !== strlen($subBin)) {
+        return false;
+    }
+    $bits = $bits === null ? strlen($ipBin) * 8 : (int)$bits;
+    $bytes = intdiv($bits, 8);
+    if (strncmp($ipBin, $subBin, $bytes) !== 0) {
+        return false;
+    }
+    $rem = $bits % 8;
+    if ($rem === 0) {
+        return true;
+    }
+    $mask = (0xff << (8 - $rem)) & 0xff;
+    return (ord($ipBin[$bytes]) & $mask) === (ord($subBin[$bytes]) & $mask);
+}
+
+/** True when the direct peer is a proxy we trust (Cloudflare's edge, or ranges set in the config). */
+function request_via_trusted_proxy(): bool
+{
+    static $trusted = null;
+    if ($trusted !== null) {
+        return $trusted;
+    }
+    $peer = $_SERVER['REMOTE_ADDR'] ?? '';
+    $ranges = pamsika_config()['security']['trusted_proxies'] ?? CLOUDFLARE_RANGES;
+    foreach (is_array($ranges) ? $ranges : [] as $cidr) {
+        if (is_string($cidr) && ip_in_range($peer, $cidr)) {
+            return $trusted = true;
+        }
+    }
+    return $trusted = false;
+}
+
+/**
+ * The visitor's address. Behind Cloudflare, REMOTE_ADDR is Cloudflare's edge, so the real address
+ * comes from CF-Connecting-IP, trusted only when the request really arrived from Cloudflare.
+ */
 function client_ip(): string
 {
-    return $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    $peer = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
+    if (request_via_trusted_proxy()) {
+        $real = trim((string)($_SERVER['HTTP_CF_CONNECTING_IP'] ?? ''));
+        if ($real !== '' && filter_var($real, FILTER_VALIDATE_IP)) {
+            return $real;
+        }
+    }
+    return $peer;
+}
+
+/** HTTPS as the visitor sees it. A forwarded scheme is believed only from a trusted proxy. */
+function is_https(): bool
+{
+    if (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') {
+        return true;
+    }
+    return request_via_trusted_proxy() && strtolower((string)($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
 }
 
 /** Salted, non-reversible IP fingerprint. Raw IPs are never stored. */
@@ -146,14 +215,16 @@ function ip_hash(): string
 /**
  * Fixed-window rate limit backed by the database.
  * Returns false when the caller has used up its allowance for this window.
+ * $perIp: count per visitor address (anonymous actions). Pass false for limits that are already
+ * scoped to an account, an email or the whole site, so changing address doesn't reset them.
  */
-function rate_limit(string $action, int $max, int $windowSeconds): bool
+function rate_limit(string $action, int $max, int $windowSeconds, bool $perIp = true): bool
 {
     // Tests and local development can raise every allowance at once.
     $max *= max(1, (int)(pamsika_config()['security']['rate_limit_scale'] ?? 1));
     $pdo = db();
     $window = (int)floor(time() / $windowSeconds);
-    $key = substr(hash('sha256', $action . '|' . ip_hash() . '|' . $window), 0, 40);
+    $key = substr(hash('sha256', $action . '|' . ($perIp ? ip_hash() : 'all') . '|' . $window), 0, 40);
     $expires = gmdate('Y-m-d H:i:s', ($window + 1) * $windowSeconds);
 
     $sql = is_sqlite()
@@ -204,4 +275,52 @@ function require_admin(): array
         require_csrf();
     }
     return ['id' => (int)$user['id'], 'email' => $user['email'], 'name' => $user['display_name']];
+}
+
+/* ------------------------------------------------------------------------
+ * Bot check (Cloudflare Turnstile)
+ * Off until security.turnstile_site_key and security.turnstile_secret_key are set,
+ * so the site keeps working before the keys exist.
+ * --------------------------------------------------------------------- */
+
+function turnstile_site_key(): string
+{
+    $sec = pamsika_config()['security'] ?? [];
+    return ($sec['turnstile_secret_key'] ?? '') !== '' ? (string)($sec['turnstile_site_key'] ?? '') : '';
+}
+
+/** Refuses the request unless its Turnstile token checks out (when Turnstile is switched on). */
+function require_turnstile(array $input, string $action): void
+{
+    $secret = (string)(pamsika_config()['security']['turnstile_secret_key'] ?? '');
+    if ($secret === '' || turnstile_site_key() === '') {
+        return;
+    }
+    $token = is_string($input['turnstile'] ?? null) ? $input['turnstile'] : '';
+    $refuse = static function () use ($action): never {
+        audit('turnstile_failed', ['action' => $action]);
+        json_response(403, ['error' => 'Please complete the security check above the button, then try again.', 'code' => 'turnstile']);
+    };
+    if ($token === '' || strlen($token) > 2048) {
+        $refuse();
+    }
+    if (!function_exists('curl_init')) {
+        error_log('Pamsika: Turnstile is configured but curl is missing');
+        return;
+    }
+    $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query(['secret' => $secret, 'response' => $token, 'remoteip' => client_ip()])]);
+    $raw = curl_exec($ch);
+    $code = (int)curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+    curl_close($ch);
+    $result = is_string($raw) ? json_decode($raw, true) : null;
+    if (!is_array($result) || $code >= 500) {
+        // Cloudflare could not be reached: let people through rather than block every sign-up.
+        error_log('Pamsika: Turnstile check unavailable (HTTP ' . $code . ')');
+        return;
+    }
+    if (empty($result['success'])) {
+        $refuse();
+    }
 }

@@ -60,7 +60,7 @@ if ($isJson) {
     if ($action === 'update') {
         $w = find_mine($uid, $in['id'] ?? 0);
         $_POST = $in; // reuse the same field rules as uploads
-        [$fields, $errors] = work_fields();
+        [$fields, $errors] = work_fields($uid);
         if ($errors) {
             json_response(422, ['error' => 'Check the highlighted fields.', 'errors' => $errors]);
         }
@@ -74,7 +74,7 @@ if ($isJson) {
 }
 
 /** @return array{0:array,1:array} */
-function work_fields(): array
+function work_fields(int $uid): array
 {
     $errors = [];
     $title = form_text('title', 120);
@@ -87,11 +87,20 @@ function work_fields(): array
     if (!in_array($discipline, MARKET_SERVICES, true)) {
         $errors['discipline'] = 'Choose the discipline this work shows.';
     }
+    // Work captions are public too: the same contact check as messages and profiles.
+    require_once __DIR__ . '/../inc/detection.php';
+    $scan = scan_text($title . "\n" . $description . "\n" . $client);
+    if ($scan['contact']) {
+        $errors['description'] = 'Remove phone numbers, emails and chat links. Clients reach you through Pamsika.';
+    }
+    if ($scan['score'] > 0) {
+        record_signal($uid, 'work', null, $scan, $title . ' — ' . $description);
+    }
     return [compact('title', 'description', 'client', 'discipline'), $errors];
 }
 
 // ---- New sample (multipart) ----
-if (!rate_limit('work_upload_' . $uid, 30, 86400)) {
+if (!rate_limit('work_upload_' . $uid, 30, 86400, false)) {
     json_response(429, ['error' => 'You have added a lot of work today. Try again tomorrow.']);
 }
 $count = db()->prepare("SELECT COUNT(*) FROM work_items WHERE user_id = ? AND status IN ('pending', 'approved')");
@@ -103,7 +112,7 @@ $kind = form_text('kind', 10);
 if (!in_array($kind, WORK_KINDS, true)) {
     json_response(400, ['error' => 'Choose an image, an audio file or a video link.']);
 }
-[$fields, $errors] = work_fields();
+[$fields, $errors] = work_fields($uid);
 if (($_POST['rights'] ?? '') !== '1') {
     $errors['rights'] = 'Confirm that you made this work and may show it.';
 }

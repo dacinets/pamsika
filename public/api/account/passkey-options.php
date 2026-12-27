@@ -6,6 +6,9 @@ require_method('POST');
 $in = read_json_body(500);
 $mode = ($in['mode'] ?? '') === 'register' ? 'register' : 'login';
 $user = $mode === 'register' ? require_enrolment_or_full() : require_account('password');
+if ($mode === 'register') {
+    require_recent_password($user);
+}
 $wa = webauthn();
 $stmt = db()->prepare('SELECT credential_id FROM user_passkeys WHERE user_id = ?');
 $stmt->execute([$user['id']]);

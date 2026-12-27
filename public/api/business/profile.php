@@ -33,7 +33,9 @@ $sector = is_string($in['sector'] ?? null) && in_array($in['sector'], BUSINESS_S
 $website = '';
 if (is_string($in['website'] ?? null) && trim($in['website']) !== '') {
     $website = clean_links([$in['website']])[0] ?? '';
-    if ($website === '') {
+    if (is_contact_link($in['website'])) {
+        $errors['website'] = 'Use your website, not a WhatsApp, Telegram, phone or email link. Creators message you on Pamsika.';
+    } elseif ($website === '') {
         $errors['website'] = 'Enter a web address like chisomojuices.mw, or leave it empty.';
     }
 }
