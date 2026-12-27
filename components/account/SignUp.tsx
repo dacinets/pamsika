@@ -33,14 +33,14 @@ export function SignUp(){
   {error&&<Notice tone="error">{error}</Notice>}
   <fieldset className="acct-roles"><legend>I am joining as</legend>
    <label><input type="checkbox" checked={form.creator} onChange={set('creator')}/><span><b>A creator</b><small>Show your work and get hired</small></span></label>
-   <label><input type="checkbox" checked={form.organisation} onChange={set('organisation')}/><span><b>An organisation</b><small>Post jobs and hire creators</small></span></label>
+   <label><input type="checkbox" checked={form.organisation} onChange={set('organisation')}/><span><b>An organisation</b><small>Post briefs and hire creators</small></span></label>
   </fieldset>
   {fieldError('roles')}
   <div className="form-field"><label htmlFor="su-name">Your name</label><input id="su-name" autoComplete="name" value={form.name} onChange={set('name')} aria-invalid={!!errors.name} required/>{fieldError('name')}</div>
   <div className="form-field"><label htmlFor="su-email">Email</label><input id="su-email" type="email" autoComplete="email" value={form.email} onChange={set('email')} aria-invalid={!!errors.email} required/>{fieldError('email')}</div>
   <div className="form-field"><label htmlFor="su-password">Password</label><input id="su-password" type="password" autoComplete="new-password" minLength={12} value={form.password} onChange={set('password')} aria-invalid={!!errors.password} aria-describedby="su-password-help" required/><p className="helper" id="su-password-help">At least 12 characters. A short sentence you can remember works well.</p>{fieldError('password')}</div>
   <input className="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={set('website')}/>
-  <label className="acct-check"><input type="checkbox" checked={form.terms} onChange={set('terms')} aria-invalid={!!errors.terms}/><span>I agree to the <a href="/legal/terms/" target="_blank" rel="noopener">terms</a>, including keeping work and payment for Creative Market jobs on Pamsika, and the <a href="/legal/privacy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
+  <label className="acct-check"><input type="checkbox" checked={form.terms} onChange={set('terms')} aria-invalid={!!errors.terms}/><span>I agree to the <a href="/legal/terms/" target="_blank" rel="noopener">terms</a>, including keeping work and payment for Creative Market briefs on Pamsika, and the <a href="/legal/privacy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
   {fieldError('terms')}
   {bot.element}
   <button className="button button-primary" type="submit" disabled={busy}>{busy?'Creating your account…':'Create a free account'}</button>

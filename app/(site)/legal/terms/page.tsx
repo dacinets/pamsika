@@ -16,15 +16,15 @@ const sections:LegalSection[]=[
    <li>Tell us straight away at <a href="mailto:hello@pamsika.com">hello@pamsika.com</a> if you think someone else has used your account.</li>
   </ul></>},
  {id:'market',title:'How Creative Market works',body:<>
-  <p>Organisations post jobs. Creators send proposals. When both sides agree, the client offers a contract on Pamsika and the creator accepts it. The contract records the scope, the price and the due date.</p>
+  <p>Organisations post briefs. Creators send proposals. When both sides agree, the client offers a contract on Pamsika and the creator accepts it. The contract records the scope, the price and the due date.</p>
   <p>The contract for the work is between the client and the creator. Pamsika provides the place to meet, the messages, the contract record and, once switched on, payment handling. We are not the employer of any creator and we do not guarantee the quality of any work or the conduct of any member. <b>[Lawyer: confirm Pamsika’s role, especially once Pamsika holds client money.]</b></p>
-  <p>We check work samples before they are shown publicly, and we may refuse or remove a sample, a job or a profile that breaks these terms.</p></>},
+  <p>We check work samples before they are shown publicly, and we may refuse or remove a sample, a brief or a profile that breaks these terms.</p></>},
  {id:'fees',title:'Fees',body:<>
   <p>Creative Market is free for creators and organisations right now.</p>
   <p>We plan to charge a fee in future. Before any fee starts we will give at least <b>[30]</b> days’ notice by email and on this page. A fee will only apply to contracts offered after it starts, never to a contract already agreed.</p></>},
  {id:'stay',title:'Keep work and payment on Pamsika',body:<>
-  <p className="legal-callout"><b>The short version:</b> if you met through Pamsika, agree and pay for the work through Pamsika. Do not swap phone numbers, emails or chat links to take the job elsewhere.</p>
-  <p>Pamsika only works if both sides can trust that a deal made here stays here. So, for <b>[12 months]</b> after a client and a creator first connect on Pamsika (through a job, a proposal or a message), both agree not to:</p>
+  <p className="legal-callout"><b>The short version:</b> if you met through Pamsika, agree and pay for the work through Pamsika. Do not swap phone numbers, emails or chat links to take the brief elsewhere.</p>
+  <p>Pamsika only works if both sides can trust that a deal made here stays here. So, for <b>[12 months]</b> after a client and a creator first connect on Pamsika (through a brief, a proposal or a message), both agree not to:</p>
   <ul>
    <li>share contact details (phone numbers, email addresses, social media or chat-app handles, or links to them) before a contract is accepted;</li>
    <li>ask for, offer or accept work or payment outside Pamsika for work that started on Pamsika, or for similar work with the same person or organisation;</li>
@@ -34,7 +34,7 @@ const sections:LegalSection[]=[
   <h3>While Pamsika payments are switched off</h3>
   <p>Until we switch payments on, the client pays the creator directly, using the payout details the creator adds to the contract when accepting it, and then records the payment in the contract. That is allowed and is not a breach of this section. Payment details belong in the contract, not in messages.</p>
   <h3>How we check</h3>
-  <p>To protect members, our systems scan messages, proposals, job posts and profiles for contact details and for talk of moving work or payment off Pamsika. Contact details in messages are hidden automatically. Members can report a message. Signals and reports can open a case for review. The original message is kept for that review. See the <a href="/legal/privacy/">privacy policy</a> for details.</p></>},
+  <p>To protect members, our systems scan messages, proposals, briefs and profiles for contact details and for talk of moving work or payment off Pamsika. Contact details in messages are hidden automatically. Members can report a message. Signals and reports can open a case for review. The original message is kept for that review. See the <a href="/legal/privacy/">privacy policy</a> for details.</p></>},
  {id:'enforcement',title:'Warnings, suspensions and bans',body:<>
   <p>A person at Pamsika reviews every case. Our systems never ban anyone on their own. After a review we may close the case, warn you, suspend your account or close it. We email you the reason.</p>
   <ul>
@@ -55,7 +55,7 @@ const sections:LegalSection[]=[
   <ul>
    <li>Describe your experience honestly. Do not use other people’s work, names or reviews.</li>
    <li>Only accept a contract you can deliver on time. If something changes, tell the client in Pamsika messages as soon as you can.</li>
-   <li>Keep anything the client shares with you confidential, and use it only for their job.</li>
+   <li>Keep anything the client shares with you confidential, and use it only for their brief.</li>
   </ul></>},
  {id:'contracts',title:'Contracts between clients and creators',body:<>
   <ul>
@@ -75,7 +75,7 @@ const sections:LegalSection[]=[
  {id:'conduct',title:'Things you must not do',body:<>
   <ul>
    <li>Post anything unlawful, hateful, sexually explicit, violent, or that harms children.</li>
-   <li>Pretend to be someone else, or post fake jobs, fake proposals or fake reviews.</li>
+   <li>Pretend to be someone else, or post fake briefs, fake proposals or fake reviews.</li>
    <li>Send spam, collect other members’ details, or use automated tools to scrape Pamsika.</li>
    <li>Try to break or get around our security, two-step sign-in, scanning or rate limits.</li>
    <li>Upload files that contain malware, or that are not what they claim to be.</li>

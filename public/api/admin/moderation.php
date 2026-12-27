@@ -3,8 +3,8 @@
  * GET  /api/admin/moderation.php?status=pending — work samples to review, with their creator.
  * POST {id, decision: approve|reject|remove, note} — decides one sample and emails the creator.
  * POST {profile: userId, visibility: visible|hidden, note} — hides or restores a whole profile.
- * POST {job: jobId, decision: approve|decline, note} — publishes a waiting job or sends it back.
- * POST {jobsReview: bool} — the switch for holding new jobs until they are approved.
+ * POST {job: jobId, decision: approve|decline, note} — publishes a waiting brief or sends it back.
+ * POST {jobsReview: bool} — the switch for holding new briefs until they are approved.
  */
 declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             break;
         }
     }
-    // Jobs waiting for approval, oldest first.
+    // Briefs waiting for approval, oldest first.
     $jobs = array_map(static fn($j) => job_public($j) + [
         'owner' => ['id' => (int)$j['client_id'], 'name' => $j['client_name'], 'email' => $j['email'], 'verified' => $j['email_verified_at'] !== null, 'account' => $j['account_status']],
         'updatedAt' => $j['updated_at'],
@@ -67,7 +67,7 @@ $note = mb_substr(trim(is_string($in['note'] ?? null) ? $in['note'] : ''), 0, 50
 $now = now_utc();
 
 if (array_key_exists('jobsReview', $in)) {
-    // The switch for holding new jobs until someone approves them. Turning it off doesn't publish jobs already waiting.
+    // The switch for holding new briefs until someone approves them. Turning it off doesn't publish briefs already waiting.
     $on = !empty($in['jobsReview']);
     set_setting('jobs_review', $on ? '1' : '0', (int)$admin['id']);
     audit('jobs_review_' . ($on ? 'on' : 'off'), ['by' => $admin['id']]);
@@ -75,27 +75,27 @@ if (array_key_exists('jobsReview', $in)) {
 }
 
 if (isset($in['job'])) {
-    // Approve a waiting job, or send it back to its owner with a reason.
+    // Approve a waiting brief, or send it back to its owner with a reason.
     $decision = (string)($in['decision'] ?? '');
     if (!in_array($decision, ['approve', 'decline'], true)) {
         json_response(400, ['error' => 'Choose approve or send back.']);
     }
     if ($decision === 'decline' && $note === '') {
-        json_response(422, ['error' => 'Tell them why, so they can fix the job.', 'errors' => ['note' => 'Add a short reason.']]);
+        json_response(422, ['error' => 'Tell them why, so they can fix the brief.', 'errors' => ['note' => 'Add a short reason.']]);
     }
     $q = db()->prepare("SELECT j.*, u.email, u.display_name FROM jobs j JOIN users u ON u.id = j.client_id WHERE j.id = ? AND j.status = 'pending'");
     $q->execute([(int)$in['job']]);
     $j = $q->fetch();
     if (!$j) {
-        json_response(404, ['error' => 'That job is no longer waiting for review.']);
+        json_response(404, ['error' => 'That brief is no longer waiting for review.']);
     }
     db()->prepare('UPDATE jobs SET status = ?, updated_at = ? WHERE id = ?')->execute([$decision === 'approve' ? 'open' : 'declined', $now, $j['id']]);
     audit('job_' . ($decision === 'approve' ? 'approved' : 'declined'), ['by' => $admin['id'], 'job' => (int)$j['id'], 'user' => (int)$j['client_id'], 'note' => $note]);
     $first = explode(' ', $j['display_name'])[0];
     if ($decision === 'approve') {
-        send_mail($j['email'], "“{$j['title']}” is live on Pamsika", "Hi {$first},\n\nYour job “{$j['title']}” has been approved and creators can now send proposals:\n" . site_url('/jobs/' . (int)$j['id'] . '/') . "\n\nWe'll email you when proposals arrive.\n\nThe Pamsika team\n");
+        send_mail($j['email'], "“{$j['title']}” is live on Pamsika", "Hi {$first},\n\nYour brief “{$j['title']}” has been approved and creators can now send proposals:\n" . site_url('/briefs/' . (int)$j['id'] . '/') . "\n\nWe'll email you when proposals arrive.\n\nThe Pamsika team\n");
     } else {
-        send_mail($j['email'], "About your job “{$j['title']}” on Pamsika", "Hi {$first},\n\nWe could not publish your job “{$j['title']}” yet.\n\nWhy: {$note}\n\nYou can edit it and send it again here: " . site_url('/account/jobs/new/?id=' . (int)$j['id']) . "\n\nIf you have questions, reply to this email.\n\nThe Pamsika team\n");
+        send_mail($j['email'], "About your brief “{$j['title']}” on Pamsika", "Hi {$first},\n\nWe could not publish your brief “{$j['title']}” yet.\n\nWhy: {$note}\n\nYou can edit it and send it again here: " . site_url('/account/briefs/new/?id=' . (int)$j['id']) . "\n\nIf you have questions, reply to this email.\n\nThe Pamsika team\n");
     }
     json_response(200, ['ok' => true]);
 }

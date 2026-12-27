@@ -470,7 +470,7 @@ test('jobs asking creators for a fee are refused; open jobs carry JobPosting dat
  assert.equal(ld['@type'],'JobPosting');assert.equal(ld.title,'Hourly retouching help');assert.equal(ld.jobLocationType,'TELECOMMUTE');
  assert.equal(ld.baseSalary.currency,'MWK');assert.equal(ld.baseSalary.value.minValue,5000);assert.ok(ld.hiringOrganization.name);
  const map=await (await fetch(`${base}/api/render/sitemap-creators.php`)).text();
- assert.ok(map.includes(`/jobs/${ok.data.job.id}/`));assert.ok(map.includes('/jobs/</loc>'));
+ assert.ok(map.includes(`/briefs/${ok.data.job.id}/`));assert.ok(map.includes('/briefs/</loc>'));
 });
 
 test('talk of skipping the fees gets a warning',()=>{

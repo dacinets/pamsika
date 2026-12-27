@@ -55,7 +55,7 @@ export function ProfileEditor(){
     {p.links.map((l,i)=><input key={i} type="url" inputMode="url" placeholder={['behance.net/yourname','instagram.com/yourname','yourwebsite.com'][i]??'Another link'} value={l} aria-label={`Link ${i+1}`} onChange={e=>{const links=[...p.links];links[i]=e.target.value;if(i===links.length-1&&e.target.value&&links.length<5)links.push('');set('links',links)}}/>)}
     {err('links')}
    </fieldset>
-   <label className="acct-check"><input type="checkbox" checked={p.available} onChange={e=>set('available',e.target.checked)}/><span><b>I’m taking new work.</b> Organisations can invite you to jobs.</span></label>
+   <label className="acct-check"><input type="checkbox" checked={p.available} onChange={e=>set('available',e.target.checked)}/><span><b>I’m taking new work.</b> Organisations can invite you to briefs.</span></label>
    <button className="button button-primary" type="submit" disabled={busy}>{busy?'Saving…':'Save profile'}</button>
   </form>
  </div>;

@@ -1,5 +1,5 @@
 <?php
-/** GET /jobs/ (rewritten here) — open Creative Market jobs, newest first. */
+/** GET /briefs/ (rewritten here) — open Creative Market briefs, newest first. */
 declare(strict_types=1);
 require __DIR__ . '/_shell.php';
 require_once __DIR__ . '/../inc/market.php';
@@ -27,17 +27,17 @@ foreach (db()->query("SELECT j.discipline, COUNT(*) AS n FROM jobs j JOIN users 
     $counts[$r['discipline']] = (int)$r['n'];
 }
 
-$filters = '<a href="/jobs/"' . (!$discipline ? ' aria-current="page"' : '') . '>All jobs<sup>' . array_sum($counts) . '</sup></a>';
+$filters = '<a href="/briefs/"' . (!$discipline ? ' aria-current="page"' : '') . '>All briefs<sup>' . array_sum($counts) . '</sup></a>';
 foreach (MARKET_SERVICES as $name) {
     if (!empty($counts[$name])) {
-        $filters .= '<a href="/jobs/?d=' . e(discipline_slug($name)) . '"' . ($discipline === $name ? ' aria-current="page"' : '') . '>' . e($name) . '<sup>' . $counts[$name] . '</sup></a>';
+        $filters .= '<a href="/briefs/?d=' . e(discipline_slug($name)) . '"' . ($discipline === $name ? ' aria-current="page"' : '') . '>' . e($name) . '<sup>' . $counts[$name] . '</sup></a>';
     }
 }
 $list = '';
 foreach ($rows as $j) {
     $client = $j['org_name'] !== '' ? $j['org_name'] : $j['client_name'];
     $excerpt = mb_substr(preg_replace('/\s+/', ' ', $j['description']), 0, 220, 'UTF-8');
-    $list .= '<li class="jb-row"><a href="/jobs/' . (int)$j['id'] . '/">'
+    $list .= '<li class="jb-row"><a href="/briefs/' . (int)$j['id'] . '/">'
         . '<span class="jb-when">' . e(gmdate('j M', strtotime($j['created_at']))) . '</span>'
         . '<span class="jb-main"><b>' . e($j['title']) . '</b><span class="jb-excerpt">' . e($excerpt) . (mb_strlen($j['description'], 'UTF-8') > 220 ? '…' : '') . '</span>'
         . '<span class="jb-meta"><span>' . e($j['discipline']) . '</span><span>' . e($client) . '</span><span>' . e($j['remote'] ? 'Remote' . ($j['location'] ? ' or ' . $j['location'] : '') : ($j['location'] ?: 'On site')) . '</span>'
@@ -47,18 +47,18 @@ foreach ($rows as $j) {
 $pager = '';
 if ($total > $per) {
     $q = $discipline ? 'd=' . e($slug) . '&amp;' : '';
-    $pager = '<nav class="cw-pager" aria-label="More jobs">' . ($page > 1 ? '<a class="button button-secondary" href="/jobs/?' . $q . 'page=' . ($page - 1) . '">Newer</a>' : '<span></span>')
-        . '<span>Page ' . $page . ' of ' . (int)ceil($total / $per) . '</span>' . ($page * $per < $total ? '<a class="button button-secondary" href="/jobs/?' . $q . 'page=' . ($page + 1) . '">Older</a>' : '<span></span>') . '</nav>';
+    $pager = '<nav class="cw-pager" aria-label="More briefs">' . ($page > 1 ? '<a class="button button-secondary" href="/briefs/?' . $q . 'page=' . ($page - 1) . '">Newer</a>' : '<span></span>')
+        . '<span>Page ' . $page . ' of ' . (int)ceil($total / $per) . '</span>' . ($page * $per < $total ? '<a class="button button-secondary" href="/briefs/?' . $q . 'page=' . ($page + 1) . '">Older</a>' : '<span></span>') . '</nav>';
 }
 $html = '<section class="cw-head container">'
     . '<p class="eyebrow">Creative Market</p>'
-    . '<h1 class="cw-title"><span>Open</span> <span>Jobs</span></h1>'
+    . '<h1 class="cw-title"><span>Open</span> <span>Briefs</span></h1>'
     . '<div class="cw-intro"><p class="lead">Organisations post the work. Creators send proposals. Messages, the contract and the payment all stay on Pamsika, so both sides are covered.</p>'
     . '<p class="acct-guide-link">New to this? <a href="/creative-market/#guide-find-a-job">Watch how to send a proposal (51 seconds)</a></p>'
-    . '<div class="cw-actions"><a class="button button-primary" href="/account/jobs/new/">Post a job</a><a class="text-link" href="/account/sign-up/">Join free as a creator</a></div></div>'
+    . '<div class="cw-actions"><a class="button button-primary" href="/account/briefs/new/">Post a brief</a><a class="text-link" href="/account/sign-up/">Join free as a creator</a></div></div>'
     . '</section>'
     . ($counts ? '<nav class="cw-filters container" aria-label="Filter by discipline">' . $filters . '</nav>' : '')
     . '<section class="container cw-body">' . ($rows ? '<ol class="jb-list">' . $list . '</ol>' . $pager
-        : '<div class="cw-empty-wall"><p>' . ($discipline ? 'No open jobs in ' . e($discipline) . ' right now.' : 'No open jobs right now. The first ones are on their way.') . '</p><a class="button button-primary" href="/account/jobs/new/">Post the first job</a></div>')
+        : '<div class="cw-empty-wall"><p>' . ($discipline ? 'No open briefs in ' . e($discipline) . ' right now.' : 'No open briefs right now. The first ones are on their way.') . '</p><a class="button button-primary" href="/account/briefs/new/">Post the first brief</a></div>')
     . '</section>';
-render_page(200, $discipline ? "{$discipline} jobs in Malawi" : 'Creative jobs in Malawi', 'Open creative jobs from businesses in Malawi and beyond: film, design, photography, writing and more. Free for creators: send a proposal on Pamsika.', '/jobs/' . ($discipline ? '?d=' . $slug : ''), $html);
+render_page(200, $discipline ? "{$discipline} briefs in Malawi · freelance work" : 'Creative briefs in Malawi · freelance work', 'Open creative briefs: freelance film, design, photography and writing work from businesses in Malawi and beyond. Free for creators: send a proposal on Pamsika.', '/briefs/' . ($discipline ? '?d=' . $slug : ''), $html);

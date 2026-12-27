@@ -40,12 +40,12 @@ export function Moderation({onExpired}:{onExpired:()=>void}){
   try{await api('moderation.php',{method:'POST',body:{profile:i.creator.id,visibility:'hidden',note:notes[i.id]??''}});await load()}catch(e){setError(e instanceof Error?e.message:'That did not work.')}}
 
  return <div className="admin-mod">
-  <div className="admin-toolbar"><div><h1>Moderation</h1><p className="admin-muted">New jobs and Creative Market samples wait here until someone approves them. Owners get an email either way.</p></div></div>
+  <div className="admin-toolbar"><div><h1>Moderation</h1><p className="admin-muted">New briefs and Creative Market samples wait here until someone approves them. Owners get an email either way.</p></div></div>
   {data&&<section className="admin-mod-jobs">
-   <div className="admin-mod-jobs-head"><h2>New jobs <span>{data.jobs?.length??0}</span></h2>
-    <label className="admin-switch"><input type="checkbox" checked={!!data.jobsReview} onChange={e=>void setJobsReview(e.target.checked)}/><span>Check jobs before they go live</span></label></div>
-   <p className="admin-muted">{data.jobsReview?'New jobs, and edits to live jobs, wait here until you approve them. The client gets an email either way.':'Jobs go live as soon as they are posted. Turning this on again holds the next ones here.'}</p>
-   {(data.jobs?.length??0)===0?<div className="admin-card glass"><p className="admin-empty">No jobs waiting.</p></div>:
+   <div className="admin-mod-jobs-head"><h2>New briefs <span>{data.jobs?.length??0}</span></h2>
+    <label className="admin-switch"><input type="checkbox" checked={!!data.jobsReview} onChange={e=>void setJobsReview(e.target.checked)}/><span>Check briefs before they go live</span></label></div>
+   <p className="admin-muted">{data.jobsReview?'New briefs, and edits to live briefs, wait here until you approve them. The client gets an email either way.':'Briefs go live as soon as they are posted. Turning this on again holds the next ones here.'}</p>
+   {(data.jobs?.length??0)===0?<div className="admin-card glass"><p className="admin-empty">No briefs waiting.</p></div>:
    <ul className="admin-mod-list">{data.jobs!.map(j=><li key={j.id} className="admin-card glass"><div className="admin-mod-info">
     <h2>{j.title}</h2>
     <p className="admin-muted">{j.discipline} · {jobBudget(j)} · {j.remote?'remote':j.location||'on site'}{j.deadline?` · needed by ${j.deadline}`:''} · sent {when(j.updatedAt)}</p>

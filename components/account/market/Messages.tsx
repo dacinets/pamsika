@@ -9,7 +9,7 @@ type ThreadRow={id:number;jobId:number;jobTitle:string;with:string;role:'client'
 type Msg={id:number;mine:boolean;kind:'text'|'proposal'|'event';body:string;masked:boolean;at:string};
 type Thread={thread:{id:number;jobId:number;jobTitle:string;jobStatus:string;role:'client'|'creator';with:{name:string;handle:string|null;status:string}};messages:Msg[];proposal:{id:number;amount:number;days:number;status:string}|null;contract:Contract|null;paymentsEnabled:boolean};
 
-/** Conversations about jobs, with the contract beside them. Everything about a deal stays here. */
+/** Conversations about briefs, with the contract beside them. Everything about a deal stays here. */
 export function Messages(){
  const [threads,setThreads]=useState<ThreadRow[]|null>(null),[active,setActive]=useState<number|null>(null),[data,setData]=useState<Thread|null>(null);
  const [body,setBody]=useState(''),[warning,setWarning]=useState(''),[error,setError]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
@@ -43,7 +43,7 @@ export function Messages(){
    {!data||!t?<p className="acct-muted ms-empty">Choose a conversation.</p>:<>
     <header className="ms-head">
      <button type="button" className="acct-icon ms-back" aria-label="Back to conversations" onClick={()=>{setActive(null);setData(null);history.replaceState(null,'',location.pathname)}}><ArrowLeft size={16} aria-hidden/></button>
-     <div><span><b>{t.with.name}</b>{t.with.handle&&<> · <a href={`/creators/${t.with.handle}/`} target="_blank" rel="noopener">their work</a></>}</span><small>{t.jobTitle} · <a href={t.role==='client'?`/account/jobs/view/?id=${t.jobId}`:`/jobs/${t.jobId}/`}>job</a></small></div>
+     <div><span><b>{t.with.name}</b>{t.with.handle&&<> · <a href={`/creators/${t.with.handle}/`} target="_blank" rel="noopener">their work</a></>}</span><small>{t.jobTitle} · <a href={t.role==='client'?`/account/briefs/view/?id=${t.jobId}`:`/briefs/${t.jobId}/`}>brief</a></small></div>
     </header>
     {notice&&<Notice tone="ok">{notice}</Notice>}
     <ContractPanel data={data} reload={()=>loadThread(t.id)} onError={setError}/>

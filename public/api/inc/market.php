@@ -1,14 +1,14 @@
 <?php
-/** Creative Market jobs, proposals, threads and contracts: shared rules and shapes. */
+/** Creative Market briefs, proposals, threads and contracts: shared rules and shapes. */
 declare(strict_types=1);
 
 // pending: waiting for an admin to approve it; declined: sent back by an admin (the owner can edit and resend).
 const JOB_STATUSES = ['pending', 'open', 'closed', 'filled', 'declined', 'removed'];
-/** Statuses only the job's owner (and admins) may see. */
+/** Statuses only the brief's owner (and admins) may see. */
 const JOB_PRIVATE_STATUSES = ['pending', 'declined', 'removed'];
 
 /**
- * While on, new and edited jobs wait for an admin before they go public.
+ * While on, new and edited briefs wait for an admin before they go public.
  * Admin > Moderation has the switch; market.review_jobs in the config sets the starting value (on).
  */
 function jobs_need_review(): bool

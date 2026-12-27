@@ -45,15 +45,15 @@ if (!$user['is_creator'] || !find_profile($uid)) {
 }
 $job = find_job((int)($in['jobId'] ?? 0));
 if (!$job || $job['status'] !== 'open') {
-    json_response(404, ['error' => 'This job is no longer open.']);
+    json_response(404, ['error' => 'This brief is no longer open.']);
 }
 if ((int)$job['client_id'] === $uid) {
-    json_response(409, ['error' => 'You cannot send a proposal to your own job.']);
+    json_response(409, ['error' => 'You cannot send a proposal to your own brief.']);
 }
 $errors = [];
 $letter = is_string($in['coverLetter'] ?? null) ? trim($in['coverLetter']) : '';
 if (mb_strlen($letter, 'UTF-8') < 80) {
-    $errors['coverLetter'] = 'Tell the client how you would do this job. At least 80 characters.';
+    $errors['coverLetter'] = 'Tell the client how you would take on this brief. At least 80 characters.';
 } elseif (mb_strlen($letter, 'UTF-8') > 5000) {
     $errors['coverLetter'] = 'Keep it under 5000 characters.';
 }
@@ -82,7 +82,7 @@ $exists = db()->prepare('SELECT id, status FROM proposals WHERE job_id = ? AND c
 $exists->execute([$job['id'], $uid]);
 if ($row = $exists->fetch()) {
     if ($row['status'] !== 'withdrawn') {
-        json_response(409, ['error' => 'You already sent a proposal for this job.']);
+        json_response(409, ['error' => 'You already sent a proposal for this brief.']);
     }
     db()->prepare("UPDATE proposals SET cover_letter = ?, amount = ?, days = ?, status = 'submitted', updated_at = ? WHERE id = ?")->execute([$letter, $amount, $days, now_utc(), $row['id']]);
     $pid = (int)$row['id'];

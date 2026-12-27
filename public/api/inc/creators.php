@@ -178,6 +178,6 @@ function notify_admins_new_work(): void
     }
     $to = pamsika_config()['notify']['to'] ?? '';
     if ($to) {
-        send_mail($to, 'New Creative Market work to review', "New jobs, work samples, profile photos or logos are waiting for review.\n\nOpen the dashboard: " . site_url('/admin/#moderation') . "\n");
+        send_mail($to, 'New Creative Market work to review', "New briefs, work samples, profile photos or logos are waiting for review.\n\nOpen the dashboard: " . site_url('/admin/#moderation') . "\n");
     }
 }

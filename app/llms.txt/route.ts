@@ -9,7 +9,7 @@ export function GET(){
 
 > Pamsika is an AI-powered African business growth platform with a Malawian creative focus. Pamsika AdLab creates advertising campaigns and commercials (strategy, AI-assisted production, social content). Creative Market matches businesses with creative services such as photography, design, film, writing, sound and motion, and accepts creator applications. Creative Market is opening to independent creators, who can join for free.
 
-AdLab work is quoted per project after a brief; there is no public price list. On Creative Market, the business and the creator agree the price of each job in a contract on Pamsika; payment through Pamsika is switched off for now, so clients pay creators directly as the contract says. Work shows real client work (clearly marked) alongside illustrative concepts, which are labelled as such.
+AdLab work is quoted per project after a brief; there is no public price list. On Creative Market, the business and the creator agree the price of each brief in a contract on Pamsika; payment through Pamsika is switched off for now, so clients pay creators directly as the contract says. Work shows real client work (clearly marked) alongside illustrative concepts, which are labelled as such.
 
 ## Key pages
 - [Home](${u('/')}): overview of AdLab and Creative Market
@@ -19,8 +19,8 @@ AdLab work is quoted per project after a brief; there is no public price list. O
 - [Work](${u('/work/')}): client work, including a launch film for Belle Afrique Private Wellness (${u('/work/belle-afrique-laser/')}), and illustrative creative directions
 - [FAQ](${u('/faq/')}): ${faqs.length} plain-language answers
 - [Start a campaign](${u('/start-a-campaign/')}): campaign brief form
-- [Request a creative match](${u('/creative-market/request/')}): Creative Market brief form
-- [Open jobs](${u('/jobs/')}): creative jobs posted by businesses; creators send proposals with a free account
+- [Request a creative match](${u('/creative-market/request/')}): Creative Market request form, for a match found by the Pamsika team
+- [Open briefs](${u('/briefs/')}): creative briefs posted by businesses; creators send proposals with a free account
 - [Creators' Work](${u('/creators/')}): profiles and approved work samples from independent creators
 - [Create a free account](${u('/account/sign-up/')}): for creators and organisations, with two-step sign-in
 - [Join as a creator](${u('/creative-market/join/')}): creator application

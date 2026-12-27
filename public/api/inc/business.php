@@ -1,5 +1,5 @@
 <?php
-/** Business (organisation) profiles: what a business tells creators about itself, shown on its jobs. */
+/** Business (organisation) profiles: what a business tells creators about itself, shown on its briefs. */
 declare(strict_types=1);
 
 const BUSINESS_SECTORS = ['Retail and shops', 'Food and drink', 'Hospitality and tourism', 'Agriculture', 'Health and beauty', 'Fashion and textiles', 'Education', 'NGO and development', 'Finance and insurance', 'Technology', 'Manufacturing', 'Media, arts and events', 'Transport and logistics', 'Government', 'Other'];
@@ -28,7 +28,7 @@ function business_payload(array $user, ?array $b): array
     ];
 }
 
-/** The public side, as creators see it on a job. Null when the business hasn't filled it in. */
+/** The public side, as creators see it on a brief. Null when the business hasn't filled it in. */
 function business_public(int $userId): ?array
 {
     $b = find_business($userId);

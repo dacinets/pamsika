@@ -7,7 +7,7 @@ type Case={id:number;score:number;status:string;outcome:string|null;note:string|
  user:{id:number;name:string;email:string;status:string;joined:string;handle:string|null;roles:string[]};signals:Signal[]};
 type Data={cases:Case[];counts:Record<string,number>;aiCheck:boolean};
 const when=(utc:string)=>new Date(utc.replace(' ','T')+'Z').toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
-const SOURCE:Record<string,string>={message:'Message',report:'Report',proposal:'Proposal',job:'Job post',profile:'Profile',review:'Review'};
+const SOURCE:Record<string,string>={message:'Message',report:'Report',proposal:'Proposal',job:'Brief post',profile:'Profile',review:'Review'};
 const OUTCOME:Record<string,string>={dismiss:'Dismissed',warn:'Warned',suspend:'Suspended',ban:'Banned'};
 
 /** Possible off-platform deals. Detection only opens a case: a person here decides each one. */

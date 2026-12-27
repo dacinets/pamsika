@@ -13,7 +13,7 @@ const sections:LegalSection[]=[
    <tr><td>Account</td><td>Name, email, a hashed password (we cannot read it), whether you are a creator or an organisation, the version of the terms you agreed to.</td></tr>
    <tr><td>Sign-in security</td><td>Your authenticator secret (encrypted), passkey public keys, hashed recovery codes, a device marker so we can warn you about new sign-ins, and sign-in times.</td></tr>
    <tr><td>Creator page</td><td>Handle, headline, bio, location, disciplines, links, photo and work samples. Images are re-saved when uploaded, which removes location data and other hidden details.</td></tr>
-   <tr><td>Creative Market</td><td>Jobs, proposals, messages, contracts, payout details you add to a contract, ratings and reviews.</td></tr>
+   <tr><td>Creative Market</td><td>Briefs, proposals, messages, contracts, payout details you add to a contract, ratings and reviews.</td></tr>
    <tr><td>Trust and safety</td><td>The original text of any message where we hid contact details, risk signals from our scanning, reports from members, and decisions on cases.</td></tr>
    <tr><td>Enquiries</td><td>What you send through the campaign, contact and creative-match forms.</td></tr>
    <tr><td>Site visits</td><td>Pages viewed and the referring site, without cookies. Your IP address is turned into a one-way code and is not stored. We skip this if your browser sends “Do Not Track”.</td></tr>
@@ -33,8 +33,8 @@ const sections:LegalSection[]=[
   <p>We may switch on an optional second check that sends the text of a high-risk message, without your name or email, to Anthropic’s Claude service for an opinion. It is <b>off</b>. If we switch it on we will update this policy first. <b>[Lawyer: confirm notice wording for this transfer.]</b></p></>},
  {id:'public',title:'What other people can see',body:<>
   <ul>
-   <li><b>Anyone:</b> your creator page and approved samples, and open job posts (including the organisation name).</li>
-   <li><b>The other side of a job:</b> your messages and proposals, the contract and, for clients while payments are off, the payout details the creator adds.</li>
+   <li><b>Anyone:</b> your creator page and approved samples, and open briefs (including the organisation name).</li>
+   <li><b>The other side of a brief:</b> your messages and proposals, the contract and, for clients while payments are off, the payout details the creator adds.</li>
    <li><b>Pamsika staff:</b> what they need to review samples, cases and payments. Every admin action is logged.</li>
   </ul>
   <p>Your email address is never shown to other members.</p></>},
@@ -61,7 +61,7 @@ const sections:LegalSection[]=[
    <li><b>Account and creator page:</b> while your account is open. After you close it, we delete or anonymise it within <b>[90]</b> days, except what is listed below.</li>
    <li><b>Contracts and payment records:</b> <b>[7 years]</b>, for tax and accounting.</li>
    <li><b>Trust cases and the messages behind them:</b> <b>[2 years]</b> after the case is decided, so repeat breaches can be recognised.</li>
-   <li><b>Messages:</b> while either member’s account is open, and up to <b>[2 years]</b> after a job ends.</li>
+   <li><b>Messages:</b> while either member’s account is open, and up to <b>[2 years]</b> after a brief ends.</li>
    <li><b>Security logs:</b> up to <b>[12 months]</b>.</li>
   </ul></>},
  {id:'rights',title:'Your rights',body:<>
