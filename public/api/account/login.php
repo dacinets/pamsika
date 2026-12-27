@@ -9,7 +9,7 @@ $in = read_json_body(2000);
 $email = strtolower(trim(is_string($in['email'] ?? null) ? $in['email'] : ''));
 $password = is_string($in['password'] ?? null) ? $in['password'] : '';
 
-if (!rate_limit('login', 10, 900) || !rate_limit('login_' . hash('sha256', $email), 10, 900)) {
+if (!rate_limit('login', 60, 900) || !rate_limit('login_' . hash('sha256', $email), 20, 900, false)) {
     audit('account_login_locked');
     json_response(429, ['error' => 'Too many sign-in attempts. Wait 15 minutes and try again.']);
 }

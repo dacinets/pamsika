@@ -29,10 +29,10 @@ ErrorDocument 404 /404.html
     Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
     Header always set Cross-Origin-Opener-Policy "same-origin"
     Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
-    # Everything is self-hosted: no third-party scripts, fonts or trackers. media.pamsika.com is the R2 bucket for
+    # Everything is self-hosted: no third-party fonts or trackers. The one outside script is Cloudflare Turnstile (the bot check on sign-up and forms), loaded only once its keys are set. media.pamsika.com is the R2 bucket for
     # creators' uploads (change it to your bucket's domain); the two frame hosts play creators' YouTube and Vimeo links.
     # 'unsafe-inline' for scripts is required by Next.js static export (inline RSC payloads; no per-request nonce on static hosting).
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.pamsika.com; font-src 'self'; connect-src 'self'; media-src 'self' https://media.pamsika.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.pamsika.com; font-src 'self'; connect-src 'self'; media-src 'self' https://media.pamsika.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
     Header unset X-Powered-By
 </IfModule>
 

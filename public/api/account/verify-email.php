@@ -7,7 +7,7 @@ require_same_origin();
 $in = read_json_body(500);
 if (($in['resend'] ?? false) === true) {
     $user = require_account();
-    if (!rate_limit('verify_resend_' . $user['id'], 3, 3600)) {
+    if (!rate_limit('verify_resend_' . $user['id'], 3, 3600, false)) {
         json_response(429, ['error' => 'We sent a few already. Check your spam folder, or try again in an hour.']);
     }
     if ($user['email_verified_at'] === null) {
@@ -15,7 +15,7 @@ if (($in['resend'] ?? false) === true) {
     }
     json_response(200, ['sent' => true]);
 }
-if (!rate_limit('verify_email', 20, 3600)) {
+if (!rate_limit('verify_email', 60, 3600)) {
     json_response(429, ['error' => 'Too many attempts. Try again in an hour.']);
 }
 $uid = consume_token((string)($in['token'] ?? ''), 'verify_email');

@@ -26,7 +26,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     foreach (db()->query('SELECT status, COUNT(*) AS n FROM work_items GROUP BY status')->fetchAll() as $r) {
         $counts[$r['status']] = (int)$r['n'];
     }
-    json_response(200, ['items' => $items, 'counts' => $counts, 'status' => $status]);
+    // Profile photos and business logos go live at once; the newest still in use are listed here to check.
+    $photos = [];
+    $seen = [];
+    foreach (db()->query("SELECT created_at, detail FROM audit_log WHERE event = 'photo_changed' ORDER BY id DESC LIMIT 200")->fetchAll() as $row) {
+        $d = json_decode((string)$row['detail'], true) ?: [];
+        $uid = (int)($d['user'] ?? 0);
+        $kind = ($d['kind'] ?? '') === 'logo' ? 'logo' : 'avatar';
+        if (!$uid || isset($seen[$kind . $uid])) {
+            continue;
+        }
+        $seen[$kind . $uid] = true;
+        $q = $kind === 'logo'
+            ? db()->prepare('SELECT o.logo_key AS k, o.name AS label, u.display_name, u.email FROM org_profiles o JOIN users u ON u.id = o.user_id WHERE o.user_id = ?')
+            : db()->prepare('SELECT p.avatar_key AS k, p.handle AS label, u.display_name, u.email FROM creator_profiles p JOIN users u ON u.id = p.user_id WHERE p.user_id = ?');
+        $q->execute([$uid]);
+        $cur = $q->fetch();
+        if (!$cur || $cur['k'] === null || $cur['k'] !== ($d['key'] ?? null)) {
+            continue; // replaced or removed since
+        }
+        $photos[] = ['userId' => $uid, 'kind' => $kind, 'src' => storage_url($cur['k']), 'name' => $cur['display_name'], 'label' => $cur['label'], 'email' => $cur['email'], 'at' => $row['created_at']];
+        if (count($photos) >= 40) {
+            break;
+        }
+    }
+    json_response(200, ['items' => $items, 'counts' => $counts, 'status' => $status, 'photos' => $photos]);
 }
 
 $in = read_json_body();
@@ -38,6 +62,28 @@ if (isset($in['profile'])) {
     $stmt = db()->prepare('UPDATE creator_profiles SET visibility = ?, moderation_note = ?, updated_at = ? WHERE user_id = ?');
     $stmt->execute([$visibility, $note ?: null, $now, (int)$in['profile']]);
     audit('profile_' . $visibility, ['by' => $admin['id'], 'user' => (int)$in['profile']]);
+    json_response(200, ['ok' => true]);
+}
+
+if (isset($in['photo'])) {
+    // Take down a profile photo or business logo, and tell its owner why.
+    $uid = (int)$in['photo'];
+    $kind = ($in['kind'] ?? '') === 'logo' ? 'logo' : 'avatar';
+    if ($note === '') {
+        json_response(422, ['error' => 'Tell them why, so they can upload a better one.', 'errors' => ['note' => 'Add a short reason.']]);
+    }
+    [$table, $col] = $kind === 'logo' ? ['org_profiles', 'logo_key'] : ['creator_profiles', 'avatar_key'];
+    $q = db()->prepare("SELECT t.{$col} AS k, u.email, u.display_name FROM {$table} t JOIN users u ON u.id = t.user_id WHERE t.user_id = ?");
+    $q->execute([$uid]);
+    $row = $q->fetch();
+    if (!$row || $row['k'] === null) {
+        json_response(404, ['error' => 'That picture is already gone.']);
+    }
+    storage_delete($row['k']);
+    db()->prepare("UPDATE {$table} SET {$col} = NULL, updated_at = ? WHERE user_id = ?")->execute([$now, $uid]);
+    audit('photo_removed', ['by' => $admin['id'], 'user' => $uid, 'kind' => $kind]);
+    $what = $kind === 'logo' ? 'business logo' : 'profile photo';
+    send_mail($row['email'], "Your {$what} on Pamsika", 'Hi ' . explode(' ', $row['display_name'])[0] . ",\n\nWe took down your {$what}.\n\nWhy: {$note}\n\nYou can upload a new one from your account: " . site_url($kind === 'logo' ? '/account/business/' : '/account/profile/') . "\n\nThe Pamsika team\n");
     json_response(200, ['ok' => true]);
 }
 

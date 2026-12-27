@@ -5,7 +5,8 @@ import {api,ApiError} from './api';
 
 type Item={id:number;title:string;description:string;discipline:string;kind:'image'|'audio'|'video';client:string;src:string;thumb:string;video:{watch:string;embed:string}|null;status:string;note:string|null;createdAt:string;reviewedAt:string|null;rights:boolean;
  creator:{id:number;name:string;email:string;handle:string|null;verified:boolean;account:string;visibility:string|null}};
-type Queue={items:Item[];counts:Record<string,number>;status:string};
+type Photo={userId:number;kind:'avatar'|'logo';src:string;name:string;label:string|null;email:string;at:string};
+type Queue={items:Item[];counts:Record<string,number>;status:string;photos?:Photo[]};
 const TABS:[string,string][]= [['pending','To review'],['approved','Live'],['rejected','Sent back'],['removed','Taken down']];
 const when=(utc:string)=>new Date(utc.replace(' ','T')+'Z').toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
 const REASONS=['The image is too small or blurry to show well.','We could not confirm this is your own work.','It shows contact details. Clients reach you through Pamsika.','It is not suitable for a professional portfolio.'];
@@ -19,6 +20,10 @@ export function Moderation({onExpired}:{onExpired:()=>void}){
  async function decide(id:number,decision:'approve'|'reject'|'remove'){setBusy(id);setError('');
   try{await api('moderation.php',{method:'POST',body:{id,decision,note:notes[id]??''}});setData(d=>d&&{...d,items:d.items.filter(i=>i.id!==id),counts:{...d.counts,[status]:(d.counts[status]??1)-1}})}
   catch(e){setError(e instanceof Error?e.message:'That did not work.')}finally{setBusy(null)}}
+ const [photoNotes,setPhotoNotes]=useState<Record<string,string>>({});
+ async function removePhoto(p:Photo){const k=p.kind+p.userId;setError('');
+  try{await api('moderation.php',{method:'POST',body:{photo:p.userId,kind:p.kind,note:photoNotes[k]??''}});setData(d=>d&&{...d,photos:(d.photos??[]).filter(x=>x.kind+x.userId!==k)})}
+  catch(e){setError(e instanceof Error?e.message:'That did not work.')}}
  async function hide(i:Item){if(!confirm(`Hide ${i.creator.name}’s whole profile from the public site?`))return;
   try{await api('moderation.php',{method:'POST',body:{profile:i.creator.id,visibility:'hidden',note:notes[i.id]??''}});await load()}catch(e){setError(e instanceof Error?e.message:'That did not work.')}}
 
@@ -50,5 +55,15 @@ export function Moderation({onExpired}:{onExpired:()=>void}){
      </div></>}
    </div>
   </li>)}</ul>}
+  {status==='pending'&&(data?.photos?.length??0)>0&&<section className="admin-mod-photos">
+   <h2>New profile photos and logos</h2>
+   <p className="admin-muted">These go live as soon as they are uploaded. Take down anything that shows contact details or isn’t suitable; the owner gets an email with your reason.</p>
+   <ul>{data!.photos!.map(p=>{const k=p.kind+p.userId;return <li key={k} className="admin-card glass">
+    <a href={p.src} target="_blank" rel="noopener"><img src={p.src} alt="" width={96} height={96}/></a>
+    <div><b>{p.name}</b><p className="admin-muted">{p.kind==='logo'?`Logo · ${p.label??''}`:`Photo · /${p.label??''}`} · {when(p.at)}</p>
+     <label className="admin-mod-note"><span>Reason</span><input value={photoNotes[k]??''} maxLength={500} onChange={e=>setPhotoNotes({...photoNotes,[k]:e.target.value})}/></label>
+     <button className="button button-glass" disabled={!(photoNotes[k]??'').trim()} onClick={()=>removePhoto(p)}><Trash2 size={16} aria-hidden/>Take down</button></div>
+   </li>})}</ul>
+  </section>}
  </div>;
 }

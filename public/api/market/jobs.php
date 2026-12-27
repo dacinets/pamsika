@@ -108,7 +108,7 @@ if ($action === 'update') {
     db()->prepare('UPDATE jobs SET org_name = ?, title = ?, description = ?, discipline = ?, budget_type = ?, budget_min = ?, budget_max = ?, location = ?, remote = ?, deadline = ?, updated_at = ? WHERE id = ?')->execute([...$args, $job['id']]);
     $id = (int)$job['id'];
 } else {
-    if (!rate_limit('job_post_' . $uid, 10, 86400)) {
+    if (!rate_limit('job_post_' . $uid, 10, 86400, false)) {
         json_response(429, ['error' => 'You have posted a lot of jobs today. Try again tomorrow.']);
     }
     db()->prepare('INSERT INTO jobs (org_name, title, description, discipline, budget_type, budget_min, budget_max, location, remote, deadline, updated_at, client_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'open\', ?)')

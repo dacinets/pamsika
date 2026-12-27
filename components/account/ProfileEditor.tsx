@@ -53,6 +53,7 @@ export function ProfileEditor(){
    <div className="form-field"><label htmlFor="pe-bio">About you and your work</label><textarea id="pe-bio" value={p.bio} maxLength={2000} rows={6} placeholder="Who you work with, what you’re known for, the kind of projects you want next." onChange={e=>set('bio',e.target.value)}/><p className="helper">{p.bio.length} / 2000. Please don’t add phone numbers or emails: clients contact you through Pamsika.</p>{err('bio')}</div>
    <fieldset className="pe-links"><legend>Links to your work elsewhere</legend>
     {p.links.map((l,i)=><input key={i} type="url" inputMode="url" placeholder={['behance.net/yourname','instagram.com/yourname','yourwebsite.com'][i]??'Another link'} value={l} aria-label={`Link ${i+1}`} onChange={e=>{const links=[...p.links];links[i]=e.target.value;if(i===links.length-1&&e.target.value&&links.length<5)links.push('');set('links',links)}}/>)}
+    {err('links')}
    </fieldset>
    <label className="acct-check"><input type="checkbox" checked={p.available} onChange={e=>set('available',e.target.checked)}/><span><b>I’m taking new work.</b> Organisations can invite you to jobs.</span></label>
    <button className="button button-primary" type="submit" disabled={busy}>{busy?'Saving…':'Save profile'}</button>

@@ -13,6 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     db()->prepare('DELETE FROM user_passkeys WHERE id = ? AND user_id = ?')->execute([(int)($in['id'] ?? 0), $user['id']]);
     audit('account_passkey_removed', ['user' => (int)$user['id']]);
+    alert_second_factor_change($user, 'A passkey was removed');
 }
 $stmt = db()->prepare('SELECT id, label, created_at, last_used_at FROM user_passkeys WHERE user_id = ? ORDER BY created_at');
 $stmt->execute([$user['id']]);

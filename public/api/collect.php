@@ -46,7 +46,7 @@ if (!is_array($e)) {
     done();
 }
 
-if (!rate_limit('collect', 240, 3600)) {
+if (!rate_limit('collect', 2000, 3600)) {
     done();
 }
 

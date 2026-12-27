@@ -19,7 +19,8 @@
 .acct-guide-link a{color:var(--text-brand);text-decoration:underline;text-underline-offset:4px}
 @media (max-width:1023px){
   /* Phones and tablets: swipe between the films. */
-  .guide-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;margin-inline:-32px;padding:4px 32px 12px;scroll-padding-inline:32px;scrollbar-width:thin}
+  /* Bleed only as far as the narrowest page margin (12px), or the page itself scrolls sideways. */
+  .guide-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;margin-inline:-12px;padding:4px 12px 12px;scroll-padding-inline:12px;scrollbar-width:thin}
   .guide{flex:0 0 min(78vw,340px);scroll-snap-align:start;gap:20px}
   .guide-frame{max-width:none}
 }

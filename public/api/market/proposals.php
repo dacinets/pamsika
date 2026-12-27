@@ -75,7 +75,7 @@ if ($errors) {
     }
     json_response(422, ['error' => 'Check the highlighted fields.', 'errors' => $errors]);
 }
-if (!rate_limit('proposal_' . $uid, 30, 86400)) {
+if (!rate_limit('proposal_' . $uid, 30, 86400, false)) {
     json_response(429, ['error' => 'You have sent a lot of proposals today. Try again tomorrow.']);
 }
 $exists = db()->prepare('SELECT id, status FROM proposals WHERE job_id = ? AND creator_id = ?');

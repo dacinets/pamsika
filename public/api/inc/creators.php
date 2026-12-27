@@ -57,7 +57,27 @@ function json_list(?string $raw): array
     return is_array($v) ? $v : [];
 }
 
-/** Links are shown as plain https links with rel=nofollow ugc. */
+/** Chat and contact links, which would take the conversation (and the deal) off Pamsika. */
+const BLOCKED_LINK_HOSTS = ['wa.me', 'whatsapp.com', 'whatsapp.net', 't.me', 'telegram.me', 'telegram.org', 'telegram.dog', 'm.me', 'messenger.com',
+    'signal.me', 'signal.group', 'viber.com', 'vb.me', 'invite.viber.com', 'wechat.com', 'weixin.qq.com', 'line.me', 'linktr.ee', 'calendly.com', 'paypal.me'];
+
+/** True when a link points at a chat app or contact page rather than a portfolio. */
+function is_contact_link(string $url): bool
+{
+    if (preg_match('#^\s*(tel|mailto|sms|whatsapp|viber|tg|skype)\s*:#i', $url)) {
+        return true;
+    }
+    $host = strtolower((string)parse_url(preg_match('#^[a-z]+://#i', $url) ? $url : 'https://' . $url, PHP_URL_HOST));
+    $host = preg_replace('#^(www\.|m\.|api\.|web\.|chat\.)+#', '', $host) ?? $host;
+    foreach (BLOCKED_LINK_HOSTS as $blocked) {
+        if ($host === $blocked || str_ends_with($host, '.' . $blocked)) {
+            return true;
+        }
+    }
+    return false;
+}
+
+/** Links are shown as plain https links with rel=nofollow ugc. Chat links and links with user details are dropped. */
 function clean_links(mixed $raw): array
 {
     $out = [];
@@ -67,10 +87,13 @@ function clean_links(mixed $raw): array
         if ($url === '') {
             continue;
         }
+        if (is_contact_link($url)) {
+            continue;
+        }
         if (!preg_match('#^https://#i', $url)) {
             $url = 'https://' . preg_replace('#^[a-z]+://#i', '', $url);
         }
-        if (filter_var($url, FILTER_VALIDATE_URL) && strlen($url) <= 200) {
+        if (filter_var($url, FILTER_VALIDATE_URL) && strlen($url) <= 200 && parse_url($url, PHP_URL_USER) === null && !is_contact_link($url)) {
             $out[] = $url;
         }
     }
@@ -150,11 +173,11 @@ function require_creator_account(bool $needsVerified = true): array
 function notify_admins_new_work(): void
 {
     // One email at most every 30 minutes, so a burst of uploads doesn't flood the inbox.
-    if (!rate_limit('notify_moderation', 1, 1800)) {
+    if (!rate_limit('notify_moderation', 1, 1800, false)) {
         return;
     }
     $to = pamsika_config()['notify']['to'] ?? '';
     if ($to) {
-        send_mail($to, 'New Creative Market work to review', "New work samples are waiting for review.\n\nOpen the dashboard: " . site_url('/admin/#moderation') . "\n");
+        send_mail($to, 'New Creative Market work to review', "New work samples, profile photos or logos are waiting for review.\n\nOpen the dashboard: " . site_url('/admin/#moderation') . "\n");
     }
 }

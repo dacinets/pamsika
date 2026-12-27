@@ -4,6 +4,7 @@ import {accountApi,AccountError,type AccountSession} from '@/lib/account';
 import {Notice} from './Shell';
 import {TwoStepSetup} from './TwoStepSetup';
 import {RecoveryCodes} from './RecoveryCodes';
+import {useTurnstile} from '@/components/forms/Turnstile';
 
 /** Sign-up in three steps: details, two-step set-up, recovery codes. */
 export function SignUp(){
@@ -11,14 +12,15 @@ export function SignUp(){
  const [form,setForm]=useState({name:'',email:'',password:'',creator:true,organisation:false,terms:false,website:''});
  const [errors,setErrors]=useState<Record<string,string>>({}),[error,setError]=useState(''),[busy,setBusy]=useState(false);
  const [codes,setCodes]=useState<string[]>([]);
+ const bot=useTurnstile('signup');
  /* Each step is shorter or longer than the last: bring its start into view. */
  useEffect(()=>{if(!['details','password','loading'].includes(step))document.querySelector('.acct-card')?.scrollIntoView({block:'start',behavior:'instant'})},[step]);
  const set=(k:keyof typeof form)=>(e:React.ChangeEvent<HTMLInputElement>)=>setForm(f=>({...f,[k]:e.target.type==='checkbox'?e.target.checked:e.target.value}));
- async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');setErrors({});
+ async function submit(e:React.FormEvent){e.preventDefault();if(bot.waiting){setError('Please wait for the security check to finish, then try again.');return}setBusy(true);setError('');setErrors({});
   try{
-   const r=await accountApi('signup.php',{name:form.name,email:form.email,password:form.password,roles:[form.creator&&'creator',form.organisation&&'organisation'].filter(Boolean),terms:form.terms,website:form.website});
+   const r=await accountApi('signup.php',{name:form.name,email:form.email,password:form.password,roles:[form.creator&&'creator',form.organisation&&'organisation'].filter(Boolean),terms:form.terms,website:form.website,turnstile:bot.token});
    setStep(r.created?'setup':'check');
-  }catch(err){if(err instanceof AccountError){setError(err.message);setErrors(err.errors??{})}else setError('Could not reach Pamsika. Check your connection and try again.')}
+  }catch(err){bot.reset();if(err instanceof AccountError){setError(err.message);setErrors(err.errors??{})}else setError('Could not reach Pamsika. Check your connection and try again.')}
   finally{setBusy(false)}}
  const done=(s:AccountSession)=>{if(s.recoveryCodes?.length){setCodes(s.recoveryCodes);setStep('codes')}else location.assign('/account/')};
  const fieldError=(k:string)=>errors[k]?<p className="field-error" id={`su-${k}-error`}>{errors[k]}</p>:null;
@@ -40,6 +42,7 @@ export function SignUp(){
   <input className="honeypot" tabIndex={-1} autoComplete="off" aria-hidden="true" value={form.website} onChange={set('website')}/>
   <label className="acct-check"><input type="checkbox" checked={form.terms} onChange={set('terms')} aria-invalid={!!errors.terms}/><span>I agree to the <a href="/legal/terms/" target="_blank" rel="noopener">terms</a>, including keeping work and payment for Creative Market jobs on Pamsika, and the <a href="/legal/privacy/" target="_blank" rel="noopener">privacy policy</a>.</span></label>
   {fieldError('terms')}
+  {bot.element}
   <button className="button button-primary" type="submit" disabled={busy}>{busy?'Creating your account…':'Create a free account'}</button>
   <p className="acct-alt">Already have an account? <a href="/account/sign-in/">Sign in</a></p>
   <p className="acct-guide-link">New here? <a href={form.organisation&&!form.creator?'/creative-market/#guide-business-sign-up':'/creative-market/#guide-creator-sign-up'} target="_blank" rel="noopener">Watch the 2-minute guide</a></p>

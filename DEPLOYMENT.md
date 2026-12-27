@@ -36,6 +36,8 @@ The site is plain files plus PHP, so it runs on any Bluehost shared (cPanel) pla
    - `detection`: the off-platform deal rules always run and only open cases in **Admin → Trust**; a person decides every warning, suspension or ban. `ai_check` adds an optional second opinion from Claude on high-scoring messages. It stays `false` until you add an Anthropic API key and decide you want message excerpts sent to it.
    - `payments`: leave it off for now. While it is off, a client pays the creator directly using the payout details the creator adds when accepting a contract, then records the payment in the contract. To switch on later: have the lawyer approve the payments section of the terms (holding client money may need a licensed partner), add the PayChangu secret key and webhook secret, point the PayChangu webhook at `/api/payments/webhook.php`, test with PayChangu's test keys, then use **Admin → Payments**. Payouts to creators are recorded there by hand, with the transfer reference.
    - `security.admin_requires_passkey`: leave `true`. Admins then need a passkey sign-in (fingerprint, face or screen lock) to open the dashboard.
+   - `security.turnstile_site_key` and `security.turnstile_secret_key`: the bot check on sign-up, forgot password and the enquiry forms. In the Cloudflare dashboard open **Turnstile → Add widget**, name it Pamsika, add the hostname `pamsika.com`, keep the **Managed** mode, then paste the **Site Key** and **Secret Key** here. While both are empty the forms work without the check, so add them before launch.
+   - `security.trusted_proxies`: leave it out. The site then believes the visitor-address header only from Cloudflare's published ranges (built in). If you ever take the site off Cloudflare, set it to `[]`.
    - `notify`: where new-enquiry emails go (`to`) and a mailbox on your domain to send from (`from`). Create the `from` mailbox in cPanel → Email Accounts so the mail isn't flagged as spam.
 4. Set its permissions to **600** (File Manager → Permissions).
 
@@ -55,7 +57,17 @@ Or download the `public_html` artifact from the latest green GitHub Actions run 
 ### 5. Turn on HTTPS
 cPanel → **SSL/TLS Status** → run AutoSSL for the domain (Bluehost's free certificate). The `.htaccess` redirects every request to HTTPS and adds HSTS once it is live.
 
+### 5b. Put Cloudflare in front (free plan)
+1. Add `pamsika.com` to Cloudflare and change the domain's nameservers at your registrar to the two Cloudflare gives you.
+2. **DNS:** keep the `A` record for `pamsika.com` and the `CNAME` for `www` pointing at Bluehost, with the orange cloud (Proxied) on. Leave mail records (`MX`, and any `mail` or `autodiscover` names) grey (DNS only).
+3. **SSL/TLS → Overview:** choose **Full (strict)**. Do this only after AutoSSL (step 5) has issued Bluehost's certificate. Never use **Flexible**: Bluehost would then see plain HTTP, the HTTPS redirect can loop, and sign-in cookies lose their Secure flag.
+4. **SSL/TLS → Edge Certificates:** turn on **Always Use HTTPS**. Leave HSTS off in Cloudflare; the site already sends it.
+5. **Caching → Configuration:** keep the default **Standard** caching level. Cloudflare doesn't cache the PHP pages or `/api/` because they send `no-store` or a 60-second limit.
+6. **Turnstile:** create the widget (see `security.turnstile_*` in step 2).
+7. Why this matters: rate limits (sign-ups, sign-in tries, enquiries) count per visitor. The API reads the visitor's real address from Cloudflare's `CF-Connecting-IP` header, but only when the request really came from a Cloudflare address. Cloudflare's list of addresses is at https://www.cloudflare.com/ips/. It rarely changes; if it does, copy the new ranges into `security.trusted_proxies`.
+
 ### 6. Check it works
+- `https://your-domain/api/health.php` should show `"cloudflare":true` once Cloudflare is in front. `false` means requests are reaching Bluehost directly (the orange cloud is off), or Cloudflare has new addresses (see 5b).
 - `https://your-domain/api/health.php` should show `{"ok":true,…}`. A 503 means the config file or database details are wrong.
 - Send a test enquiry from **Start a campaign**. You should get a `PAM-…` reference and an email.
 - Create your admin account. In cPanel → **Terminal** (or over SSH), upload `tools/create-admin.php` to your home folder (not `public_html`) and run `PAMSIKA_CONFIG=~/private/pamsika-config.php php ~/create-admin.php you@example.com 'Your Name'`, then delete the file. It prints a one-time password. Sign in at `https://your-domain/account/sign-in/` with it, set up an authenticator app, save the recovery codes, add a passkey on the **Security** page, change the password there, then sign out and sign in again with the passkey.

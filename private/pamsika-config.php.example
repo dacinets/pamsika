@@ -79,10 +79,18 @@ return [
     ],
 
     'security' => [
-        'enquiries_per_hour' => 6,
+        'enquiries_per_hour' => 20,
         // Checks new passwords against known breaches (only 5 characters of a hash leave the server).
         'check_breached_passwords' => true,
         // The dashboard only opens after a passkey sign-in. Keep this true.
         'admin_requires_passkey' => true,
+        // Cloudflare Turnstile bot check on sign-up, forgot password and the enquiry forms.
+        // Cloudflare dashboard > Turnstile > Add widget (hostname pamsika.com, mode Managed); paste both keys.
+        // Leave both empty and the forms work without the check.
+        'turnstile_site_key' => '',
+        'turnstile_secret_key' => '',
+        // Addresses whose CF-Connecting-IP and X-Forwarded-Proto headers are believed. Leave this out to use
+        // Cloudflare's published ranges (built in). Set it to [] if the site is NOT behind Cloudflare.
+        // 'trusted_proxies' => ['173.245.48.0/20', '...'],
     ],
 ];

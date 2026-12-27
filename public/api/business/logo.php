@@ -9,7 +9,7 @@ $b = find_business((int)$user['id']);
 if (!$b) {
     json_response(409, ['error' => 'Save your business details first, then add a logo.']);
 }
-if (!rate_limit('logo_' . $user['id'], 10, 3600)) {
+if (!rate_limit('logo_' . $user['id'], 10, 3600, false)) {
     json_response(429, ['error' => 'Too many logo changes. Try again in an hour.']);
 }
 $f = uploaded_file('file', 5 * 1024 * 1024);
@@ -23,4 +23,6 @@ if (!storage_put($key, $img['full'], 'image/webp')) {
 }
 storage_delete($b['logo_key']);
 db()->prepare('UPDATE org_profiles SET logo_key = ?, updated_at = ? WHERE user_id = ?')->execute([$key, now_utc(), $user['id']]);
+audit('photo_changed', ['user' => (int)$user['id'], 'kind' => 'logo', 'key' => $key]);
+notify_admins_new_work();
 json_response(200, ['logo' => storage_url($key)]);

@@ -66,8 +66,11 @@
   --logo-frame-bg:transparent;
   --logo-on-dark:none;--logo-on-light:inline;
   --theme-icon-sun:none;--theme-icon-moon:block;
-  /* Orange text is deepened one step on paper so display type keeps its contrast */
-  --accent-ink:var(--pam-orange-600);
+  /* Orange text on paper: small text needs 4.5:1, so it uses a deep burnt orange (5.1:1 on the card grey).
+     Big display words keep the brighter orange-600 (large text needs 3:1). */
+  --accent-ink:#a34b00;
+  --accent-display:var(--pam-orange-600);
+  --ok-ink:#12703f;
 }
 
 /* ---- Stage: paper, daylight brand light and a fainter hairline grid ---- */
@@ -107,7 +110,7 @@
 [data-theme="light"] .cm-ambient i:first-child{background:radial-gradient(closest-side,rgba(0,90,189,.16),transparent)}
 [data-theme="light"] .cm-ambient i:last-child{background:radial-gradient(closest-side,rgba(255,122,0,.13),transparent)}
 [data-theme="light"] .cm-title{text-shadow:none}
-[data-theme="light"] .cm-dot,[data-theme="light"] .cm-verb[data-craft="design"] .cm-dot{color:var(--accent-ink)}
+[data-theme="light"] .cm-dot,[data-theme="light"] .cm-verb[data-craft="design"] .cm-dot{color:var(--accent-display)}
 [data-theme="light"] .cm-card-frame{box-shadow:0 50px 110px -46px rgba(17,32,64,.55),0 0 0 1px rgba(17,24,39,.08)}
 [data-theme="light"] .cm-flash{background:var(--pam-blue-50)}
 [data-theme="light"] .cm-toggle,[data-theme="light"] .cm-index li button{-webkit-backdrop-filter:saturate(180%) blur(12px);backdrop-filter:saturate(180%) blur(12px)}
@@ -117,7 +120,7 @@
    the belief, the connection and the eight reasons move into daylight.
    ========================================================================= */
 [data-theme="light"] .why-manifesto{background:transparent}
-[data-theme="light"] .why-manifesto-text .is-hot,[data-theme="light"] .why-belief-title .accent-text{color:var(--accent-ink)}
+[data-theme="light"] .why-manifesto-text .is-hot,[data-theme="light"] .why-belief-title .accent-text{color:var(--accent-display)}
 [data-theme="light"] .why-ring{mix-blend-mode:multiply;border-color:rgba(17,24,39,.22)}
 [data-theme="light"] .why-ring[data-ring="a"]{background:radial-gradient(circle at 35% 40%,rgba(47,134,255,.34),rgba(0,90,189,.1) 70%)}
 [data-theme="light"] .why-ring[data-ring="b"]{background:radial-gradient(circle at 65% 40%,rgba(255,146,36,.42),rgba(255,122,0,.1) 70%)}
@@ -131,3 +134,18 @@
 [data-theme="light"] .dark-section[data-theme="dark"]{background:radial-gradient(70% 90% at 85% 0%,rgba(0,90,189,.28),transparent 60%),linear-gradient(180deg,#0a0f1a,#05080f)}
 [data-theme="light"] .case-card{background:var(--lg-fill);border-color:var(--lg-edge);box-shadow:var(--lg-shadow)}
 [data-theme="light"] .cm-bar{background:#e4e8ef}
+
+/* ---- Contrast on paper (pre-launch audit) ---- */
+/* Display headlines keep the bright orange; everything small uses --accent-ink. */
+[data-theme="light"] .accent-text,[data-theme="light"] .adlab-hero h1 span,[data-theme="light"] .faq-intro h1 span,[data-theme="light"] .market-intro h1>span,[data-theme="light"] .hero-copy h1 span{color:var(--accent-display)}
+[data-theme="light"] .qb-group-label span,[data-theme="light"] .qb-answer-meta b,[data-theme="light"] .guide-steps li:before,[data-theme="light"] .mb-group-label span,
+[data-theme="light"] .mb-name[aria-current] sup,[data-theme="light"] .mb-name[data-brief] sup,[data-theme="light"] .mb-photo figcaption b{color:var(--accent-ink)}
+/* Green status pills and ticks */
+[data-theme="light"] .wm-badge.is-approved,[data-theme="light"] .mk-pill.is-active,[data-theme="light"] .mk-pill.is-hired,[data-theme="light"] .mk-pill.is-completed,[data-theme="light"] .mk-pill.is-delivered{color:var(--ok-ink);border-color:rgba(18,112,63,.45)}
+[data-theme="light"] .pe-status li.is-done svg{color:var(--ok-ink)}
+/* Messages: your own bubbles are lighter on paper so the timestamp stays readable */
+[data-theme="light"] .ms-msg.is-mine{background:rgba(0,90,189,.16)}
+[data-theme="light"] .ms-msg small{color:#46505f}
+[data-theme="light"] .ms-event small{opacity:1;color:#46505f}
+[data-theme="light"] .ms-row-job{color:#8f4200}
+[data-theme="light"] .jd-biz .eyebrow{color:#4d586b}

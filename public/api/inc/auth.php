@@ -24,11 +24,6 @@ const ACCOUNT_STATUSES = ['active', 'suspended', 'banned'];
  * Session
  * --------------------------------------------------------------------- */
 
-function is_https(): bool
-{
-    return (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-}
-
 /** One session cookie for the whole site. Lax so links from emails keep the visitor signed in. */
 function start_user_session(): void
 {
@@ -109,7 +104,7 @@ function begin_password_stage(array $user): void
     $_SESSION['stage'] = 'password';
     $_SESSION['mfa'] = null;
     $_SESSION['at'] = time();
-    unset($_SESSION['csrf'], $_SESSION['totp_pending'], $_SESSION['webauthn']);
+    unset($_SESSION['csrf'], $_SESSION['totp_pending'], $_SESSION['webauthn'], $_SESSION['reauth_at']);
 }
 
 /** Second factor passed: the session is fully signed in. */
@@ -119,7 +114,7 @@ function complete_sign_in(array $user, string $method): void
     $_SESSION['stage'] = 'full';
     $_SESSION['mfa'] = $method;
     $_SESSION['at'] = time();
-    unset($_SESSION['csrf'], $_SESSION['webauthn']);
+    unset($_SESSION['csrf'], $_SESSION['webauthn'], $_SESSION['reauth_at']);
     db()->prepare('UPDATE users SET last_login_at = ?, updated_at = ? WHERE id = ?')->execute([now_utc(), now_utc(), $user['id']]);
     note_device($user);
     // A harmless hint so static pages can say "Your account" instead of "Sign in". Holds no identity.

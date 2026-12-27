@@ -4,7 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/_common.php';
 require_method('POST');
 $user = require_account('password');
-if (!rate_limit('mfa_' . $user['id'], 6, 300)) {
+if (!rate_limit('mfa_' . $user['id'], 6, 300, false)) {
     audit('account_mfa_locked', ['user' => (int)$user['id']]);
     json_response(429, ['error' => 'Too many codes tried. Wait 5 minutes and try again.']);
 }

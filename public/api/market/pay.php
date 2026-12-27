@@ -43,7 +43,7 @@ if (!$c) {
 if (!in_array($c['status'], ['active', 'delivered'], true) || $c['payment_status'] !== 'awaiting') {
     json_response(409, ['error' => 'This contract does not need paying now.']);
 }
-if (!rate_limit('pay_' . $uid, 20, 3600)) {
+if (!rate_limit('pay_' . $uid, 20, 3600, false)) {
     json_response(429, ['error' => 'Too many tries. Wait a few minutes.']);
 }
 $provider = payment_provider();

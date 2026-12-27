@@ -25,8 +25,10 @@ if (!empty($input['website'])) {
     json_response(400, ['error' => 'We could not submit this enquiry. Please try again.']);
 }
 
+require_turnstile($input, 'enquiry');
+
 $limits = pamsika_config()['security'] ?? [];
-if (!rate_limit('enquiry', (int)($limits['enquiries_per_hour'] ?? 6), 3600)) {
+if (!rate_limit('enquiry', (int)($limits['enquiries_per_hour'] ?? 20), 3600)) {
     audit('enquiry_rate_limited');
     json_response(429, ['error' => 'You have sent several enquiries in a short time. Please wait a little and try again.']);
 }

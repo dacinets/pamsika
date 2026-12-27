@@ -55,7 +55,7 @@ if (($in['action'] ?? '') === 'report') {
     if (!$msg || !in_array($uid, [(int)$msg['client_id'], (int)$msg['creator_id']], true) || (int)$msg['sender_id'] === $uid || $msg['kind'] === 'event') {
         json_response(404, ['error' => 'That message was not found.']);
     }
-    if (!rate_limit('report_' . $uid, 20, 86400)) {
+    if (!rate_limit('report_' . $uid, 20, 86400, false)) {
         json_response(429, ['error' => 'You have sent a lot of reports today. We will look at them soon.']);
     }
     $reason = mb_substr(trim(is_string($in['reason'] ?? null) ? $in['reason'] : ''), 0, 300, 'UTF-8');
@@ -75,7 +75,7 @@ $other = find_user((int)$t['client_id'] === $uid ? (int)$t['creator_id'] : (int)
 if (!$other || $other['status'] !== 'active') {
     json_response(409, ['error' => 'This person’s account is not active, so they cannot receive messages.']);
 }
-if (!rate_limit('message_' . $uid, 300, 3600)) {
+if (!rate_limit('message_' . $uid, 300, 3600, false)) {
     json_response(429, ['error' => 'Slow down a little. Try again in a few minutes.']);
 }
 [$id, $scan] = post_message((int)$t['id'], $uid, $body);
