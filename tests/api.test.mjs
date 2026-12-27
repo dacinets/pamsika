@@ -456,3 +456,24 @@ test('per-account limits do not reset when the address changes',()=>{
 test('public site config exposes no secrets and Turnstile stays off without keys',async()=>{
  const r=await fetch(`${base}/api/site-config.php`);assert.equal(r.status,200);assert.deepEqual(await r.json(),{turnstileSiteKey:''});
 });
+
+/* ---------------- After-launch audit items ---------------- */
+
+test('jobs asking creators for a fee are refused; open jobs carry JobPosting data and are in the sitemap',async()=>{
+ const {c}=await enrolled('jobs-seo@example.com',['organisation']);
+ await verify('jobs-seo@example.com');
+ const scam=await c.call('/api/market/jobs.php',jobBody({description:jobBody().description+' Successful creators pay a registration fee of MWK 5,000 first.'}));
+ assert.equal(scam.status,422);assert.match(scam.data.errors.description,/never pay/);
+ const ok=await c.call('/api/market/jobs.php',jobBody({title:'Hourly retouching help',budgetType:'hourly',budgetMin:5000,budgetMax:8000,remote:true}));assert.equal(ok.status,201);
+ const html=await (await fetch(`${base}/api/render/job.php?id=${ok.data.job.id}`)).text();
+ const ld=JSON.parse(html.match(/<script type="application\/ld\+json">([^<]+)<\/script>/g).map(s=>s.replace(/<[^>]+>/g,'')).find(s=>s.includes('JobPosting')));
+ assert.equal(ld['@type'],'JobPosting');assert.equal(ld.title,'Hourly retouching help');assert.equal(ld.jobLocationType,'TELECOMMUTE');
+ assert.equal(ld.baseSalary.currency,'MWK');assert.equal(ld.baseSalary.value.minValue,5000);assert.ok(ld.hiringOrganization.name);
+ const map=await (await fetch(`${base}/api/render/sitemap-creators.php`)).text();
+ assert.ok(map.includes(`/jobs/${ok.data.job.id}/`));assert.ok(map.includes('/jobs/</loc>'));
+});
+
+test('talk of skipping the fees gets a warning',()=>{
+ const out=execFileSync('php',['-r',`require '${join(root,'public/api/inc/bootstrap.php')}';require '${join(root,'public/api/inc/detection.php')}';echo json_encode(scan_text('Pay me on airtel money and skip the site fees'));`],{env:{...process.env,PAMSIKA_CONFIG:join(dir,'config.php')}}).toString();
+ const scan=JSON.parse(out);assert.ok(scan.score>=6,`score ${scan.score}`);assert.ok(scan.reasons.includes('wants to avoid Pamsika fees'));
+});

@@ -43,6 +43,14 @@ const RISK_PHRASES = [
     'pay me directly' => [7, 'asks for direct payment'], 'pay directly' => [6, 'asks for direct payment'], 'direct payment' => [5, 'asks for direct payment'],
     'avoid the fee' => [7, 'wants to avoid Pamsika fees'], 'avoid fees' => [7, 'wants to avoid Pamsika fees'], 'no fees' => [4, 'talks about avoiding fees'], 'save the fee' => [7, 'wants to avoid Pamsika fees'],
     'cheaper outside' => [7, 'offers a cheaper price outside Pamsika'], 'deal privately' => [6, 'suggests a private deal'], 'private deal' => [6, 'suggests a private deal'],
+    'skip the fee' => [7, 'wants to avoid Pamsika fees'], 'skip the fees' => [7, 'wants to avoid Pamsika fees'], 'skip the site fee' => [7, 'wants to avoid Pamsika fees'],
+    'skip the site fees' => [7, 'wants to avoid Pamsika fees'], 'skip fees' => [7, 'wants to avoid Pamsika fees'], 'site fees' => [3, 'talks about avoiding fees'], 'without the fee' => [6, 'wants to avoid Pamsika fees'],
+    'without pamsika' => [6, 'suggests working outside Pamsika'], 'not through pamsika' => [6, 'suggests working outside Pamsika'], 'not on pamsika' => [5, 'suggests working outside Pamsika'],
+    'pay me on' => [6, 'asks for direct payment'], 'pay me via' => [6, 'asks for direct payment'], 'pay me through' => [5, 'asks for direct payment'], 'send the money to' => [6, 'asks for direct payment'],
+    // Money asked of creators up front: the usual fake-job scam
+    'registration fee' => [8, 'asks for a fee up front'], 'application fee' => [8, 'asks for a fee up front'], 'joining fee' => [8, 'asks for a fee up front'],
+    'processing fee' => [7, 'asks for a fee up front'], 'training fee' => [7, 'asks for a fee up front'], 'pay to apply' => [8, 'asks for a fee up front'], 'pay before you start' => [7, 'asks for a fee up front'],
+    'refundable deposit' => [7, 'asks for a fee up front'], 'deposit to secure' => [7, 'asks for a fee up front'],
     'airtel money' => [4, 'mentions Airtel Money'], 'mpamba' => [4, 'mentions TNM Mpamba'], 'bank transfer' => [3, 'mentions a bank transfer'], 'bank details' => [4, 'asks for bank details'],
     'account number' => [4, 'mentions an account number'], 'cash' => [2, 'mentions cash'], 'mobile money' => [3, 'mentions mobile money'], 'paypal' => [3, 'mentions PayPal'], 'western union' => [4, 'mentions Western Union'],
     // Chichewa

@@ -16,7 +16,8 @@ const UPLOAD_IMAGE_TYPES = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/
 const UPLOAD_AUDIO_TYPES = ['audio/mpeg' => 'mp3', 'audio/mp4' => 'm4a', 'audio/x-m4a' => 'm4a', 'audio/aac' => 'aac', 'audio/wav' => 'wav', 'audio/x-wav' => 'wav', 'audio/ogg' => 'ogg'];
 const UPLOAD_IMAGE_MAX = 15 * 1024 * 1024;
 const UPLOAD_AUDIO_MAX = 20 * 1024 * 1024;
-const UPLOAD_IMAGE_MAX_PIXELS = 40_000_000;
+// GD holds 4 bytes a pixel and a rotation makes a second copy: 24 MP stays inside PHP's 256 MB.
+const UPLOAD_IMAGE_MAX_PIXELS = 24_000_000;
 
 function storage_config(): array
 {
@@ -156,7 +157,7 @@ function process_image(string $tmpPath, int $fullEdge = 2000, int $thumbEdge = 7
         return ['ok' => false, 'error' => $minW < 400 ? "This image is too small. Upload one at least {$minW} pixels across." : 'This image is too small to show well. Upload one at least 1200 pixels wide.'];
     }
     if ($w * $h > UPLOAD_IMAGE_MAX_PIXELS) {
-        return ['ok' => false, 'error' => 'This image has too many pixels. Export it at 6000 pixels wide or less.'];
+        return ['ok' => false, 'error' => 'This image has too many pixels. Export it at 6000 by 4000 pixels or smaller.'];
     }
     $src = match ($size['mime']) {
         'image/jpeg' => @imagecreatefromjpeg($tmpPath),

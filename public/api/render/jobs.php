@@ -61,4 +61,4 @@ $html = '<section class="cw-head container">'
     . '<section class="container cw-body">' . ($rows ? '<ol class="jb-list">' . $list . '</ol>' . $pager
         : '<div class="cw-empty-wall"><p>' . ($discipline ? 'No open jobs in ' . e($discipline) . ' right now.' : 'No open jobs right now. The first ones are on their way.') . '</p><a class="button button-primary" href="/account/jobs/new/">Post the first job</a></div>')
     . '</section>';
-render_page(200, $discipline ? "{$discipline} jobs" : 'Open jobs', 'Creative jobs from organisations in Malawi and beyond. Send a proposal through Pamsika Creative Market.', '/jobs/' . ($discipline ? '?d=' . $slug : ''), $html);
+render_page(200, $discipline ? "{$discipline} jobs in Malawi" : 'Creative jobs in Malawi', 'Open creative jobs from businesses in Malawi and beyond: film, design, photography, writing and more. Free for creators: send a proposal on Pamsika.', '/jobs/' . ($discipline ? '?d=' . $slug : ''), $html);

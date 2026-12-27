@@ -92,6 +92,10 @@ $scan = scan_text($title . "\n" . $description . "\n" . $orgName);
 if ($scan['contact']) {
     $errors['description'] = 'Remove phone numbers, emails and chat links. Creators reply through Pamsika, which keeps both sides protected.';
 }
+if (in_array('asks for a fee up front', $scan['reasons'], true)) {
+    // Creators never pay to apply. Fake jobs that ask for a "registration fee" are the most common job-board scam.
+    $errors['description'] = 'Creators never pay to apply or to start work on Pamsika. Remove any fee or deposit asked of the creator.';
+}
 if ($errors) {
     if ($scan['score'] > 0) {
         record_signal($uid, 'job', null, $scan, $title . ' — ' . $description);
