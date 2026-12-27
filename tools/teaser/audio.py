@@ -1,7 +1,7 @@
 # Original score + sound design for "Ask around", synced to film.js. python3 audio.py out.wav
 import sys, numpy as np, soundfile as sf
 from scipy.signal import butter, sosfilt, fftconvolve
-SR = 48000; DUR = 41.0; N = int(DUR * SR); rng = np.random.default_rng(3)
+SR = 48000; DUR = 44.0; N = int(DUR * SR); rng = np.random.default_rng(3)
 def lp(x, f): return sosfilt(butter(2, f, 'low', fs=SR, output='sos'), x)
 def hp(x, f): return sosfilt(butter(2, f, 'high', fs=SR, output='sos'), x)
 def bp(x, a, b): return sosfilt(butter(2, [a, b], 'band', fs=SR, output='sos'), x)
@@ -118,11 +118,11 @@ for i in range(11): add('sfx', 25.0 + i * .025 + .05, tick(6000 + i * 200), .15,
 add('sfx', 25.55, boom(44, 2.5), 1.0, verb=.4); add('sfx', 25.55, kick(1.2), .9)
 t = T(3.5); shimmer = sum(np.sin(2 * np.pi * hz(n) * t) for n in ('D6', 'F#6', 'A6')) * np.exp(-t * 1.2) / 3
 add('sfx', 25.55, shimmer, .12, verb=.8)
-# ---------- G: the groove (25.55 - 33.4) ----------
+# ---------- G: the groove (25.55 - 36.35) ----------
 G0 = 25.55; prog = [('D', ['D3', 'F#3', 'A3', 'D4']), ('B', ['B2', 'D3', 'F#3', 'B3']), ('G', ['G2', 'B2', 'D3', 'G3']), ('A', ['A2', 'C#3', 'E3', 'A3'])]
 bassn = {'D': 'D2', 'B': 'B1', 'G': 'G1', 'A': 'A1'}
 riff = ['A5', 'F#5', 'D5', 'E5', 'F#5', 'A5', 'B5', 'A5']
-nb = int((33.4 - G0) / B)
+nb = int(round((36.35 - G0) / B))
 for k in range(nb):
     t0 = G0 + k * B; bar = (k // 4) % 4; root, ch = prog[bar]
     add('music', t0, kick(1.0), .55)
@@ -132,14 +132,42 @@ for k in range(nb):
     if k % 4 == 0: add('music', t0, pad([hz(n) for n in ch], 4 * B + .3, 2200, .05, .3), .11, verb=.25)
     for h in range(2):
         add('music', t0 + h * B / 2, marimba(hz(riff[(k * 2 + h) % 8]) * (1 if bar < 2 else 1), .9), .13, pan=.35 if h else -.2, verb=.3)
-for i in range(6): add('sfx', 26.75 + i * .6, whoosh(.2, 2000, 10000), .14)
-add('sfx', 30.7, whoosh(.4, 300, 6000), .2)
-# ---------- H: end card (33.4 - 41) ----------
-add('sfx', 33.45, boom(40, 3), .7, verb=.4); add('music', 33.45, kick(1.2), .6)
-add('music', 33.45, pad([hz('D3'), hz('F#3'), hz('A3'), hz('E4'), hz('D4')], 7.4, 2000, .05, 3.5), .2, verb=.5)
-for i, n in enumerate(['D5', 'F#5', 'A5', 'D6']): add('music', 33.5 + i * .25, kalimba(hz(n), 4), .2, pan=-.3 + .2 * i, verb=.7)
-for i, n in enumerate(['A4', 'D5']): add('music', 34.6 + i * .2, marimba(hz(n), 1.5), .14, verb=.6)
-add('sfx', 34.25, whoosh(.5, 1500, 9000), .18)  # wordmark wipe
+# craft sounds: each verb holds two beats from 26.75 and gets its own sound
+def beep(f, d=.06):
+    t = T(d); return np.sin(2 * np.pi * f * t) * np.minimum(1, t / .002) * np.minimum(1, (d - t) / .01)
+def shutter():
+    t = T(.12); n = hp(rng.standard_normal(len(t)), 1800)
+    return n * (np.exp(-t * 90) + .7 * np.exp(-np.maximum(0, t - .055) * 110) * (t > .055))
+def boing(d=.45):
+    t = T(d); f = 180 + 260 * np.exp(-t * 6) * (1 + .25 * np.sin(2 * np.pi * 14 * t))
+    return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 5) * np.minimum(1, t / .004)
+def pop(f=900):
+    t = T(.08); return np.sin(2 * np.pi * np.cumsum(f * (1 + 1.5 * np.exp(-t * 60))) / SR) * np.exp(-t * 45)
+CR0, VD = 26.75, 1.2
+for i in range(6): add('sfx', CR0 + i * VD - .08, whoosh(.22, 2000, 10000), .1)
+c = CR0                                     # FILM: projector flutter
+for k in range(26): add('sfx', c + .05 + k / 24, tick(1400 + 200 * (k % 2)), .09, pan=-.2)
+add('sfx', c, lp(rng.standard_normal(int(1.15 * SR)), 900) * np.minimum(1, T(1.15) / .1), .06)
+c = CR0 + VD                                # SHOOT: focus beeps, shutter
+add('sfx', c + .5, beep(2700), .1); add('sfx', c + .6, beep(2700), .1); add('sfx', c + .74, shutter(), .5, verb=.2)
+c = CR0 + 2 * VD                            # DESIGN: box pops, mouse click
+add('sfx', c + .38, pop(1100), .12); add('sfx', c + .64, tick(3200), .35); add('sfx', c + .7, tick(2600), .25); add('sfx', c + .72, pop(700), .08)
+c = CR0 + 3 * VD                            # WRITE: keys
+for k in range(7): add('sfx', c + .06 + k * .075, tick(3800 + 300 * (k % 3)), .3, pan=rng.uniform(-.3, .3))
+add('sfx', c + .56, whoosh(.35, 1200, 6000), .08)
+c = CR0 + 4 * VD                            # RECORD: rec beep, low hum
+add('sfx', c, beep(1000, .12), .1)
+add('sfx', c + .1, lp(np.sin(2 * np.pi * 60 * T(1.0)) + .3 * rng.standard_normal(int(SR)), 500) * np.sin(np.pi * T(1.0)) ** 2, .05)
+c = CR0 + 5 * VD                            # ANIMATE: swing, boing, hops
+add('sfx', c, whoosh(.5, 300, 3000), .15); add('sfx', c + .55, boing(), .16, verb=.3)
+for k in range(8): add('sfx', c + .64 + k * .045, pop(600 + 60 * k), .06)
+add('sfx', 33.95, whoosh(.4, 300, 6000), .2)
+# ---------- H: end card (36.35 - 44) ----------
+add('sfx', 36.4, boom(40, 3), .7, verb=.4); add('music', 36.4, kick(1.2), .6)
+add('music', 36.4, pad([hz('D3'), hz('F#3'), hz('A3'), hz('E4'), hz('D4')], 7.4, 2000, .05, 3.5), .2, verb=.5)
+for i, n in enumerate(['D5', 'F#5', 'A5', 'D6']): add('music', 36.45 + i * .25, kalimba(hz(n), 4), .2, pan=-.3 + .2 * i, verb=.7)
+for i, n in enumerate(['A4', 'D5']): add('music', 37.55 + i * .2, marimba(hz(n), 1.5), .14, verb=.6)
+add('sfx', 37.2, whoosh(.5, 1500, 9000), .18)  # wordmark wipe
 # ---------- mix ----------
 ir_t = T(2.4); ir = rng.standard_normal((len(ir_t), 2)) * np.exp(-ir_t * 2.6)[:, None]; ir[:int(.01 * SR)] = 0
 wet = np.stack([fftconvolve(bus['verb'][:, c], ir[:, c])[:N] for c in range(2)], 1) * .06

@@ -3,7 +3,6 @@
 <style>
 @font-face{font-family:Sora;src:url(assets/sora-latin.woff2) format('woff2');font-weight:100 800}
 @font-face{font-family:Inter;src:url(assets/inter-latin.woff2) format('woff2');font-weight:100 900}
-@font-face{font-family:Caveat;src:url(assets/caveat-latin.woff2) format('woff2');font-weight:400 700}
 :root{--ink:#111827;--ink2:#0B1220;--blue:#005ABD;--blue3:#4D93E6;--orange:#FF7A00;--paper:#F3EFE6}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:var(--w);height:var(--h);overflow:hidden;background:var(--ink)}
@@ -12,7 +11,6 @@ body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;position:re
 .d{font-family:Sora,sans-serif;text-transform:uppercase;font-weight:800;letter-spacing:-.035em;line-height:.9}
 .hud{position:absolute;font:600 calc(20px*var(--s))/1 Inter;letter-spacing:.16em;text-transform:uppercase;display:flex;gap:calc(26px*var(--s));align-items:center;white-space:nowrap}
 .hud i{display:inline-block;width:calc(11px*var(--s));height:calc(11px*var(--s));border-radius:50%;background:var(--orange);margin-right:calc(10px*var(--s));vertical-align:middle}
-.note{font-family:Caveat;font-weight:700;color:var(--orange)}
 /* phone */
 #phone{position:absolute;left:0;top:0;transform-origin:50% 50%}
 #phone .body{position:absolute;inset:0;background:#0B1220;border-radius:calc(64px*var(--ps));box-shadow:0 calc(40px*var(--ps)) calc(80px*var(--ps)) rgba(17,24,39,.35), inset 0 0 0 calc(3px*var(--ps)) #26324a}
@@ -32,10 +30,10 @@ body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;position:re
 #phone .input .car{display:inline-block;width:2px;height:1.1em;background:var(--blue);vertical-align:middle;margin-left:2px}
 #phone .send{position:absolute;right:calc(30px*var(--ps));bottom:calc(36px*var(--ps));width:calc(56px*var(--ps));height:calc(56px*var(--ps));border-radius:50%;background:var(--orange)}
 /* flying bubbles */
-.fly{position:absolute;left:0;top:0;padding:calc(18px*var(--s)) calc(26px*var(--s));border-radius:calc(28px*var(--s));font:600 calc(30px*var(--s))/1.25 Inter;color:var(--ink);background:#fff;white-space:nowrap;box-shadow:0 calc(14px*var(--s)) calc(30px*var(--s)) rgba(17,24,39,.18);border:calc(2.5px*var(--s)) solid var(--ink)}
-.fly b{display:block;font:700 calc(19px*var(--s))/1.4 Inter;color:var(--blue)}
-.fly.o{background:var(--orange);color:#fff;border-color:var(--ink)}.fly.o b{color:#fff;opacity:.85}
-.fly.k{background:var(--ink);color:#fff;border-color:var(--ink)}.fly.k b{color:var(--orange)}
+.fly{position:absolute;left:0;top:0;padding:calc(18px*var(--s)) calc(28px*var(--s));border-radius:calc(26px*var(--s));font:500 calc(30px*var(--s))/1.25 Inter;color:var(--ink);white-space:nowrap;background:linear-gradient(150deg,rgba(255,255,255,.82),rgba(255,255,255,.5));border:calc(1.5px*var(--s)) solid rgba(255,255,255,.95);box-shadow:0 calc(18px*var(--s)) calc(40px*var(--s)) rgba(27,36,64,.18),inset 0 1px 0 #fff;backdrop-filter:blur(calc(16px*var(--s))) saturate(1.4)}
+.fly b{display:block;font:600 calc(19px*var(--s))/1.4 Inter;color:var(--blue);letter-spacing:.02em}
+.fly.o{background:linear-gradient(150deg,rgba(255,138,30,.92),rgba(224,106,0,.78));color:#fff;border-color:rgba(255,210,160,.9)}.fly.o b{color:#fff;opacity:.85}
+.fly.k{background:linear-gradient(150deg,rgba(30,46,82,.85),rgba(11,18,32,.72));color:#fff;border-color:rgba(255,255,255,.25)}.fly.k b{color:var(--orange)}
 .fly .vn{display:flex;align-items:center;gap:12px}.fly .vn span{display:inline-block;width:6px;background:currentColor;border-radius:3px;opacity:.7}
 /* headlines */
 .head{position:absolute;white-space:nowrap}
@@ -44,6 +42,10 @@ body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;position:re
 .slab{position:absolute;background:var(--ink)}
 /* craft */
 #craft .who{position:absolute;white-space:nowrap;font:700 calc(42px*var(--s))/1 Inter;letter-spacing:.18em;text-transform:uppercase;color:#fff;text-shadow:0 0 calc(30px*var(--s)) rgba(11,18,32,.9)}
+/* glass */
+.glass{backdrop-filter:blur(calc(22px*var(--s))) saturate(1.4);-webkit-backdrop-filter:blur(calc(22px*var(--s))) saturate(1.4)}
+.glass-light{background:linear-gradient(150deg,rgba(255,255,255,.72),rgba(255,255,255,.38));border:calc(1.5px*var(--s)) solid rgba(255,255,255,.85);box-shadow:0 calc(24px*var(--s)) calc(60px*var(--s)) rgba(27,36,64,.16),inset 0 1px 0 rgba(255,255,255,.9)}
+.glass-dark{background:linear-gradient(150deg,rgba(30,46,82,.62),rgba(11,18,32,.42));border:calc(1.5px*var(--s)) solid rgba(255,255,255,.16);box-shadow:0 calc(24px*var(--s)) calc(60px*var(--s)) rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14)}
 #grain{position:absolute;inset:-50%;width:200%;height:200%;pointer-events:none;opacity:.10;mix-blend-mode:overlay}
 #vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 55%,rgba(0,0,0,.28) 100%)}
 </style></head>
@@ -68,7 +70,7 @@ body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;position:re
 <div class="layer" id="sC" style="background:#0B1220">
   <svg id="nightArt" class="layer" style="width:100%;height:100%"></svg>
   <div class="layer" id="cards"></div>
-  <div class="hud" id="hudC"><span><i style="background:var(--blue3)"></i>Area 47</span><span>23:40</span></div>
+  <div class="hud" id="hudC" style="z-index:2"><span><i style="background:var(--blue3)"></i>Area 47</span><span>23:40</span></div>
   <div class="head" id="cText1" style="font:500 calc(44px*var(--s))/1.15 Inter;color:rgba(255,255,255,.75)"></div>
   <div class="head d" id="cText2"></div>
 </div>
@@ -84,5 +86,6 @@ body{font-family:Inter,sans-serif;-webkit-font-smoothing:antialiased;position:re
 <svg id="grain"><filter id="gn"><feTurbulence id="gturb" type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="1"/><feColorMatrix type="saturate" values="0"/></filter><rect width="100%" height="100%" filter="url(#gn)"/></svg>
 <div id="vig"></div>
 <div id="flash" class="layer" style="opacity:0;pointer-events:none;mix-blend-mode:screen"></div>
-<script src="film.js"></script>
+<script src="people.js"></script>
+<script src="film.js"></script><script src="craft.js"></script>
 </body></html>

@@ -1,6 +1,6 @@
 # "Ask around" launch teaser
 
-The illustrated 41 s Pamsika launch teaser shown at `/work/pamsika-launch-teaser/`. Every frame is drawn by `film.js` from `render(t)`, so the film can be re-rendered after any change, for example a launch date on the end card.
+The illustrated 44 s Pamsika launch teaser shown at `/work/pamsika-launch-teaser/`. Every frame is drawn by `film.js` from `render(t)`, so the film can be re-rendered after any change, for example a launch date on the end card.
 
 - **End card text** is the `END` object at the top of `film.js` (eyebrow, "Coming soon", URL, footer line).
 - Needs Node + Playwright with Chromium, ffmpeg, and Python 3 with numpy, scipy and soundfile.
@@ -10,4 +10,6 @@ The illustrated 41 s Pamsika launch teaser shown at `/work/pamsika-launch-teaser
 3. Mux: `ffmpeg -i v169.mp4 -i score.wav -af loudnorm=I=-14:TP=-1.5 -c:v copy -c:a aac -b:a 256k -movflags +faststart master.mp4`.
 4. Web copies in `public/media/work/pamsika-teaser/`: 16:9 at 1920x1080 and 9:16 at 720x1280, `-preset slow -crf 23`, AAC 128k.
 
-`node stills.js 1920 1080 9.8,26 /tmp/s` writes stills to check a change before a full render. Fonts are Sora, Inter and Caveat (SIL Open Font License, files in `assets/`).
+`node stills.js 1920 1080 9.8,26 /tmp/s` writes stills to check a change before a full render. Fonts are Sora and Inter (SIL Open Font License, files in `assets/`).
+
+`people.js` draws the two characters (Thoko and Tadala). `craft.js` is the "We know people who" section, rebuilt from the Creative Market hero; it uses the photos in `public/media/market/`, so render from inside the repo.
