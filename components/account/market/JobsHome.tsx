@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 import {Briefcase,FileText,Handshake,Plus} from 'lucide-react';
 import {accountApi,AccountError} from '@/lib/account';
 import {Notice} from '../Shell';
-import {CONTRACT_LABEL,budget,day,mwk,needSession,type Contract,type Job} from './shared';
+import {CONTRACT_LABEL,JOB_LABEL,budget,day,mwk,needSession,type Contract,type Job} from './shared';
 
 type Proposal={id:number;jobId:number;jobTitle:string;jobStatus:string;client:string;amount:number;days:number;status:string;threadId:number|null;createdAt:string};
 const P_LABEL:Record<string,string>={submitted:'Sent',shortlisted:'Shortlisted',declined:'Not selected',withdrawn:'Withdrawn',hired:'Hired'};
@@ -33,7 +33,7 @@ export function JobsHome(){
    {jobs.length===0?<p className="acct-muted">You have not posted a job yet. Posting is free, and creators reply with proposals you can compare.</p>:
    <ul className="mk-list">{jobs.map(j=><li key={j.id}><a href={`/account/jobs/view/?id=${j.id}`}>
     <span><b>{j.title}</b><small>{j.discipline} · {budget(j)} · posted {day(j.createdAt)}</small></span>
-    <span className="mk-right">{j.newProposals?<span className="mk-pill is-new">{j.newProposals} new</span>:null}<span className={`mk-pill is-${j.status}`}>{j.status==='open'?`${j.proposals} proposal${j.proposals===1?'':'s'}`:j.status}</span></span>
+    <span className="mk-right">{j.newProposals?<span className="mk-pill is-new">{j.newProposals} new</span>:null}<span className={`mk-pill is-${j.status}`}>{j.status==='open'?`${j.proposals} proposal${j.proposals===1?'':'s'}`:JOB_LABEL[j.status]}</span></span>
    </a></li>)}</ul>}
   </>}
   {tab==='proposals'&&<>

@@ -3,7 +3,8 @@ import {SITE_URL} from '@/lib/site';
 export function JsonLd({data}:{data:object}){
  return <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(data).replace(/</g,'\\u003c')}}/>;
 }
-const sameAs=(process.env.NEXT_PUBLIC_SOCIAL_LINKS||'').split(',').map(s=>s.trim()).filter(Boolean);
+// Pamsika's official profiles. Add TikTok and others to NEXT_PUBLIC_SOCIAL_LINKS (comma separated) when they open.
+const sameAs=(process.env.NEXT_PUBLIC_SOCIAL_LINKS||'https://www.facebook.com/Pamsika').split(',').map(s=>s.trim()).filter(Boolean);
 /* Contact facts voice assistants read ("email Pamsika", "where is Pamsika"). Only what the build is given is published. */
 const email=process.env.NEXT_PUBLIC_CONTACT_EMAIL||'hello@pamsika.com';
 const phone=(process.env.NEXT_PUBLIC_CONTACT_PHONE||'').trim();

@@ -20,7 +20,7 @@ before(async()=>{
  dir=mkdtempSync(join(tmpdir(),'pamsika-api-'));
  const db=join(dir,'test.sqlite');
  execFileSync('php',['-r',`$p=new PDO('sqlite:${db}');$p->exec(file_get_contents('${join(root,'tools/dev-schema.sqlite.sql')}'));`]);
- writeFileSync(join(dir,'config.php'),`<?php return ['db'=>['driver'=>'sqlite','path'=>'${db}'],'app'=>['url'=>'${base}','hash_salt'=>'test-salt','secret_key'=>'${'ab'.repeat(32)}','allowed_origins'=>[]],'notify'=>['to'=>'','from'=>''],'mail'=>['log_only'=>true,'log_file'=>'${join(dir,'mail.log')}'],'storage'=>['driver'=>'local','local_dir'=>'${join(dir,'uploads')}'],'payments'=>['enabled'=>false,'provider'=>'sandbox','fee_percent'=>0],'security'=>['enquiries_per_hour'=>100,'check_breached_passwords'=>false,'admin_requires_passkey'=>false,'rate_limit_scale'=>20]];`);
+ writeFileSync(join(dir,'config.php'),`<?php return ['db'=>['driver'=>'sqlite','path'=>'${db}'],'app'=>['url'=>'${base}','hash_salt'=>'test-salt','secret_key'=>'${'ab'.repeat(32)}','allowed_origins'=>[]],'notify'=>['to'=>'','from'=>''],'mail'=>['log_only'=>true,'log_file'=>'${join(dir,'mail.log')}'],'storage'=>['driver'=>'local','local_dir'=>'${join(dir,'uploads')}'],'market'=>['review_jobs'=>false],'payments'=>['enabled'=>false,'provider'=>'sandbox','fee_percent'=>0],'security'=>['enquiries_per_hour'=>100,'check_breached_passwords'=>false,'admin_requires_passkey'=>false,'rate_limit_scale'=>20]];`);
  server=spawn('php',['-S',`127.0.0.1:${port}`,'-t',join(root,'public')],{env:{...process.env,PAMSIKA_CONFIG:join(dir,'config.php')},stdio:'ignore'});
  for(let i=0;i<50;i++){try{await fetch(`${base}/api/health.php`);return}catch{await new Promise(r=>setTimeout(r,100))}}
  throw new Error('PHP server did not start');
@@ -476,4 +476,29 @@ test('jobs asking creators for a fee are refused; open jobs carry JobPosting dat
 test('talk of skipping the fees gets a warning',()=>{
  const out=execFileSync('php',['-r',`require '${join(root,'public/api/inc/bootstrap.php')}';require '${join(root,'public/api/inc/detection.php')}';echo json_encode(scan_text('Pay me on airtel money and skip the site fees'));`],{env:{...process.env,PAMSIKA_CONFIG:join(dir,'config.php')}}).toString();
  const scan=JSON.parse(out);assert.ok(scan.score>=6,`score ${scan.score}`);assert.ok(scan.reasons.includes('wants to avoid Pamsika fees'));
+});
+
+test('with review on, new jobs wait for an admin and edits go back for review',async()=>{
+ const mod=await admin();
+ assert.equal((await mod.call('/api/admin/moderation.php',{jobsReview:true})).data.jobsReview,true);
+ try{
+  const {c}=await enrolled('jobs-review@example.com',['organisation']);await verify('jobs-review@example.com');
+  const {c:other}=await enrolled('jobs-review-other@example.com');await verify('jobs-review-other@example.com');
+  const r=await c.call('/api/market/jobs.php',jobBody({title:'Waiting for review shoot'}));assert.equal(r.status,201);assert.equal(r.data.job.status,'pending');
+  const id=r.data.job.id;
+  assert.equal((await fetch(`${base}/api/render/job.php?id=${id}`)).status,404,'not public while waiting');
+  assert.ok(!(await (await fetch(`${base}/api/render/jobs.php`)).text()).includes('Waiting for review shoot'));
+  assert.equal((await other.call(`/api/market/jobs.php?id=${id}`)).status,404,'others cannot open it');
+  assert.equal((await c.call('/api/market/jobs.php',{action:'reopen',id})).status,409,'reopen cannot skip review');
+  const q=(await mod.call('/api/admin/moderation.php')).data;assert.ok(q.jobs.some(j=>j.id===id));
+  assert.equal((await mod.call('/api/admin/moderation.php',{job:id,decision:'decline'})).status,422,'a reason is needed');
+  assert.equal((await mod.call('/api/admin/moderation.php',{job:id,decision:'decline',note:'Say what the photos are for.'})).status,200);
+  assert.ok(mails().some(m=>m.to==='jobs-review@example.com'&&m.text.includes('Say what the photos are for.')));
+  assert.equal((await c.call('/api/market/jobs.php',jobBody({action:'update',id,title:'Waiting for review shoot again'}))).data.job.status,'pending','an edit resends it');
+  assert.equal((await mod.call('/api/admin/moderation.php',{job:id,decision:'approve'})).status,200);
+  assert.equal((await fetch(`${base}/api/render/job.php?id=${id}`)).status,200,'public once approved');
+  assert.equal((await c.call('/api/market/jobs.php',jobBody({action:'update',id,title:'Swapped text after approval'}))).data.job.status,'pending','editing a live job sends it back for review');
+ }finally{
+  assert.equal((await mod.call('/api/admin/moderation.php',{jobsReview:false})).data.jobsReview,false);
+ }
 });

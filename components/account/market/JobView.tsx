@@ -3,7 +3,7 @@ import {useEffect,useState} from 'react';
 import {ExternalLink,MessageSquare,Pencil,Star,X} from 'lucide-react';
 import {accountApi,AccountError} from '@/lib/account';
 import {Notice} from '../Shell';
-import {budget,day,mwk,needSession,type Job} from './shared';
+import {JOB_LABEL,budget,day,mwk,needSession,type Job} from './shared';
 
 type Proposal={id:number;creator:{name:string;handle:string|null;headline:string|null;avatar:string};coverLetter:string;amount:number;days:number;status:string;threadId:number|null;createdAt:string};
 
@@ -11,17 +11,20 @@ type Proposal={id:number;creator:{name:string;handle:string|null;headline:string
 export function JobView(){
  const [job,setJob]=useState<Job|null>(null),[props,setProps]=useState<Proposal[]>([]),[error,setError]=useState(''),[posted,setPosted]=useState(false);
  const load=async(id:number)=>{const r=await accountApi<{job:Job;isOwner:boolean;proposals?:Proposal[]}>(`/api/market/jobs.php?id=${id}`);if(!r.isOwner){location.assign(`/jobs/${id}/`);return}setJob(r.job);setProps(r.proposals??[])};
- useEffect(()=>{(async()=>{const s=await needSession(location.pathname+location.search);if(!s)return;const q=new URLSearchParams(location.search);setPosted(q.get('posted')==='1');await load(Number(q.get('id')))})().catch(e=>setError(e instanceof AccountError?e.message:'Could not load the job.'))},[]);
+ useEffect(()=>{(async()=>{const s=await needSession(location.pathname+location.search);if(!s)return;const q=new URLSearchParams(location.search);setPosted(q.get('posted')==='1'||q.get('saved')==='1');await load(Number(q.get('id')))})().catch(e=>setError(e instanceof AccountError?e.message:'Could not load the job.'))},[]);
  if(!job)return <p className="acct-wait" role="status">{error||'Loading…'}</p>;
  const act=async(body:Record<string,unknown>,path='/api/market/proposals.php')=>{setError('');try{await accountApi(path,body);await load(job.id)}catch(e){setError(e instanceof AccountError?e.message:'That did not work.')}};
  return <div className="mk">
-  {posted&&<Notice tone="ok">Your job is live on the <a href={`/jobs/${job.id}/`}>open jobs board</a>. We’ll email you when proposals arrive.</Notice>}
+  {posted&&job.status==='pending'&&<Notice tone="ok">Thanks. Your job is waiting for a quick check by the Pamsika team, and we’ll email you as soon as it is live on the open jobs board.</Notice>}
+  {posted&&job.status==='open'&&<Notice tone="ok">Your job is live on the <a href={`/jobs/${job.id}/`}>open jobs board</a>. We’ll email you when proposals arrive.</Notice>}
+  {!posted&&job.status==='pending'&&<Notice tone="info">This job is waiting for approval. Creators can see it once the Pamsika team has checked it.</Notice>}
+  {job.status==='declined'&&<Notice tone="info">We sent this job back. The reason is in your email. Edit it to send it again.</Notice>}
   {error&&<Notice tone="error">{error}</Notice>}
   <div className="mk-job">
-   <p className="acct-step">{job.discipline} · {budget(job)} · {job.status}</p>
+   <p className="acct-step">{job.discipline} · {budget(job)} · {JOB_LABEL[job.status]}</p>
    <h2 className="acct-h">{job.title}</h2>
    <div className="acct-row">
-    <a className="button button-secondary" href={`/jobs/${job.id}/`}><ExternalLink size={15} aria-hidden/>Public page</a>
+    {!['pending','declined','removed'].includes(job.status)&&<a className="button button-secondary" href={`/jobs/${job.id}/`}><ExternalLink size={15} aria-hidden/>Public page</a>}
     <a className="button button-secondary" href={`/account/jobs/new/?id=${job.id}`}><Pencil size={15} aria-hidden/>Edit</a>
     {job.status==='open'?<button className="button button-secondary" onClick={()=>act({action:'close',id:job.id},'/api/market/jobs.php')}>Stop taking proposals</button>
      :job.status==='closed'&&<button className="button button-secondary" onClick={()=>act({action:'reopen',id:job.id},'/api/market/jobs.php')}>Reopen</button>}

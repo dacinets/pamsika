@@ -23,7 +23,7 @@ export function JobForm(){
  const set=(k:keyof typeof f)=>(e:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement>)=>setF({...f,[k]:e.target.type==='checkbox'?(e.target as HTMLInputElement).checked:e.target.value});
  const err=(k:string)=>errors[k]?<p className="field-error">{errors[k]}</p>:null;
  async function submit(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');setErrors({});
-  try{const r=await accountApi<{job:Job}>('/api/market/jobs.php',{...f,action:id?'update':'create',id,budgetMin:Number(f.budgetMin)||null,budgetMax:Number(f.budgetMax)||null});location.assign(`/account/jobs/view/?id=${r.job.id}${id?'':'&posted=1'}`)}
+  try{const r=await accountApi<{job:Job}>('/api/market/jobs.php',{...f,action:id?'update':'create',id,budgetMin:Number(f.budgetMin)||null,budgetMax:Number(f.budgetMax)||null});location.assign(`/account/jobs/view/?id=${r.job.id}&${id?'saved':'posted'}=1`)}
   catch(err){if(err instanceof AccountError){setError(err.message);setErrors(err.errors??{})}else setError('Could not save the job.')}finally{setBusy(false)}}
  return <form className="acct-form" onSubmit={submit} noValidate>
   {!verified&&<Notice tone="info">Confirm your email to post a job. The link is in your inbox, or send it again from <a href="/account/">your account</a>.</Notice>}
@@ -46,6 +46,6 @@ export function JobForm(){
   </div>
   <label className="acct-check"><input type="checkbox" checked={f.remote} onChange={set('remote')}/><span>Creators can work remotely</span></label>
   <button className="button button-primary" disabled={busy||!verified}>{busy?'Saving…':id?'Save changes':'Post the job'}</button>
-  <p className="acct-alt">Posting is free. Your job appears on the <a href="/jobs/">open jobs board</a> straight away.</p>
+  <p className="acct-alt">Posting is free. The Pamsika team may give new jobs and edits a quick check before they appear on the <a href="/jobs/">open jobs board</a>. We email you when yours is live.</p>
  </form>;
 }

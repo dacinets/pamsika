@@ -2,7 +2,21 @@
 /** Creative Market jobs, proposals, threads and contracts: shared rules and shapes. */
 declare(strict_types=1);
 
-const JOB_STATUSES = ['open', 'closed', 'filled', 'removed'];
+// pending: waiting for an admin to approve it; declined: sent back by an admin (the owner can edit and resend).
+const JOB_STATUSES = ['pending', 'open', 'closed', 'filled', 'declined', 'removed'];
+/** Statuses only the job's owner (and admins) may see. */
+const JOB_PRIVATE_STATUSES = ['pending', 'declined', 'removed'];
+
+/**
+ * While on, new and edited jobs wait for an admin before they go public.
+ * Admin > Moderation has the switch; market.review_jobs in the config sets the starting value (on).
+ */
+function jobs_need_review(): bool
+{
+    require_once __DIR__ . '/payments.php';
+    $default = (pamsika_config()['market']['review_jobs'] ?? true) ? '1' : '0';
+    return setting('jobs_review', $default) === '1';
+}
 const CONTRACT_STATUSES = ['offered', 'active', 'delivered', 'completed', 'declined', 'cancelled'];
 
 /** Full sign-in, active and confirmed; writes need all three. */
