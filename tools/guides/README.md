@@ -1,6 +1,6 @@
 # Guide films
 
-Phone-screen guides shown on Creative Market and the FAQ (`lib/guides.ts`, `components/guides/`). They are filmed on the real site with made-up people, so re-film them when the sign-up, profile, job or proposal screens change.
+Phone-screen guides shown on Creative Market and the FAQ (`lib/guides.ts`, `components/guides/`). They are filmed on the real site with made-up people, so re-film them when the sign-up, profile, brief or proposal screens change.
 
 Needs: Node + Playwright with Chromium, PHP 8 with pdo_sqlite, ffmpeg, Python 3 with Pillow, numpy, scipy, soundfile, fonttools, brotli and kokoro-onnx, and the Inter font installed.
 
