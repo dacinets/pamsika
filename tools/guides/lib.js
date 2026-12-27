@@ -53,11 +53,11 @@ function authApp(account,code){return `<div style="${STYLE}height:100%;backgroun
   <div style="display:flex;align-items:center;justify-content:space-between"><span style="font-size:40px;font-weight:600;letter-spacing:4px;color:#005ABD;font-variant-numeric:tabular-nums">${code.slice(0,3)} ${code.slice(3)}</span>
   <svg width="34" height="34" viewBox="0 0 36 36"><circle cx="18" cy="18" r="15" fill="none" stroke="#dde3ee" stroke-width="5"/><circle cx="18" cy="18" r="15" fill="none" stroke="#005ABD" stroke-width="5" stroke-dasharray="94" stroke-dashoffset="30" transform="rotate(-90 18 18)"/></svg></div></div>
  <p style="font-size:13px;color:#666;margin-top:14px;line-height:1.5">A new code every 30 seconds. Works without data or airtime.</p></div>`;}
-function inbox(from,subject,body,linkText){return `<div style="${STYLE}height:100%;background:#fff;color:#111;overflow:auto">
+function inbox(from,subject,body,linkText,foot='If you did not create a Pamsika account, ignore this email.'){return `<div style="${STYLE}height:100%;background:#fff;color:#111;overflow:auto">
  <div style="padding:52px 18px 12px;border-bottom:1px solid #eee;display:flex;gap:12px;align-items:center"><span style="font-size:22px">‹</span><b style="font-size:17px">Inbox</b><span style="margin-left:auto;font-size:12px;color:#777;background:#f1f1f1;border-radius:14px;padding:5px 10px">Your email app</span></div>
  <div style="padding:20px 18px"><h1 style="font-size:21px;line-height:1.3;margin:0 0 14px;font-weight:600">${subject}</h1>
  <div style="display:flex;gap:10px;align-items:center;margin-bottom:20px"><span style="width:38px;height:38px;border-radius:50%;background:#005ABD;color:#fff;display:grid;place-items:center;font-weight:700">P</span><div><b style="font-size:14px">${from}</b><div style="font-size:12px;color:#777">to me · just now</div></div></div>
  <div style="font-size:15px;line-height:1.6;color:#333">${body}</div>
  <span id="mail-link" style="display:inline-block;margin:18px 0;background:#005ABD;color:#fff;padding:13px 20px;border-radius:8px;font-weight:600;font-size:15px">${linkText}</span>
- <p style="font-size:12.5px;color:#888;line-height:1.5">If you did not create a Pamsika account, ignore this email.</p></div></div>`;}
+ <p style="font-size:12.5px;color:#888;line-height:1.5">${foot}</p></div></div>`;}
 module.exports={Rec,resetDb,sql,totp,lastLink,authApp,inbox,sleep,BASE};

@@ -54,7 +54,7 @@ $html = '<section class="cw-head container">'
     . '<p class="eyebrow">Creative Market</p>'
     . '<h1 class="cw-title"><span>Open</span> <span>Briefs</span></h1>'
     . '<div class="cw-intro"><p class="lead">Organisations post the work. Creators send proposals. Messages, the contract and the payment all stay on Pamsika, so both sides are covered.</p>'
-    . '<p class="acct-guide-link">New to this? <a href="/creative-market/#guide-find-a-job">Watch how to send a proposal (51 seconds)</a></p>'
+    . '<p class="acct-guide-link">New to this? <a href="/creative-market/#guide-find-a-brief">Watch how to send a proposal (51 seconds)</a></p>'
     . '<div class="cw-actions"><a class="button button-primary" href="/account/briefs/new/">Post a brief</a><a class="text-link" href="/account/sign-up/">Join free as a creator</a></div></div>'
     . '</section>'
     . ($counts ? '<nav class="cw-filters container" aria-label="Filter by discipline">' . $filters . '</nav>' : '')

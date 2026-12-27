@@ -46,7 +46,7 @@ const EMAIL='tadala.studio@example.com', PW='chitenje prints for the lake';
  await r.cap('Confirm the work is yours to show');await r.tap('.acct-form .acct-check input',{after:0.6});
  await r.cap('Tap “Send for review”','We check every piece, usually within a day','Tap Send for review. We check every piece, usually within a day.');await r.tap('.acct-form button.button-primary',{after:0.4});await sleep(1500);await r.show('.acct-card','start').catch(()=>{});await r.hold(2.4);
  sql("UPDATE work_items SET status='approved', reviewed_at=datetime('now')");
- r.chapter(7,'You’re live');await r.cap('Once it’s approved, your page is live','Organisations can find you and invite you to jobs','Once it’s approved, your page is live, and organisations can invite you to jobs.');
+ r.chapter(7,'You’re live');await r.cap('Once it’s approved, your page is live','Organisations can find you and invite you to briefs','Once it’s approved, your page is live, and organisations can invite you to briefs.');
  await r.go('/creators/tadala-designs/',2.4);await r.scrollY(560,1.2);await r.hold(2);
  r.chapter(8,'Coming back later');await r.ctx.clearCookies();
  await r.cap('Next time, sign in with your password…');await r.go('/account/sign-in/',0.6);await r.type('#si-email',EMAIL,{cps:30});await r.type('#si-password',PW,{cps:30});await r.tap('.acct-form button[type=submit]',{after:0.3});
