@@ -38,6 +38,12 @@ return [
         'from' => 'website@pamsika.com',
     ],
 
+    // Creative Market. review_jobs: new jobs wait for an admin's approval before they go public.
+    // This is only the starting value: the switch in Admin > Moderation overrides it.
+    'market' => [
+        'review_jobs' => true,
+    ],
+
     // Account emails (confirm email, reset password, new sign-in alerts).
     // A Brevo API key (free plan: 300 emails a day) keeps them out of spam; without
     // one, PHP mail() is used. "from" must be a sender you verified with Brevo.

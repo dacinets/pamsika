@@ -3,11 +3,15 @@
  * GET  /api/admin/moderation.php?status=pending — work samples to review, with their creator.
  * POST {id, decision: approve|reject|remove, note} — decides one sample and emails the creator.
  * POST {profile: userId, visibility: visible|hidden, note} — hides or restores a whole profile.
+ * POST {job: jobId, decision: approve|decline, note} — publishes a waiting brief or sends it back.
+ * POST {jobsReview: bool} — the switch for holding new briefs until they are approved.
  */
 declare(strict_types=1);
 require __DIR__ . '/../inc/bootstrap.php';
 require_once __DIR__ . '/../inc/auth.php';
 require_once __DIR__ . '/../inc/creators.php';
+require_once __DIR__ . '/../inc/market.php';
+require_once __DIR__ . '/../inc/payments.php';
 require_method('GET', 'POST');
 $admin = require_admin();
 
@@ -50,12 +54,51 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             break;
         }
     }
-    json_response(200, ['items' => $items, 'counts' => $counts, 'status' => $status, 'photos' => $photos]);
+    // Briefs waiting for approval, oldest first.
+    $jobs = array_map(static fn($j) => job_public($j) + [
+        'owner' => ['id' => (int)$j['client_id'], 'name' => $j['client_name'], 'email' => $j['email'], 'verified' => $j['email_verified_at'] !== null, 'account' => $j['account_status']],
+        'updatedAt' => $j['updated_at'],
+    ], db()->query("SELECT j.*, u.display_name AS client_name, u.email, u.email_verified_at, u.status AS account_status FROM jobs j JOIN users u ON u.id = j.client_id WHERE j.status = 'pending' ORDER BY j.updated_at ASC LIMIT 100")->fetchAll());
+    json_response(200, ['items' => $items, 'counts' => $counts, 'status' => $status, 'photos' => $photos, 'jobs' => $jobs, 'jobsReview' => jobs_need_review()]);
 }
 
 $in = read_json_body();
 $note = mb_substr(trim(is_string($in['note'] ?? null) ? $in['note'] : ''), 0, 500, 'UTF-8');
 $now = now_utc();
+
+if (array_key_exists('jobsReview', $in)) {
+    // The switch for holding new briefs until someone approves them. Turning it off doesn't publish briefs already waiting.
+    $on = !empty($in['jobsReview']);
+    set_setting('jobs_review', $on ? '1' : '0', (int)$admin['id']);
+    audit('jobs_review_' . ($on ? 'on' : 'off'), ['by' => $admin['id']]);
+    json_response(200, ['ok' => true, 'jobsReview' => $on]);
+}
+
+if (isset($in['job'])) {
+    // Approve a waiting brief, or send it back to its owner with a reason.
+    $decision = (string)($in['decision'] ?? '');
+    if (!in_array($decision, ['approve', 'decline'], true)) {
+        json_response(400, ['error' => 'Choose approve or send back.']);
+    }
+    if ($decision === 'decline' && $note === '') {
+        json_response(422, ['error' => 'Tell them why, so they can fix the brief.', 'errors' => ['note' => 'Add a short reason.']]);
+    }
+    $q = db()->prepare("SELECT j.*, u.email, u.display_name FROM jobs j JOIN users u ON u.id = j.client_id WHERE j.id = ? AND j.status = 'pending'");
+    $q->execute([(int)$in['job']]);
+    $j = $q->fetch();
+    if (!$j) {
+        json_response(404, ['error' => 'That brief is no longer waiting for review.']);
+    }
+    db()->prepare('UPDATE jobs SET status = ?, updated_at = ? WHERE id = ?')->execute([$decision === 'approve' ? 'open' : 'declined', $now, $j['id']]);
+    audit('job_' . ($decision === 'approve' ? 'approved' : 'declined'), ['by' => $admin['id'], 'job' => (int)$j['id'], 'user' => (int)$j['client_id'], 'note' => $note]);
+    $first = explode(' ', $j['display_name'])[0];
+    if ($decision === 'approve') {
+        send_mail($j['email'], "“{$j['title']}” is live on Pamsika", "Hi {$first},\n\nYour brief “{$j['title']}” has been approved and creators can now send proposals:\n" . site_url('/briefs/' . (int)$j['id'] . '/') . "\n\nWe'll email you when proposals arrive.\n\nThe Pamsika team\n");
+    } else {
+        send_mail($j['email'], "About your brief “{$j['title']}” on Pamsika", "Hi {$first},\n\nWe could not publish your brief “{$j['title']}” yet.\n\nWhy: {$note}\n\nYou can edit it and send it again here: " . site_url('/account/briefs/new/?id=' . (int)$j['id']) . "\n\nIf you have questions, reply to this email.\n\nThe Pamsika team\n");
+    }
+    json_response(200, ['ok' => true]);
+}
 
 if (isset($in['profile'])) {
     $visibility = ($in['visibility'] ?? '') === 'hidden' ? 'hidden' : 'visible';

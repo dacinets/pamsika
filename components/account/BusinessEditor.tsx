@@ -6,7 +6,7 @@ import {Notice} from './Shell';
 
 export type BusinessProfile={saved:boolean;name:string;sector:string;location:string;website:string;about:string;logo:string;contactName:string;emailVerified:boolean;sectorOptions:string[]};
 
-/** A business's own details, with a live preview of the card creators see on its jobs. */
+/** A business's own details, with a live preview of the card creators see on its briefs. */
 export function BusinessEditor(){
  const [b,setB]=useState<BusinessProfile|null>(null);
  const [errors,setErrors]=useState<Record<string,string>>({}),[error,setError]=useState(''),[ok,setOk]=useState(''),[busy,setBusy]=useState(false);
@@ -19,7 +19,7 @@ export function BusinessEditor(){
  const set=<K extends keyof BusinessProfile>(k:K,v:BusinessProfile[K])=>setB({...b,[k]:v});
  async function save(e:React.FormEvent){e.preventDefault();setBusy(true);setError('');setOk('');setErrors({});
   try{const first=!b!.saved;const r=await accountApi<{business:BusinessProfile}>('/api/business/profile.php',{name:b!.name,sector:b!.sector,location:b!.location,website:b!.website,about:b!.about});
-   setB(r.business);setOk(first?'Saved. Creators now see these details on your jobs.':'Business details saved.')}
+   setB(r.business);setOk(first?'Saved. Creators now see these details on your briefs.':'Business details saved.')}
   catch(err){if(err instanceof AccountError){setError(err.message);setErrors(err.errors??{})}else setError('Could not save. Try again.')}finally{setBusy(false)}}
  async function logo(f:File){setBusy(true);setError('');setOk('');const fd=new FormData();fd.append('file',f);
   try{const r=await accountUpload<{logo:string}>('/api/business/logo.php',fd);set('logo',r.logo);setOk('Logo updated.')}catch(err){setError(err instanceof Error?err.message:'Upload failed.')}finally{setBusy(false)}}
@@ -29,7 +29,7 @@ export function BusinessEditor(){
 
  return <div className="be">
   <figure className="be-preview" aria-label="How creators see your business">
-   <figcaption>How creators see you on your jobs</figcaption>
+   <figcaption>How creators see you on your briefs</figcaption>
    <div className="jd-biz">
     <header>{b.logo?<img src={b.logo} alt="" width={64} height={64}/>:<span className="jd-biz-ini" aria-hidden>{(b.name||b.contactName).slice(0,1).toUpperCase()}</span>}
      <div><p className="eyebrow">About the business</p><h2>{b.name||'Your business name'}</h2>{meta&&<p>{meta}</p>}</div></header>
@@ -38,7 +38,7 @@ export function BusinessEditor(){
    </div>
   </figure>
   {error&&<Notice tone="error">{error}</Notice>}
-  {ok&&<Notice tone="ok"><Check size={15} aria-hidden/> {ok} <a href="/account/jobs/new/">Post a job</a></Notice>}
+  {ok&&<Notice tone="ok"><Check size={15} aria-hidden/> {ok} <a href="/account/briefs/new/">Post a brief</a></Notice>}
   <form className="acct-form" onSubmit={save} noValidate>
    <div className="pe-photo be-logo">
     {b.logo?<img src={b.logo} alt="" width={96} height={96}/>:<span aria-hidden><Building2 size={30}/></span>}
@@ -46,7 +46,7 @@ export function BusinessEditor(){
      <small>{!b.emailVerified?'Confirm your email to add a logo.':!b.saved?'Save your details first.':'JPG, PNG or WebP. Square logos look best.'}</small></div>
     <input ref={file} type="file" accept="image/jpeg,image/png,image/webp" hidden onChange={e=>{const f=e.target.files?.[0];if(f)void logo(f);e.target.value=''}}/>
    </div>
-   <div className="form-field"><label htmlFor="be-name">Business name</label><input id="be-name" value={b.name} maxLength={120} autoComplete="organization" placeholder="Chisomo Juices" onChange={e=>set('name',e.target.value)} aria-invalid={!!errors.name} required/>{err('name')}<p className="helper">Shown on your jobs instead of your own name.</p></div>
+   <div className="form-field"><label htmlFor="be-name">Business name</label><input id="be-name" value={b.name} maxLength={120} autoComplete="organization" placeholder="Chisomo Juices" onChange={e=>set('name',e.target.value)} aria-invalid={!!errors.name} required/>{err('name')}<p className="helper">Shown on your briefs instead of your own name.</p></div>
    <div className="form-grid">
     <div className="form-field"><label htmlFor="be-sector">What kind of business</label><select id="be-sector" value={b.sector} onChange={e=>set('sector',e.target.value)}><option value="">Choose one</option>{b.sectorOptions.map(o=><option key={o}>{o}</option>)}</select></div>
     <div className="form-field"><label htmlFor="be-loc">Where you are</label><input id="be-loc" value={b.location} maxLength={80} placeholder="Lilongwe" onChange={e=>set('location',e.target.value)}/></div>

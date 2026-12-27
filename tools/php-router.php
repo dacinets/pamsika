@@ -6,8 +6,8 @@ $file = $_SERVER['DOCUMENT_ROOT'] . $path;
 if (preg_match('#^/creators-shell(/|$)#', $path)) { http_response_code(404); return true; }
 if (preg_match('#^/creators/?$#', $path)) { require $_SERVER['DOCUMENT_ROOT'] . '/api/render/creators.php'; return true; }
 if (preg_match('#^/creators/([a-z0-9-]{3,30})/?$#', $path, $m)) { $_GET['handle'] = $m[1]; require $_SERVER['DOCUMENT_ROOT'] . '/api/render/creator.php'; return true; }
-if (preg_match('#^/jobs/?$#', $path)) { require $_SERVER['DOCUMENT_ROOT'] . '/api/render/jobs.php'; return true; }
-if (preg_match('#^/jobs/([0-9]{1,10})/?$#', $path, $m)) { $_GET['id'] = $m[1]; require $_SERVER['DOCUMENT_ROOT'] . '/api/render/job.php'; return true; }
+if (preg_match('#^/briefs/?$#', $path)) { require $_SERVER['DOCUMENT_ROOT'] . '/api/render/jobs.php'; return true; }
+if (preg_match('#^/briefs/([0-9]{1,10})/?$#', $path, $m)) { $_GET['id'] = $m[1]; require $_SERVER['DOCUMENT_ROOT'] . '/api/render/job.php'; return true; }
 if ($path === '/sitemap-creators.xml') { require $_SERVER['DOCUMENT_ROOT'] . '/api/render/sitemap-creators.php'; return true; }
 if (is_dir($file) && is_file(rtrim($file, '/') . '/index.html')) {
     if (!str_ends_with($path, '/')) { header('Location: ' . $path . '/', true, 301); return true; }

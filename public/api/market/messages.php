@@ -1,7 +1,7 @@
 <?php
 /**
  * GET  /api/market/messages.php — your conversations, newest first, with unread counts.
- * GET  /api/market/messages.php?t=N — one conversation: messages, the job, the contract. Marks it read.
+ * GET  /api/market/messages.php?t=N — one conversation: messages, the brief, the contract. Marks it read.
  * POST {threadId, body} — sends a message. Contact details are hidden from the reader and the sender is told.
  * POST {action:'report', messageId, reason} — reports a message (for example, someone asking to pay outside Pamsika).
  */

@@ -1,10 +1,11 @@
 <?php
 /**
- * GET  /api/market/jobs.php?mine=1 — the jobs you posted, with proposal counts.
- * GET  /api/market/jobs.php?id=N  — one job; its owner also gets the proposals, a creator gets their own.
- * POST {title, description, discipline, budgetType, budgetMin, budgetMax, location, remote, deadline, orgName} — posts a job.
+ * GET  /api/market/jobs.php?mine=1 — the briefs you posted, with proposal counts.
+ * GET  /api/market/jobs.php?id=N  — one brief; its owner also gets the proposals, a creator gets their own.
+ * POST {title, description, discipline, budgetType, budgetMin, budgetMax, location, remote, deadline, orgName} — posts a brief.
  * POST {action:'update'|'close'|'reopen', id, …} — the owner edits or closes it.
- * Job text is scanned like messages: contact details in a job post are not allowed.
+ * Brief text is scanned like messages: contact details in a brief are not allowed.
+ * While brief review is on (Admin > Moderation), a new or edited brief waits as 'pending' until an admin approves it.
  */
 declare(strict_types=1);
 require __DIR__ . '/_common.php';
@@ -15,8 +16,8 @@ $uid = (int)$user['id'];
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     if (isset($_GET['id'])) {
         $job = find_job((int)$_GET['id']);
-        if (!$job || ($job['status'] === 'removed' && (int)$job['client_id'] !== $uid)) {
-            json_response(404, ['error' => 'That job was not found.']);
+        if (!$job || (in_array($job['status'], JOB_PRIVATE_STATUSES, true) && (int)$job['client_id'] !== $uid)) {
+            json_response(404, ['error' => 'That brief was not found.']);
         }
         $out = ['job' => job_public($job), 'isOwner' => (int)$job['client_id'] === $uid];
         if ($out['isOwner']) {
@@ -49,7 +50,11 @@ $action = (string)($in['action'] ?? 'create');
 if ($action === 'close' || $action === 'reopen') {
     $job = find_job((int)($in['id'] ?? 0));
     if (!$job || (int)$job['client_id'] !== $uid || $job['status'] === 'removed') {
-        json_response(404, ['error' => 'That job was not found.']);
+        json_response(404, ['error' => 'That brief was not found.']);
+    }
+    // Only a live brief can be closed, and only a closed one reopened: a brief waiting for review stays waiting.
+    if ($job['status'] !== ($action === 'close' ? 'open' : 'closed')) {
+        json_response(409, ['error' => $job['status'] === 'pending' ? 'This brief is still waiting for approval.' : 'That brief cannot be changed that way.']);
     }
     db()->prepare('UPDATE jobs SET status = ?, updated_at = ? WHERE id = ?')->execute([$action === 'close' ? 'closed' : 'open', now_utc(), $job['id']]);
     json_response(200, ['job' => job_public(find_job((int)$job['id']))]);
@@ -92,6 +97,10 @@ $scan = scan_text($title . "\n" . $description . "\n" . $orgName);
 if ($scan['contact']) {
     $errors['description'] = 'Remove phone numbers, emails and chat links. Creators reply through Pamsika, which keeps both sides protected.';
 }
+if (in_array('asks for a fee up front', $scan['reasons'], true)) {
+    // Creators never pay to apply. Fake briefs that ask for a "registration fee" are the most common job-board scam.
+    $errors['description'] = 'Creators never pay to apply or to start work on Pamsika. Remove any fee or deposit asked of the creator.';
+}
 if ($errors) {
     if ($scan['score'] > 0) {
         record_signal($uid, 'job', null, $scan, $title . ' — ' . $description);
@@ -99,23 +108,37 @@ if ($errors) {
     json_response(422, ['error' => 'Check the highlighted fields.', 'errors' => $errors]);
 }
 $now = now_utc();
+$review = jobs_need_review();
 $args = [$orgName, $title, $description, $discipline, $budgetType, $min, $max, $location, !empty($in['remote']) ? 1 : 0, $deadline, $now];
 if ($action === 'update') {
     $job = find_job((int)($in['id'] ?? 0));
     if (!$job || (int)$job['client_id'] !== $uid || $job['status'] === 'removed') {
-        json_response(404, ['error' => 'That job was not found.']);
+        json_response(404, ['error' => 'That brief was not found.']);
     }
-    db()->prepare('UPDATE jobs SET org_name = ?, title = ?, description = ?, discipline = ?, budget_type = ?, budget_min = ?, budget_max = ?, location = ?, remote = ?, deadline = ?, updated_at = ? WHERE id = ?')->execute([...$args, $job['id']]);
+    // An edit to a live or sent-back brief goes back for review, so approved text can't be swapped afterwards.
+    $status = $job['status'];
+    if ($review && in_array($status, ['open', 'declined', 'pending'], true)) {
+        $status = 'pending';
+    } elseif ($status === 'declined') {
+        $status = 'open';
+    }
+    db()->prepare('UPDATE jobs SET org_name = ?, title = ?, description = ?, discipline = ?, budget_type = ?, budget_min = ?, budget_max = ?, location = ?, remote = ?, deadline = ?, updated_at = ?, status = ? WHERE id = ?')->execute([...$args, $status, $job['id']]);
     $id = (int)$job['id'];
+    if ($status === 'pending' && $job['status'] !== 'pending') {
+        notify_admins_new_work();
+    }
 } else {
     if (!rate_limit('job_post_' . $uid, 10, 86400, false)) {
-        json_response(429, ['error' => 'You have posted a lot of jobs today. Try again tomorrow.']);
+        json_response(429, ['error' => 'You have posted a lot of briefs today. Try again tomorrow.']);
     }
-    db()->prepare('INSERT INTO jobs (org_name, title, description, discipline, budget_type, budget_min, budget_max, location, remote, deadline, updated_at, client_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, \'open\', ?)')
-        ->execute([...$args, $uid, $now]);
+    db()->prepare('INSERT INTO jobs (org_name, title, description, discipline, budget_type, budget_min, budget_max, location, remote, deadline, updated_at, client_id, status, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+        ->execute([...$args, $uid, $review ? 'pending' : 'open', $now]);
     $id = (int)db()->lastInsertId();
     db()->prepare('UPDATE users SET is_org = 1, updated_at = ? WHERE id = ?')->execute([$now, $uid]);
-    audit('job_posted', ['user' => $uid, 'job' => $id]);
+    audit('job_posted', ['user' => $uid, 'job' => $id, 'review' => $review]);
+    if ($review) {
+        notify_admins_new_work();
+    }
 }
 if ($scan['score'] > 0) {
     record_signal($uid, 'job', $id, $scan, $title . ' — ' . $description);

@@ -58,3 +58,4 @@ tools/dev-data/
 
 # Local work-sample uploads (production keeps them on the server or in R2)
 /public/uploads/
+!.env.production.example

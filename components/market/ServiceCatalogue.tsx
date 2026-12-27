@@ -10,7 +10,7 @@ import {StockImage} from '@/components/site/StockImage';
  * one board, grouped by kind of work, in large type. Pointing at, focusing or
  * tapping a name opens it in the detail panel (sticky beside the board on wide
  * screens, inline under its group on phones). Visitors can add several
- * disciplines to one brief and request a match for all of them at once.
+ * disciplines to one request and request a match for all of them at once.
  * Search and the group filter highlight matches instead of reshuffling the board.
  * Without JavaScript every name is a plain link to its discipline page.
  */
@@ -53,7 +53,7 @@ export function ServiceCatalogue(){
     <ul>{service.deliverables.map(item=><li key={item}>{item}</li>)}</ul>
     <div className="mb-actions">
      <Link className="button button-primary" href={requestHref([service.title])} data-track={`Discuss: ${service.title}`}>Discuss this service<ArrowUpRight size={18} aria-hidden/></Link>
-     <button type="button" className="mb-add" aria-pressed={inBrief} onClick={()=>toggleBrief(service.title)}>{inBrief?<Check size={16} aria-hidden/>:<Plus size={16} aria-hidden/>}{inBrief?'In your brief':'Add to brief'}</button>
+     <button type="button" className="mb-add" aria-pressed={inBrief} onClick={()=>toggleBrief(service.title)}>{inBrief?<Check size={16} aria-hidden/>:<Plus size={16} aria-hidden/>}{inBrief?'In your request':'Add to request'}</button>
     </div>
     <Link className="text-link mb-more" href={detailHref(service)}>More about {service.title.toLowerCase()}<ArrowUpRight size={18} aria-hidden/></Link>
    </div>
@@ -62,10 +62,10 @@ export function ServiceCatalogue(){
 
  const tray=(where:'aside'|'dock')=><div className={`mb-tray is-${where}`} data-empty={brief.length===0?'':undefined}>
   {brief.length?<>
-   <p className="mb-tray-title"><b>Your brief</b>{brief.length===1?'One discipline':`${brief.length} disciplines`}</p>
-   <ul>{brief.map(t=><li key={t}><button type="button" onClick={()=>toggleBrief(t)} aria-label={`Remove ${t} from your brief`}>{t}<X size={14} aria-hidden/></button></li>)}</ul>
+   <p className="mb-tray-title"><b>Your request</b>{brief.length===1?'One discipline':`${brief.length} disciplines`}</p>
+   <ul>{brief.map(t=><li key={t}><button type="button" onClick={()=>toggleBrief(t)} aria-label={`Remove ${t} from your request`}>{t}<X size={14} aria-hidden/></button></li>)}</ul>
    <Link className="button button-accent" href={requestHref(brief)} data-track="Request a match (brief)">Request a match<ArrowUpRight size={18} aria-hidden/></Link>
-  </>:<p className="mb-tray-hint"><Plus size={16} aria-hidden/>Need more than one discipline? Add each to your brief and request a match for them together.</p>}
+  </>:<p className="mb-tray-hint"><Plus size={16} aria-hidden/>Need more than one discipline? Add each to your request and request a match for them together.</p>}
  </div>;
 
  return <div className="mb">
