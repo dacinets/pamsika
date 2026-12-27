@@ -100,6 +100,7 @@
 
 /* ---- Panels that tinted toward ink in the dark theme ---- */
 [data-theme="light"] .market-adlab-panel{background:linear-gradient(155deg,rgba(255,146,36,.16),rgba(255,255,255,.82))}
+[data-theme="light"] .market-adlab-panel{color:var(--text-primary)}[data-theme="light"] .market-adlab-panel p{color:var(--text-secondary)}
 [data-theme="light"] .faq-recommendation{background:linear-gradient(155deg,rgba(0,90,189,.1),rgba(255,255,255,.85))}
 
 /* ============================================================================
