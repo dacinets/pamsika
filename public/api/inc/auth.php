@@ -119,6 +119,15 @@ function complete_sign_in(array $user, string $method): void
     note_device($user);
     // A harmless hint so static pages can say "Your account" instead of "Sign in". Holds no identity.
     setcookie('pm_in', '1', ['expires' => 0, 'path' => '/', 'secure' => is_https(), 'httponly' => false, 'samesite' => 'Lax']);
+    // Admins see the real site while Coming soon / Maintenance is on, straight after signing in.
+    if (!empty($user['is_admin'])) {
+        require_once __DIR__ . '/site-mode.php';
+        try {
+            give_site_pass(site_pass_key());
+        } catch (Throwable $e) {
+            error_log('Pamsika: could not give the admin a site pass: ' . $e->getMessage());
+        }
+    }
     audit('account_sign_in', ['user' => (int)$user['id'], 'method' => $method]);
 }
 

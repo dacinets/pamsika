@@ -23,6 +23,9 @@ db()->prepare('INSERT INTO user_passkeys (user_id, credential_id, public_key, si
 audit('account_passkey_added', ['user' => (int)$user['id']]);
 if (($_SESSION['stage'] ?? '') === 'full') {
     alert_second_factor_change($user, "A passkey ({$label}) was added");
+    // The device just proved it holds this passkey (and the password was re-checked above),
+    // so an admin can open the dashboard now instead of signing out and in again.
+    $_SESSION['mfa'] = 'passkey';
 }
 $result = [];
 if (($_SESSION['stage'] ?? '') !== 'full') {
