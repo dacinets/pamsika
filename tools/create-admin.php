@@ -11,8 +11,15 @@ if (PHP_SAPI !== 'cli') { exit(1); }
 [$script, $email, $name] = array_pad($argv, 3, '');
 $email = strtolower(trim($email));
 if (!filter_var($email, FILTER_VALIDATE_EMAIL)) { fwrite(STDERR, "Usage: php tools/create-admin.php email \"Name\"\n"); exit(1); }
-// In the repo the API sits in ../public; on Bluehost, in ~/public_html next to this file's folder.
-$inc = is_dir(__DIR__ . '/../public/api/inc') ? __DIR__ . '/../public/api/inc' : (getenv('HOME') ?: dirname(__DIR__)) . '/public_html/api/inc';
+// In the repo the API sits in ../public; on Bluehost, in ~/public_html, or in a subfolder of it
+// such as ~/public_html/pamsika when pamsika.com is the account's main domain (DEPLOYMENT.md 4b).
+// PAMSIKA_SITE_DIR names the site folder if it is somewhere else.
+$home = getenv('HOME') ?: dirname(__DIR__);
+$inc = null;
+foreach ([getenv('PAMSIKA_SITE_DIR') ?: null, __DIR__ . '/../public', $home . '/public_html', $home . '/public_html/pamsika'] as $dir) {
+    if ($dir && is_file($dir . '/api/inc/bootstrap.php')) { $inc = $dir . '/api/inc'; break; }
+}
+if ($inc === null) { fwrite(STDERR, "Can't find the site's api/inc folder. Run again with PAMSIKA_SITE_DIR=~/public_html/<folder>\n"); exit(1); }
 require $inc . '/bootstrap.php';
 require $inc . '/auth.php';
 $user = find_user_by_email($email);
