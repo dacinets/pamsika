@@ -5,10 +5,10 @@ export function JsonLd({data}:{data:object}){
 }
 // Pamsika's official profiles. Add TikTok and others to NEXT_PUBLIC_SOCIAL_LINKS (comma separated) when they open.
 const sameAs=(process.env.NEXT_PUBLIC_SOCIAL_LINKS||'https://www.facebook.com/Pamsika').split(',').map(s=>s.trim()).filter(Boolean);
-/* Contact facts voice assistants read ("email Pamsika", "where is Pamsika"). Only what the build is given is published. */
+/* Contact facts voice assistants read ("email Pamsika", "where is Pamsika"). The same details as the Facebook page; the build can override each one. */
 const email=process.env.NEXT_PUBLIC_CONTACT_EMAIL||'hello@pamsika.com';
-const phone=(process.env.NEXT_PUBLIC_CONTACT_PHONE||'').trim();
-const city=(process.env.NEXT_PUBLIC_CITY||'').trim();
+const phone=(process.env.NEXT_PUBLIC_CONTACT_PHONE||'+265 882 19 71 32').trim();
+const city=(process.env.NEXT_PUBLIC_CITY||'Lilongwe').trim();
 const address=city?{'@type':'PostalAddress',addressLocality:city,addressCountry:'MW'}:undefined;
 export const organization={
  '@type':'Organization','@id':`${SITE_URL}/#organization`,name:'Pamsika',url:`${SITE_URL}/`,
