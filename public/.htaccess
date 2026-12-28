@@ -43,13 +43,25 @@ ErrorDocument 404 /404.html
     RewriteEngine On
     RewriteBase /
 
+    # The site can sit in public_html itself or in a subfolder of it (e.g. public_html/pamsika,
+    # when pamsika.com is the account's main domain and public_html/.htaccess sends it there;
+    # see DEPLOYMENT.md). PM_BASE is that subfolder's URL path ("/pamsika"), or empty at the root.
+    # Rules below use $1 (the path inside this folder) rather than REQUEST_URI for that reason.
+    RewriteCond %{REQUEST_URI}::$1 ^(/.+)/(.*)::\2$
+    RewriteRule ^(.*)$ - [E=PM_BASE:%1]
+
     RewriteCond %{HTTPS} off
     RewriteCond %{HTTP:X-Forwarded-Proto} !https
-    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
 
     # Canonical host: send www to the bare domain. Swap the two lines below if you prefer www.
     RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
-    RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
+    RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+    # Opened by its folder name (pamsika.com/pamsika/...): send to the real address, so there's one copy.
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteCond %{ENV:PM_BASE} .
+    RewriteRule ^(.*)$ /$1 [L,R=301]
 
     # Coming soon / Maintenance switch (Admin → Site; files in api/state/, see DEPLOYMENT.md).
     # While api/state/site-mode exists, page requests go to the gate, which shows the
@@ -57,13 +69,11 @@ ErrorDocument 404 /404.html
     # (admins, preview links) skips the gate. Assets, the API, the dashboard and sign-in stay open.
     RewriteRule ^preview/([a-f0-9]{32})/?$ api/site-pass.php?key=$1 [L]
     RewriteCond %{HTTP_COOKIE} (?:^|;\s*)pm_preview=([a-f0-9]{32})
-    RewriteCond %{DOCUMENT_ROOT}/api/state/pass-%1 -f
+    RewriteCond %{DOCUMENT_ROOT}%{ENV:PM_BASE}/api/state/pass-%1 -f
     RewriteRule ^ - [S=1]
-    RewriteCond %{DOCUMENT_ROOT}/api/state/site-mode -f
-    RewriteCond %{REQUEST_URI} !^/(?:_next|api|admin|media|fonts|brand|og|uploads|coming-soon|maintenance|preview)(?:/|$)
-    RewriteCond %{REQUEST_URI} !^/account/(?:sign-in|reset|verify)(?:/|$)
-    RewriteCond %{REQUEST_URI} !\.(?!html$)[A-Za-z0-9]{1,8}$
-    RewriteRule ^ api/render/site-gate.php [L]
+    RewriteCond %{DOCUMENT_ROOT}%{ENV:PM_BASE}/api/state/site-mode -f
+    RewriteCond $1 !\.(?!html$)[A-Za-z0-9]{1,8}$
+    RewriteRule ^((?!(?:_next|api|admin|media|fonts|brand|og|uploads|coming-soon|maintenance|preview)(?:/|$)|account/(?:sign-in|reset|verify)(?:/|$)).*)$ api/render/site-gate.php [L]
 
     # Creators' Work pages are rendered by PHP so new creators appear at once.
     RewriteRule ^creators-shell(/.*)?$ - [R=404,L]
@@ -105,7 +115,7 @@ ErrorDocument 404 /404.html
 
 <IfModule mod_headers.c>
     # Hashed build output never changes.
-    <If "%{REQUEST_URI} =~ m#^/_next/static/#">
+    <If "%{REQUEST_URI} =~ m#^(?:/[^/]+)?/_next/static/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
     <FilesMatch "\.html$">

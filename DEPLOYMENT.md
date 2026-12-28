@@ -54,6 +54,25 @@ Or download the `public_html` artifact from the latest green GitHub Actions run 
 1. Zip the **contents** of `out/` (not the folder itself). On macOS/Linux: `cd out && zip -r ../site.zip . && cd ..`. Hidden `.htaccess` files must be included.
 2. In File Manager open `public_html`, upload `site.zip`, then **Extract**. Delete the zip afterwards.
 
+### 4b. If pamsika.com is the account's main domain and the site sits in a subfolder
+On Bluehost the main domain always uses `public_html`. If other domains on the account have their own folders inside `public_html`, keep Pamsika in a folder of its own too (for example `public_html/pamsika`), extract the site there, and send pamsika.com to it from `public_html/.htaccess`:
+1. In File Manager (Settings → **Show hidden files**), right-click `public_html/.htaccess` → **Copy** → name it `.htaccess-backup-before-pamsika`. If there's no `.htaccess`, create one.
+2. **Edit** it and paste this at the very top, above any lines already there. Keep Bluehost's own lines (for example the PHP version handler), and remove any old WordPress block that served pamsika.com from the root.
+```apache
+# BEGIN Pamsika
+# pamsika.com and www.pamsika.com are served from the "pamsika" folder.
+# Other domains on this account are not touched.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^(?:www\.)?pamsika\.com$ [NC]
+    RewriteCond %{REQUEST_URI} !^/(?:\.well-known|cgi-bin)/
+    RewriteCond %{REQUEST_URI} !^/pamsika(?:/|$)
+    RewriteRule ^(.*)$ pamsika/$1 [L]
+</IfModule>
+# END Pamsika
+```
+If you named the folder something else, change `pamsika` in the last two lines. The rewrite is internal: the address bar never shows the folder, and `pamsika.com/pamsika/...` redirects to the plain address. The site's own `.htaccess` (inside the folder) works out where it lives by itself, so HTTPS, `www`, clean URLs, the 404 page and the Coming soon switch work the same as at the root. `.well-known` stays in `public_html` so AutoSSL keeps working. The private config still goes in `~/private/` (the API looks one and two levels above its folder).
+
 ### 5. Turn on HTTPS
 cPanel → **SSL/TLS Status** → run AutoSSL for the domain (Bluehost's free certificate). The `.htaccess` redirects every request to HTTPS and adds HSTS once it is live.
 
