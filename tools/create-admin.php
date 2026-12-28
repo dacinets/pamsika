@@ -29,6 +29,17 @@ set_exception_handler(static function (Throwable $e): void {
     exit(1);
 });
 echo "Using the site in " . dirname($inc, 2) . "\n";
+// Connect here first so a database problem prints its real reason (db() only logs it).
+$c = pamsika_config()['db'] ?? [];
+if (($c['driver'] ?? 'mysql') !== 'sqlite') {
+    try {
+        new PDO(sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $c['host'] ?? 'localhost', (int)($c['port'] ?? 3306), $c['database'] ?? ''), $c['username'] ?? '', $c['password'] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
+    } catch (PDOException $e) {
+        fwrite(STDERR, "Can't connect to the database '" . ($c['database'] ?? '') . "' as user '" . ($c['username'] ?? '') . "': " . $e->getMessage() . "\n");
+        fwrite(STDERR, "Check db.database, db.username and db.password in the private config (cPanel adds your account prefix to both names), and that the user is added to the database with ALL PRIVILEGES.\n");
+        exit(1);
+    }
+}
 $user = find_user_by_email($email);
 if ($user) {
     db()->prepare('UPDATE users SET is_admin = 1, updated_at = ? WHERE id = ?')->execute([now_utc(), $user['id']]);
