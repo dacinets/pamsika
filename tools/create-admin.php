@@ -22,10 +22,17 @@ foreach ([getenv('PAMSIKA_SITE_DIR') ?: null, __DIR__ . '/../public', $home . '/
 if ($inc === null) { fwrite(STDERR, "Can't find the site's api/inc folder. Run again with PAMSIKA_SITE_DIR=~/public_html/<folder>\n"); exit(1); }
 require $inc . '/bootstrap.php';
 require $inc . '/auth.php';
+// bootstrap.php hides errors for the web; on the command line, say what went wrong.
+ini_set('display_errors', 'stderr');
+set_exception_handler(static function (Throwable $e): void {
+    fwrite(STDERR, 'Failed: ' . $e->getMessage() . "\n");
+    exit(1);
+});
+echo "Using the site in " . dirname($inc, 2) . "\n";
 $user = find_user_by_email($email);
 if ($user) {
     db()->prepare('UPDATE users SET is_admin = 1, updated_at = ? WHERE id = ?')->execute([now_utc(), $user['id']]);
-    echo "{$email} is now an admin. Sign in with its existing password.\n";
+    echo "{$email} already had an account. It is now an admin: sign in with its existing password (or use Forgot password).\n";
     exit(0);
 }
 $password = implode('-', str_split(bin2hex(random_bytes(9)), 6));
