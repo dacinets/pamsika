@@ -1,0 +1,10 @@
+# The Coming soon / Maintenance switch lives here (written by PHP, read by
+# ../../.htaccess). File names are the preview keys, so nothing here is ever served.
+# Keep this folder when you update the site, like uploads/.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

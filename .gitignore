@@ -67,3 +67,7 @@ tools/guides/tts/*.onnx
 tools/guides/tts/*.bin
 tools/guides/*.mp4
 tools/guides/*.wav
+
+# Site switch state (written by PHP at run time)
+public/api/state/*
+!public/api/state/.htaccess
