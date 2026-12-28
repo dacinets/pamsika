@@ -79,8 +79,18 @@ cPanel → **SSL/TLS Status** → run AutoSSL for the domain (Bluehost's free ce
 - Bing Webmaster Tools: import from Search Console (Bing also powers several AI assistants).
 - Create or update the Google Business Profile with the same name, phone and address as the site.
 
+## Coming soon and maintenance switch
+**Admin → Site** has three settings: **Live**, **Coming soon** and **Maintenance**.
+- **Coming soon** shows every visitor the "We know people who are almost done" page (status 200, search engines asked not to index it). **Maintenance** shows "Someone asked for one small change" with status 503 and `Retry-After`, so Google waits instead of dropping pages.
+- Sign-in (`/account/sign-in/`), the dashboard (`/admin/`), the API, images and fonts keep working. You see the real site: opening the dashboard gives your browser a pass for 30 days.
+- **Preview link:** copy it from Admin → Site and send it to anyone who should see the real site while it's switched off (for example your lawyer or a tester). **New link** shuts old ones out.
+- After you switch, the dashboard checks the home page as a signed-out visitor and says whether it worked. If it says visitors still get the full site, the server isn't reading `api/state/`: make sure the new `.htaccess` was uploaded.
+- **First upload before launch:** upload the site, sign in at `/account/sign-in/`, open `/admin/` → **Site** → **Coming soon**. Or, without signing in: in File Manager create a file `public_html/api/state/site-mode` containing the text `coming-soon` (or `maintenance`). Delete that file to go live.
+- The switch is stored as files in `public_html/api/state/`, not in the database, so it works even when the database is down. When you update the site, upload over the top and **don't delete that folder**, or the site goes live.
+- The 404 page ("We asked around") is part of every build; nothing to switch.
+
 ## Updating the site
-Rebuild (`npm run build`) and upload the contents of `out/` again, overwriting files. The database and `private/` folder are never touched by a deploy. If a release changes `database/schema.sql`, its new statements are safe to re-run (`IF NOT EXISTS`).
+Rebuild (`npm run build`) and upload the contents of `out/` again, overwriting files. For a big update, switch on **Maintenance** first and back to **Live** after. The database and `private/` folder are never touched by a deploy. If a release changes `database/schema.sql`, its new statements are safe to re-run (`IF NOT EXISTS`).
 
 ## Notes
 - **Indexing:** production builds are indexable. For a staging copy, build with `NEXT_PUBLIC_ALLOW_INDEXING=false`.

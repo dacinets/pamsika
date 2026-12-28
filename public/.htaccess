@@ -51,6 +51,20 @@ ErrorDocument 404 /404.html
     RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
     RewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]
 
+    # Coming soon / Maintenance switch (Admin → Site; files in api/state/, see DEPLOYMENT.md).
+    # While api/state/site-mode exists, page requests go to the gate, which shows the
+    # Coming soon or Maintenance page. A pm_preview cookie that matches a pass file
+    # (admins, preview links) skips the gate. Assets, the API, the dashboard and sign-in stay open.
+    RewriteRule ^preview/([a-f0-9]{32})/?$ api/site-pass.php?key=$1 [L]
+    RewriteCond %{HTTP_COOKIE} (?:^|;\s*)pm_preview=([a-f0-9]{32})
+    RewriteCond %{DOCUMENT_ROOT}/api/state/pass-%1 -f
+    RewriteRule ^ - [S=1]
+    RewriteCond %{DOCUMENT_ROOT}/api/state/site-mode -f
+    RewriteCond %{REQUEST_URI} !^/(?:_next|api|admin|media|fonts|brand|og|uploads|coming-soon|maintenance|preview)(?:/|$)
+    RewriteCond %{REQUEST_URI} !^/account/(?:sign-in|reset|verify)(?:/|$)
+    RewriteCond %{REQUEST_URI} !\.(?!html$)[A-Za-z0-9]{1,8}$
+    RewriteRule ^ api/render/site-gate.php [L]
+
     # Creators' Work pages are rendered by PHP so new creators appear at once.
     RewriteRule ^creators-shell(/.*)?$ - [R=404,L]
     RewriteRule ^creators/?$ api/render/creators.php [L,QSA]

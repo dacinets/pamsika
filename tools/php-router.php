@@ -2,6 +2,16 @@
 // Router for `php -S` that mimics Apache on Bluehost for local testing of out/.
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $file = $_SERVER['DOCUMENT_ROOT'] . $path;
+// Coming soon / Maintenance switch, as in .htaccess.
+if (preg_match('#^/preview/([a-f0-9]{32})/?$#', $path, $m)) { $_GET['key'] = $m[1]; require $_SERVER['DOCUMENT_ROOT'] . '/api/site-pass.php'; return true; }
+if (is_file($_SERVER['DOCUMENT_ROOT'] . '/api/state/site-mode')
+    && !(preg_match('/^[a-f0-9]{32}$/', (string)($_COOKIE['pm_preview'] ?? '')) && is_file($_SERVER['DOCUMENT_ROOT'] . '/api/state/pass-' . $_COOKIE['pm_preview']))
+    && !preg_match('#^/(?:_next|api|admin|media|fonts|brand|og|uploads|coming-soon|maintenance|preview)(?:/|$)#', $path)
+    && !preg_match('#^/account/(?:sign-in|reset|verify)(?:/|$)#', $path)
+    && !preg_match('#\.(?!html$)[A-Za-z0-9]{1,8}$#', $path)) {
+    require $_SERVER['DOCUMENT_ROOT'] . '/api/render/site-gate.php';
+    return true;
+}
 // Same rewrites as .htaccess for the PHP-rendered Creators' Work pages.
 if (preg_match('#^/creators-shell(/|$)#', $path)) { http_response_code(404); return true; }
 if (preg_match('#^/creators/?$#', $path)) { require $_SERVER['DOCUMENT_ROOT'] . '/api/render/creators.php'; return true; }
