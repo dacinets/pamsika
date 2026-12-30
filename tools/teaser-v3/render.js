@@ -3,7 +3,7 @@ const {chromium}=require('playwright');const {spawn}=require('child_process');co
 (async()=>{const [W,H,out]=[+process.argv[2],+process.argv[3],process.argv[4]];const fps=+(process.argv[5]||60),step=60/fps;
 const b=await chromium.launch();const p=await b.newPage({viewport:{width:W,height:H}});
 p.on('pageerror',e=>console.log('ERR',e.message));
-await p.goto(`file://${path.join(__dirname,'film.html')}?w=${W}&h=${H}`);await p.waitForFunction('window.READY',null,{timeout:20000});
+await p.goto(`file://${path.join(__dirname,'film.html')}?w=${W}&h=${H}${process.env.SOON === '0' ? '&soon=0' : ''}`);await p.waitForFunction('window.READY',null,{timeout:20000});
 const N=await p.evaluate('FRAMES');const f0=+(process.argv[6]||0),f1=+(process.argv[7]||N);
 const ff=spawn('ffmpeg',['-loglevel','error','-y','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-preset','medium','-crf','16','-pix_fmt','yuv420p','-r',String(fps),out],{stdio:['pipe','inherit','inherit']});
 const st=Date.now();

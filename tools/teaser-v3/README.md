@@ -23,3 +23,7 @@ opens outward from the arrow (L 26-66), a glint crosses it (L 66-116), the tagli
 The logo is never distorted. Sound (audio.py, "the end card"): a riser, an upward zip, a sub hit on the landing and a
 rising D major arpeggio D5 F#5 A5 D6 on bell and kalimba, one note per eighth, blooming into a Dadd9 chord; a sparkle on
 the glint, soft taps on the tagline. Standalone clips: /mnt/project-files/brand-system/signature-end-card/.
+
+Signature rules (Andrew, 2026-12-30): every Pamsika ad ends on this card and its four-note sound logo. "Coming soon" is an
+optional line for pre-launch ads only; after launch, render with `SOON=0` (e.g. `SOON=0 node render.js 1920 1080 out.mp4 60 1500 1800`)
+and the pamsika.com button moves up into its place.
