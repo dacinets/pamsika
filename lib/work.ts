@@ -60,7 +60,7 @@ export const studioWork:ClientWork[]=[
   approach:[
    {title:'Start with the group chat',text:'Thoko, who runs a café, asks a busy business group for a videographer by Friday. The replies pile up and burst out of the phone: “His number changed”, “He moved to Joburg”, “Who’s asking?”. Ask around, for years that’s been the plan, and a counter of creators found sits at zero.'},
    {title:'One picture for the problem',text:'The phone shrinks into one dot on a night map of the city. Lines from every business wander, loop and stop short of the creators they are looking for. Across town, Tadala, a graphic designer, has had three views this week.'},
-   {title:'Then the snap',text:'Every tangled line pulls straight through one point, the night turns to daylight, and the point becomes the Creative Market. Then “We know people who…”, as on the Creative Market page: FILM, SHOOT, DESIGN, WRITE, RECORD and ANIMATE each light up their card and act out the craft, and the counter that was stuck at zero counts to six.'},
+   {title:'Then the snap',text:'Every tangled line pulls straight through one point, the night turns to daylight, and the point becomes the Creative Market. Then “We know people who…”, as on the Creative Market page: FILM, SHOOT, DESIGN, WRITE, RECORD and ANIMATE arrive one after another on one big card, each with its Creative Market hero effect, while the counter that was stuck at zero counts to six.'},
    {title:'Built in the Pamsika v3.0 design system',text:'Night for the problem, daylight for the market and solid Pamsika Dark for the end card, with frosted glass panels and gradients built only from Pamsika blue, orange and dark. Type is Plus Jakarta Sans, bold caps headlines and light body, kept inside title-safe and Reels-safe areas. Every frame is animated in code to one timing system. No AI-generated video.'},
    {title:'Scored for the scroll',text:'An original 120 BPM score moves from a playful kalimba under the chat, to crickets and a ticking bass on the night map, a held breath and a snap, and an upbeat groove with one sound for each craft. The music was composed for the film, so there are no licensing limits.'},
   ],
@@ -69,7 +69,7 @@ export const studioWork:ClientWork[]=[
    {image:`${own}/ask-around`,alt:'Headline Ask around. with a creators found counter at zero, as reply bubbles burst out of the phone',caption:'The frustration, said plainly.'},
    {image:`${own}/creator`,alt:'Tangled lines on a night map of the city, with a glass chip for Tadala Phiri, graphic designer, three views this week',caption:'The creator nobody can find.'},
    {image:`${own}/snap`,alt:'Every line snaps straight into one glass hub, Pamsika Creative Market, under the headline One place. Every creator.',caption:'One place, at last.'},
-   {image:`${own}/crafts`,alt:'Headline We know people who WRITE. above a glass Creative Market panel of six craft cards, the writing card lifted and typing',caption:'We know people who write.'},
+   {image:`${own}/crafts`,alt:'Headline We know people who above one large dark craft card, the word WRITE typing in beside a photo of a writer',caption:'We know people who write.'},
    {image:`${own}/payoff`,alt:'Headline Creators and briefs. One market. above a stack of craft cards meeting Thoko’s café launch brief in one glass card',caption:'Creators and briefs, one market.'},
   ],
   values:[
