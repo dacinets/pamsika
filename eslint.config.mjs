@@ -14,6 +14,7 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Node scripts that film the guide videos (CommonJS, run by hand).
     "tools/guides/**",
+    "tools/teaser-v3/**",
     "tools/teaser/**",
   ]),
   {
