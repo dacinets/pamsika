@@ -65,14 +65,14 @@ const proposals:{who:Person;text:string}[]=[
 
 export function ComingSoonPage(){
  return <Stage kind="soon">
-  <StandaloneTop label="Opening soon"/>
+  <StandaloneTop label="Coming soon"/>
   <main id="main" className="ss-main container">
    <div className="ss-copy">
     <p className="ss-eyebrow">Brief #001 · Open Pamsika</p>
     <h1 className="ss-title">We know people who are <span className="ss-accent">almost done.</span></h1>
-    <p className="ss-lead">Pamsika is opening soon: one place where Malawi’s businesses find filmmakers, photographers, designers, writers, voices and animators. They’re putting the finishing touches on it. Some of them are on touch number forty.</p>
+    <p className="ss-lead">Pamsika is coming soon: one place where Malawi’s businesses find filmmakers, photographers, designers, writers, voices and animators. They’re putting the finishing touches on it. Some of them are on touch number forty.</p>
     <div className="ss-actions">
-     <ButtonLink href={FACEBOOK} track="soon_facebook">Follow the opening on Facebook</ButtonLink>
+     <ButtonLink href={FACEBOOK} track="soon_facebook">Follow Pamsika on Facebook</ButtonLink>
      <a className="ss-quiet-link" href={`mailto:${EMAIL}`}>Or say hello: {EMAIL}</a>
     </div>
     <p className="ss-aside">Looking for Pamsika auctions? They’ve retired, for good. This is what comes next.</p>
