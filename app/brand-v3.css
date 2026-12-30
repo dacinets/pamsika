@@ -2,11 +2,11 @@
    PAMSIKA BRAND v3.0 — design system layer (preview)
    Loaded last. Restyles only: no content, imagery, layout or animation timing
    changes. Built on Brand Guidelines v2.0 colours plus the v3.0 derived tints.
-   - Plus Jakarta Sans: titles Bold 700 in sentence case, body ExtraLight 200
+   - Plus Jakarta Sans: hero and section titles Bold ALL CAPS, card titles sentence case, body ExtraLight 200
    - Night gradient (dark theme) / Daylight gradient (light theme) + grain
    - v3.0 glass: 40px blur, 1.5px edge, 32px card / 48px container corners
    - Primary buttons: Orange fill, Dark text, pill shape
-   - Logos always sit on a solid White or Dark holding area (v2.0 rule)
+   - Logos sit on transparent or glass surfaces (v2.0 solid-frame rule overridden by Andrew, 2026-12-30)
    ========================================================================= */
 
 @font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:200 800;font-display:swap;
@@ -43,7 +43,7 @@
   --lg-rim:linear-gradient(140deg,rgba(255,255,255,.38),rgba(255,255,255,.08) 40%,rgba(255,255,255,0) 60%,rgba(102,156,215,.3));
   --lg-opaque:#1b2a44;
   --header-bg:#111827;
-  --logo-frame-bg:#111827;
+  --logo-frame-bg:transparent;
 }
 [data-theme="light"]{
   --lg-fill:rgba(255,255,255,.55);
@@ -53,10 +53,8 @@
   --lg-shadow-hover:inset 1.5px 1.5px 0 rgba(255,255,255,.95),0 30px 56px rgba(0,90,189,.24);
   --lg-rim:linear-gradient(140deg,rgba(255,255,255,.95),rgba(255,255,255,.4) 50%,rgba(179,206,235,.6));
   --header-bg:#FFFFFF;
-  --logo-frame-bg:#FFFFFF;
+  --logo-frame-bg:transparent;
 }
-/* Islands that stay cinematic on a light page keep dark logo frames */
-[data-theme="light"] [data-theme="dark"]{--logo-frame-bg:#111827}
 
 /* ---- Page background: Night / Daylight + grain ---- */
 html{background:#111827}
@@ -82,19 +80,19 @@ p+p{margin-top:20px}
 .eyebrow,.oi-step,.al-kicker,.running-head,.quiet-label,.helper,.hc-group,.hcl-kicker,.fw-client,.fw-badge,.al-foot-label,.al-rail-t,.door-go,.hp-film-meta,.hp-film-meta *,.text-link,nav a,nav li,footer a{font-weight:600}
 .eyebrow,.oi-step,.al-kicker,.running-head,.hc-group,.hcl-kicker,.fw-client,.al-foot-label{letter-spacing:.04em}
 
-/* Titles: Bold, sentence case. Words are untouched; only the caps styling goes. */
-h1,h2,h3,h4,.display,
-.one-idea h1,.oi-lines,.adlab-lens h1,.hp-head h2,.door-copy>b,.hc-copy h2,.hcl-answers h2,.hcl-big,.al-service h3,.fw-info h3,
-.marquee-track span,.offer-card h3{
-  text-transform:none;font-family:var(--font-display);font-weight:700;letter-spacing:var(--display-tracking)}
-h1,h2,.display{line-height:var(--v3-title-line)}
-.one-idea h1{line-height:1;letter-spacing:-.035em}
-.oi-lines{line-height:1.02;height:2.15em;letter-spacing:-.03em}
-.adlab-lens h1{line-height:1;letter-spacing:-.035em}
-.al-line{padding:.02em 0 .14em;margin-bottom:-.1em}
-.hp-head h2,.hc-copy h2,.fw-info h3{line-height:1.04}
-.door-copy>b,.hcl-big,.al-service h3{line-height:1.08}
-h3,h4{letter-spacing:-.015em}
+/* Titles (Andrew, 2026-12-30): hero and section titles in ALL CAPS, Plus Jakarta Bold.
+   Card and list titles stay sentence case for readability at small sizes. */
+h1,h2,.display,
+.one-idea h1,.oi-lines,.adlab-lens h1,.cm-title,.hp-head h2,.door-copy>b,.hc-copy h2,.hcl-answers h2,.hcl-big,.fw-info h3,.marquee-track span{
+  text-transform:uppercase;font-family:var(--font-display);font-weight:700;letter-spacing:-.03em}
+h1,h2,.display{line-height:.98}
+.one-idea h1{line-height:.92;letter-spacing:-.04em}
+.oi-lines{line-height:.96;letter-spacing:-.03em}
+.adlab-lens h1{line-height:.94;letter-spacing:-.04em}
+.cm-title{line-height:.88;letter-spacing:-.045em;font-weight:800}
+.hp-head h2,.hc-copy h2,.fw-info h3{line-height:.98}
+.door-copy>b,.hcl-big{line-height:1.02}
+h3,h4,.al-service h3,.offer-card h3{text-transform:none;font-family:var(--font-display);font-weight:700;letter-spacing:-.015em;line-height:1.15}
 
 /* Buttons, nav and links: sentence case */
 .button,.text-link,.desktop-nav a,.mobile-nav a,.header-cta{text-transform:none}
@@ -115,14 +113,15 @@ h3,h4{letter-spacing:-.015em}
 .glass,.service-card,.market-card,.enquiry-form,.form-success,.faq-search-panel,.faq-recommendation,.market-detail-grid section,.market-adlab-panel,.process-grid article,.campaign-info,.service-row,.faq-answers .faq-item,.faq-topics>div,.editorial-note,.brief-copy ol{border-width:1.5px;border-radius:var(--radius-lg)}
 .eyebrow-pill{border-width:1.5px;background:rgba(var(--fg-rgb),.10)}
 
-/* ---- Header: solid holding area for the logo (Dark, or White in light) ---- */
-.site-header{background:var(--header-bg);-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:24px;border-color:rgba(var(--fg-rgb),.08);box-shadow:0 20px 50px -24px rgba(17,24,39,.6)}
-[data-theme="light"] .site-header{border-color:rgba(17,24,39,.08);box-shadow:0 18px 40px -22px rgba(0,90,189,.3)}
+/* ---- Header: v3 glass bar. Logos may sit on transparent and glass surfaces
+   (Andrew overrode the v2.0 solid-frame rule on 2026-12-30). ---- */
+.site-header{background:rgba(17,24,39,.42);-webkit-backdrop-filter:saturate(140%) blur(40px);backdrop-filter:saturate(140%) blur(40px);border:1.5px solid rgba(255,255,255,.18);border-radius:24px;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.22),0 24px 64px rgba(17,24,39,.4)}
+[data-theme="light"] .site-header{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.9);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.9),0 24px 48px rgba(0,90,189,.18)}
 
-/* ---- Logos sit on solid frames everywhere ---- */
-.logo-frame{background:#FFFFFF;border-radius:12px}          /* full-colour artwork: White */
-.logo-frame-dark{background:#111827}                          /* reversed artwork: Dark */
-.logo-frame-auto{background:var(--logo-frame-bg)}              /* follows the theme */
+/* ---- Logos: transparent artwork straight on the surface ---- */
+.logo-frame,.logo-frame-dark,.logo-frame-auto,[data-theme="light"] .logo-frame{background:transparent}
+.logo-frame{align-self:flex-start;width:fit-content}
+
 .header-signin{text-transform:none;letter-spacing:0;font-size:.875rem}
 
 /* AdLab lockup minimum 220px wide (v2.0) */
@@ -133,8 +132,6 @@ h3,h4{letter-spacing:-.015em}
 .offer-future strong,.service-card h3,.process-grid h3,.discipline-tile strong,.filter-button,.market-filters button,.faq-mode-switch button{text-transform:none;letter-spacing:-.01em}
 .process-grid h3{font-size:1.1875rem;font-weight:700}
 
-/* Logo frames hug the artwork, never stretch in flex columns */
-.logo-frame{align-self:flex-start;width:fit-content}
 
 /* ExtraLight is for reading sizes. Small print (cards, lists, answers) uses Light 300 so it stays crisp. */
 .service-card p,.process-grid p,.service-row p,.service-row li,.market-card p,.market-card li,.hcl-list p,.hcl-list details p,
@@ -144,4 +141,7 @@ h3,h4{letter-spacing:-.015em}
 
 /* AdLab hero: sentence-case lines need a little more height; keep the block where it was */
 .adlab-lens h1{font-size:clamp(2.4rem,min(5vw,8.6svh),6.8rem)}
-.al-copy .logo-frame{margin-top:14px}
+.al-copy .logo-frame{margin-top:10px}
+
+/* Creative Market discipline board: big bold caps list (keep its weight; li default is ExtraLight) */
+.mb-names,.mb-names li,.mb-name{font-weight:800;letter-spacing:-.03em}
