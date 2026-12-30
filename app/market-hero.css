@@ -109,10 +109,12 @@
 @keyframes cm-show{from{opacity:0}}
 
 /* DESIGN: outlines drawn on guides inside a selection box, then the fill lands */
-.cm-verb[data-craft="design"] .cm-l{color:rgb(var(--fg-rgb));-webkit-text-stroke:0 transparent;animation:cm-draw .5s var(--cm-ease) calc(.15s + var(--i) * .09s) both,cm-fill .5s ease 2s both}
+.cm-verb[data-craft="design"] .cm-l{color:rgb(var(--fg-rgb));-webkit-text-stroke-width:max(1.5px,.01em);-webkit-text-stroke-color:transparent;animation:cm-draw .5s var(--cm-ease) calc(.15s + var(--i) * .09s) both,cm-fill .5s ease 2s both}
 .cm-verb[data-craft="design"] .cm-dot{color:var(--color-brand-accent)}
 @keyframes cm-draw{from{opacity:0;transform:translateY(.06em)}}
-@keyframes cm-fill{from{color:transparent;-webkit-text-stroke:max(1.5px,.01em) var(--color-brand-accent)}}
+/* Longhand stroke properties: Safari ignores the -webkit-text-stroke shorthand inside keyframes,
+   which left DESIGN invisible (transparent fill, no outline) for its first two seconds. */
+@keyframes cm-fill{from{color:transparent;-webkit-text-stroke-color:var(--color-brand-accent)}to{color:rgb(var(--fg-rgb));-webkit-text-stroke-color:transparent}}
 .cm-guides i{position:absolute;left:-6vw;right:-6vw;height:1px;background:rgba(61,139,255,.7);opacity:.35;transform-origin:left;animation:cm-guide .9s var(--cm-ease) both}
 .cm-guides i:first-child{top:.115em}.cm-guides i:last-child{bottom:.085em;animation-delay:.12s}
 .cm-guides i::after{content:attr(data-l);position:absolute;left:6vw;top:-16px;font:600 10px/1 var(--cm-mono);letter-spacing:.14em;text-transform:uppercase;color:#7fb2ff}
