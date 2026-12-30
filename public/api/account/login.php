@@ -13,6 +13,12 @@ if (!rate_limit('login', 60, 900) || !rate_limit('login_' . hash('sha256', $emai
     audit('account_login_locked');
     json_response(429, ['error' => 'Too many sign-in attempts. Wait 15 minutes and try again.']);
 }
+// Bot check. If someone's browser could not load it (blocked script, Cloudflare down), they can
+// still sign in, but only a few tries per 15 minutes, so the admin is never locked out by it.
+if (!require_turnstile($in, 'login', true) && !rate_limit('login_no_check', 5, 900)) {
+    audit('turnstile_failed', ['action' => 'login', 'missing' => true]);
+    json_response(403, ['error' => 'Please complete the security check above the button, then try again.', 'code' => 'turnstile']);
+}
 $user = find_user_by_email($email);
 // Verify against a dummy hash when the email is unknown so timing does not reveal accounts.
 $valid = password_verify($password, $user['password_hash'] ?? '$2y$10$O2BiVlcUBAhYwJu/k9FdZu6yDMZGMf/bEssLq0YJE1Z6.58PMtwpW') && $user !== null;

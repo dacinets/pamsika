@@ -17,21 +17,21 @@ const loadScript=()=>scriptPromise??=new Promise<void>((resolve,reject)=>{
  s.onload=()=>resolve();s.onerror=()=>{scriptPromise=null;reject(new Error('turnstile'))};document.head.appendChild(s);
 });
 
-/** Returns the widget to place in the form, the current token, whether a token is still needed, and a reset. */
+/** Returns the widget to place in the form, the current token, whether a token is still needed, whether the check failed to load or run, and a reset. */
 export function useTurnstile(action:string){
  const [box,setBox]=useState<HTMLDivElement|null>(null),widget=useRef<string|null>(null);
- const [siteKey,setSiteKey]=useState(''),[token,setToken]=useState('');
+ const [siteKey,setSiteKey]=useState(''),[token,setToken]=useState(''),[failed,setFailed]=useState(false);
  useEffect(()=>{let live=true;void loadSiteKey().then(k=>{if(live)setSiteKey(k)});return()=>{live=false}},[]);
  useEffect(()=>{
   if(!siteKey||!box)return;let live=true;
   loadScript().then(()=>{
    if(!live||!window.turnstile)return;
    widget.current=window.turnstile.render(box,{sitekey:siteKey,action,theme:document.documentElement.dataset.theme==='light'?'light':'dark',size:'flexible',
-    callback:(t:string)=>setToken(t),'expired-callback':()=>setToken(''),'error-callback':()=>setToken('')});
-  }).catch(()=>{/* the server lets people through if the check can't load for them either */});
+    callback:(t:string)=>{setToken(t);setFailed(false)},'expired-callback':()=>setToken(''),'error-callback':()=>{setToken('');setFailed(true)}});
+  }).catch(()=>{setFailed(true)/* the server lets people through if the check can't load for them either */});
   return()=>{live=false;if(widget.current&&window.turnstile)window.turnstile.remove(widget.current);widget.current=null};
  },[siteKey,action,box]);
  const reset=useCallback(()=>{setToken('');if(widget.current&&window.turnstile)window.turnstile.reset(widget.current)},[]);
  const element=siteKey?<div className="turnstile-box" ref={setBox}/>:null;
- return {element,token,waiting:!!siteKey&&!token,reset};
+ return {element,token,waiting:!!siteKey&&!token,failed,reset};
 }
