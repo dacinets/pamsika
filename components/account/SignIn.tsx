@@ -5,6 +5,7 @@ import {accountApi,AccountError,getSession,passkeyMessage,passkeysSupported,safe
 import {Notice} from './Shell';
 import {TwoStepSetup} from './TwoStepSetup';
 import {RecoveryCodes} from './RecoveryCodes';
+import {useTurnstile} from '@/components/forms/Turnstile';
 
 /** Password, then the second step (code, passkey or recovery code), or first-time set-up. */
 export function SignIn(){
@@ -13,6 +14,8 @@ export function SignIn(){
  const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[code,setCode]=useState('');
  const [useRecovery,setUseRecovery]=useState(false),[codes,setCodes]=useState<string[]>([]);
  const [busy,setBusy]=useState(false),[error,setError]=useState(''),[notice,setNotice]=useState('');
+ /* Cloudflare bot check on the password step. If it can't load, sign-in still works (the server allows a few tries). */
+ const bot=useTurnstile('login');
  /* Each step is shorter or longer than the last: bring its start into view. */
  useEffect(()=>{if(!['details','password','loading'].includes(step))document.querySelector('.acct-card')?.scrollIntoView({block:'start',behavior:'instant'})},[step]);
  const next=()=>safeNext(new URLSearchParams(location.search).get('next'));
@@ -25,7 +28,7 @@ export function SignIn(){
  },[]);
 
  async function run(fn:()=>Promise<void>){setBusy(true);setError('');try{await fn()}catch(err){setError(err instanceof AccountError?err.message:'Could not reach Pamsika. Check your connection and try again.')}finally{setBusy(false)}}
- const submitPassword=(e:React.FormEvent)=>{e.preventDefault();void run(async()=>{const s=await accountApi('login.php',{email,password});setSession(s);setPassword('');setStep(s.next==='enrol'?'enrol':'verify')})};
+ const submitPassword=(e:React.FormEvent)=>{e.preventDefault();if(bot.waiting&&!bot.failed){setError('Please wait for the security check to finish, then try again.');return}void run(async()=>{try{const s=await accountApi('login.php',{email,password,turnstile:bot.token});setSession(s);setPassword('');setStep(s.next==='enrol'?'enrol':'verify')}finally{bot.reset()}})};
  const submitCode=(e:React.FormEvent)=>{e.preventDefault();void run(async()=>finish(await accountApi('second-factor.php',useRecovery?{recovery:code}:{code})))};
  const passkey=async()=>{setBusy(true);setError('');try{finish(await signInWithPasskey())}catch(err){setError(passkeyMessage(err))}finally{setBusy(false)}};
  const restart=()=>void run(async()=>{await accountApi('logout.php',{});setStep('password');setSession(null)});
@@ -60,6 +63,7 @@ export function SignIn(){
   {error&&<Notice tone="error">{error}</Notice>}
   <div className="form-field"><label htmlFor="si-email">Email</label><input id="si-email" type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)} required/></div>
   <div className="form-field"><label htmlFor="si-password">Password</label><input id="si-password" type="password" autoComplete="current-password" value={password} onChange={e=>setPassword(e.target.value)} required/></div>
+  {bot.element}
   <button className="button button-primary" type="submit" disabled={busy}>{busy?'Signing in…':'Continue'}</button>
   <p className="acct-alt"><a href="/account/reset/">Forgot your password?</a> · New here? <a href="/account/sign-up/">Create a free account</a></p>
  </form>;

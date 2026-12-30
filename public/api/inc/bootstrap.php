@@ -289,24 +289,33 @@ function turnstile_site_key(): string
     return ($sec['turnstile_secret_key'] ?? '') !== '' ? (string)($sec['turnstile_site_key'] ?? '') : '';
 }
 
-/** Refuses the request unless its Turnstile token checks out (when Turnstile is switched on). */
-function require_turnstile(array $input, string $action): void
+/**
+ * Refuses the request unless its Turnstile token checks out (when Turnstile is switched on).
+ * With $allowMissing, a request that sends no token at all is not refused here; the function
+ * returns false instead so the caller can apply a tighter limit (sign-in uses this so nobody is
+ * locked out when the check cannot load in their browser). A token that fails is always refused.
+ * Returns true when the check passed, is switched off, or Cloudflare could not be reached.
+ */
+function require_turnstile(array $input, string $action, bool $allowMissing = false): bool
 {
     $secret = (string)(pamsika_config()['security']['turnstile_secret_key'] ?? '');
     if ($secret === '' || turnstile_site_key() === '') {
-        return;
+        return true;
     }
     $token = is_string($input['turnstile'] ?? null) ? $input['turnstile'] : '';
     $refuse = static function () use ($action): never {
         audit('turnstile_failed', ['action' => $action]);
         json_response(403, ['error' => 'Please complete the security check above the button, then try again.', 'code' => 'turnstile']);
     };
+    if ($token === '' && $allowMissing) {
+        return false;
+    }
     if ($token === '' || strlen($token) > 2048) {
         $refuse();
     }
     if (!function_exists('curl_init')) {
         error_log('Pamsika: Turnstile is configured but curl is missing');
-        return;
+        return true;
     }
     $ch = curl_init('https://challenges.cloudflare.com/turnstile/v0/siteverify');
     curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 6, CURLOPT_POST => true,
@@ -318,9 +327,10 @@ function require_turnstile(array $input, string $action): void
     if (!is_array($result) || $code >= 500) {
         // Cloudflare could not be reached: let people through rather than block every sign-up.
         error_log('Pamsika: Turnstile check unavailable (HTTP ' . $code . ')');
-        return;
+        return true;
     }
     if (empty($result['success'])) {
         $refuse();
     }
+    return true;
 }
