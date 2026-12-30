@@ -1,0 +1,26 @@
+/* Guide films: tall phone films with their steps beside them. On phones the films sit in a swipeable row. */
+.guide-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}
+.guide{display:grid;grid-template-rows:auto 1fr;gap:28px;align-content:start;min-width:0}
+.guide-frame{max-width:320px}
+.guide-frame{position:relative;border-radius:22px;padding:6px;background:linear-gradient(160deg,rgba(var(--fg-rgb),.16),rgba(var(--fg-rgb),.04));box-shadow:0 24px 60px -28px rgba(0,0,0,.7)}
+.guide-frame video{width:100%;height:auto;aspect-ratio:9/16;border-radius:17px;background:#06090f;display:block}
+.guide-meta{display:flex;gap:14px;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--text-brand)}
+.guide-meta span+span{color:var(--text-muted)}
+.guide-copy h3{font-size:1.5rem;line-height:1.2;margin-top:14px}
+.guide-copy>p:not(.guide-meta){margin-top:14px;color:var(--text-secondary)}
+.guide-steps{list-style:none;counter-reset:gs;padding:0;margin:22px 0 0;display:grid;gap:0}
+.guide-steps li{counter-increment:gs;display:flex;gap:14px;align-items:baseline;padding:9px 0;border-top:1px solid var(--border-default);font-size:.9rem}
+.guide-steps li:before{content:counter(gs);font:600 .75rem/1 var(--font-display);color:var(--color-brand-accent);min-width:1.2em}
+.guide-transcript{margin-top:18px;font-size:.875rem}
+.guide-transcript summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--text-brand);text-decoration:underline;text-underline-offset:4px;width:fit-content}
+.guide-transcript p{color:var(--text-secondary);line-height:1.75;max-width:68ch}
+.guides-quiet{background:var(--surface-secondary)}
+.acct-guide-link{font-size:.875rem;margin-top:12px;color:var(--text-secondary)}
+.acct-guide-link a{color:var(--text-brand);text-decoration:underline;text-underline-offset:4px}
+@media (max-width:1023px){
+  /* Phones and tablets: swipe between the films. */
+  /* Bleed only as far as the narrowest page margin (12px), or the page itself scrolls sideways. */
+  .guide-row{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:20px;margin-inline:-12px;padding:4px 12px 12px;scroll-padding-inline:12px;scrollbar-width:thin}
+  .guide{flex:0 0 min(78vw,340px);scroll-snap-align:start;gap:20px}
+  .guide-frame{max-width:none}
+}

@@ -46,3 +46,28 @@ next-env.d.ts
 /work/
 
 *.tsbuildinfo
+node_modules
+out/
+.next/
+next-env.d.ts
+*.tsbuildinfo
+.env*.local
+.env.production
+private/pamsika-config.php
+tools/dev-data/
+
+# Local work-sample uploads (production keeps them on the server or in R2)
+/public/uploads/
+!.env.production.example
+
+# Guide-film working files (tools/guides/README.md)
+tools/guides/rec/
+tools/guides/tts/wav/
+tools/guides/tts/*.onnx
+tools/guides/tts/*.bin
+tools/guides/*.mp4
+tools/guides/*.wav
+
+# Site switch state (written by PHP at run time)
+public/api/state/*
+!public/api/state/.htaccess

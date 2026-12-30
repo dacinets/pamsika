@@ -1,0 +1,119 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:Jakarta;src:url(assets/plus-jakarta-sans-latin.woff2) format('woff2');font-weight:200 800;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Jakarta;src:url(assets/plus-jakarta-sans-latin-ext.woff2) format('woff2');font-weight:200 800;unicode-range:U+0100-024F,U+0259,U+1E00-1EFF,U+2020,U+20A0-20AB,U+20AD-20CF,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--blue:#005ABD;--orange:#FF7A00;--dark:#111827;--deep:#093972;--b60:#669CD7;--b30:#B3CEEB;--b15:#D9E6F5;--o40:#FFCA99;--o20:#FFE4CC}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--dark)}
+body{font-family:Jakarta,sans-serif;-webkit-font-smoothing:antialiased;color:#fff}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+.L{position:absolute;inset:0}
+.abs{position:absolute}
+/* backgrounds */
+#bgNight{background:radial-gradient(ellipse 70% 80% at 50% 35%,#005ABD 0%,#093972 55%,#111827 100%)}
+#bgDay{background:linear-gradient(160deg,#D9E6F5 0%,#FFFFFF 45%,#B3CEEB 100%)}
+#bgDay .wave{position:absolute;left:-10%;width:120%;height:340px;top:620px;border-radius:50%;background:radial-gradient(ellipse 60% 50% at 50% 50%,rgba(102,156,215,.55),rgba(102,156,215,0) 70%);filter:blur(30px)}
+#bgDay .wave2{top:120px;height:260px;opacity:.5}
+#bgDark{background:radial-gradient(ellipse 90% 75% at 50% 112%,#005ABD 0%,#093972 48%,#111827 88%)}
+#glow{position:absolute;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;background:radial-gradient(circle,rgba(255,202,153,.9) 0%,rgba(255,202,153,0) 68%)}
+#grain{position:absolute;inset:0;opacity:.035;mix-blend-mode:overlay;pointer-events:none}
+/* glass */
+.gN{background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.07));-webkit-backdrop-filter:blur(40px) saturate(1.3);backdrop-filter:blur(40px) saturate(1.3);border:1.5px solid rgba(255,255,255,.22);box-shadow:0 24px 64px rgba(17,24,39,.4),inset 0 1.5px 0 rgba(255,255,255,.4)}
+.gD{background:linear-gradient(150deg,rgba(255,255,255,.7),rgba(255,255,255,.45));-webkit-backdrop-filter:blur(32px) saturate(1.3);backdrop-filter:blur(32px) saturate(1.3);border:1.5px solid rgba(255,255,255,.9);box-shadow:0 24px 48px rgba(0,90,189,.16),inset 0 1.5px 0 #fff}
+/* type */
+.hd{position:absolute;font-weight:700;text-transform:uppercase;letter-spacing:-.01em;line-height:1.0;white-space:nowrap}
+.hd .w{display:inline-block;will-change:transform}
+.hd .ln{display:block}
+.lab{font:600 28px/1.2 Jakarta;letter-spacing:.04em}
+.pill{position:absolute;display:flex;align-items:center;gap:12px;height:56px;padding:0 24px;border-radius:999px;font:600 28px/1 Jakarta;letter-spacing:.02em;white-space:nowrap}
+.pill i{width:14px;height:14px;border-radius:50%;background:#9AA3B2;flex:none}
+/* phone */
+#phone{left:1060px;top:60px;width:560px;height:960px;border-radius:56px;overflow:hidden;transform-origin:280px 480px}
+#phone .bar{height:150px;display:flex;align-items:flex-end;gap:18px;padding:0 32px 22px;border-bottom:1.5px solid rgba(255,255,255,.14)}
+#phone .av{width:60px;height:60px;border-radius:50%;background:var(--blue);font:700 24px/60px Jakarta;text-align:center;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+#phone .gname{font:700 28px/1.2 Jakarta}
+#phone .gsub{font:200 24px/1.3 Jakarta;letter-spacing:.01em}
+#phone .island{position:absolute;left:50%;top:16px;width:120px;height:30px;margin-left:-60px;background:rgba(17,24,39,.85);border-radius:99px}
+#msgs{position:absolute;left:0;right:0;top:150px;bottom:118px;padding:24px 24px 18px;display:flex;flex-direction:column;justify-content:flex-end;gap:14px;overflow:hidden}
+.bub{max-width:82%;padding:16px 22px;border-radius:28px;font:500 26px/1.3 Jakarta;align-self:flex-start;background:rgba(255,255,255,.16);border:1.5px solid rgba(255,255,255,.2);flex:none}
+.bub b{display:block;font:700 20px/1.4 Jakarta;color:var(--o40);letter-spacing:.02em}
+.bub.me{align-self:flex-end;background:var(--blue);border-color:rgba(255,255,255,.3)}
+#input{position:absolute;left:22px;right:100px;bottom:28px;height:68px;border-radius:99px;background:rgba(255,255,255,.12);border:1.5px solid rgba(255,255,255,.2);font:500 24px/66px Jakarta;padding:0 24px;white-space:nowrap;overflow:hidden}
+#input .ph{color:rgba(255,255,255,.55);font-weight:200}
+#input .car{display:inline-block;width:2px;height:1.1em;background:#fff;vertical-align:middle;margin-left:2px}
+#send{position:absolute;right:24px;bottom:30px;width:64px;height:64px;border-radius:50%;background:var(--orange)}
+#send svg{position:absolute;inset:0}
+/* name chip */
+.chip{position:absolute;display:flex;align-items:center;gap:20px;padding:14px 30px 14px 14px;border-radius:999px;white-space:nowrap}
+.chip .face{width:84px;height:84px;border-radius:50%;overflow:hidden;flex:none;background:radial-gradient(circle at 50% 35%,#669CD7,#005ABD)}
+.chip .nm{font:700 32px/1.15 Jakarta}
+.chip .rl{font:200 26px/1.3 Jakarta;letter-spacing:.01em}
+/* bursts */
+.fly{position:absolute;padding:16px 26px;border-radius:28px;font:500 28px/1.25 Jakarta;white-space:nowrap}
+.fly b{display:block;font:700 20px/1.4 Jakarta;color:var(--o40);letter-spacing:.02em}
+.fly.o{background:linear-gradient(150deg,rgba(255,122,0,.95),rgba(255,122,0,.8));border-color:rgba(255,202,153,.9);color:var(--dark)}.fly.o b{color:var(--dark);opacity:.7}
+/* market panel */
+#panel{left:120px;top:330px;width:1680px;height:600px;border-radius:48px;transform-origin:840px 300px}
+#panel .hdr{position:absolute;left:44px;right:32px;top:26px;height:64px;display:flex;align-items:center;justify-content:space-between;color:var(--dark)}
+#panel .hdr .t{font:700 32px/1 Jakarta}
+#panel .hdr .t span{font-weight:200}
+.card{position:absolute;top:0;width:240px;height:428px;border-radius:32px;color:var(--dark);transform-origin:50% 60%}
+.card .ph{position:absolute;left:12px;top:12px;width:216px;height:236px;border-radius:22px;overflow:hidden;background:#cbd8ea}
+.card .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .ph .ov{position:absolute;inset:0}
+.card .tt{position:absolute;left:22px;right:16px;top:266px;font:700 32px/1.12 Jakarta}
+.card .pl{left:16px;bottom:18px;height:48px;padding:0 18px;gap:10px;font-size:28px;background:rgba(17,24,39,.07);color:#4B5563}
+.card .pl i{width:12px;height:12px}
+.card .ck{position:absolute;right:20px;top:24px;width:52px;height:52px;border-radius:50%;background:var(--orange);display:flex;align-items:center;justify-content:center}
+#hub{left:960px;top:540px;height:84px;padding:0 36px 0 22px;font-size:32px;font-weight:700;color:#111827;transform:translate(-50%,-50%)}
+#hub i{width:44px;height:44px;background:var(--blue);box-shadow:0 0 0 8px rgba(0,90,189,.18)}
+/* brief card */
+#brief{width:420px;height:428px;border-radius:32px;color:var(--dark);padding:34px}
+#brief .face{width:120px;height:120px;border-radius:50%;overflow:hidden;background:radial-gradient(circle at 50% 35%,#669CD7,#005ABD)}
+#brief .k{margin-top:26px}
+#brief .tt{font:700 40px/1.1 Jakarta;margin-top:10px}
+#brief .by{font:200 28px/1.4 Jakarta;margin-top:12px;letter-spacing:.01em}
+#meet{border-radius:48px}
+/* end */
+#lockup{left:510px;top:250px;width:900px;transform-origin:50% 50%}
+#btn{left:960px;top:780px;height:84px;padding:0 48px;border-radius:999px;background:var(--orange);color:var(--dark);font:700 44px/84px Jakarta;transform:translate(-50%,0);white-space:nowrap}
+</style></head>
+<body>
+<div id="stage">
+  <div class="L" id="bgNight"></div>
+  <div class="L" id="bgDay"><div class="wave"></div><div class="wave wave2"></div></div>
+  <div id="glow"></div>
+  <div class="L" id="bgDark"></div>
+  <div class="L" id="cam">
+    <div class="L" id="mapL"><svg id="map" width="1920" height="1080" viewBox="0 0 1920 1080" style="position:absolute;inset:0;overflow:visible"></svg></div>
+    <div class="L" id="s12">
+      <div class="abs gN" id="phone">
+        <div class="island"></div>
+        <div class="bar"><div class="av">LB</div><div><div class="gname">Lilongwe Business Network</div><div class="gsub">214 members</div></div></div>
+        <div id="msgs"></div>
+        <div id="input"></div>
+        <div id="send"><svg viewBox="0 0 64 64"><path d="M22 32h20M34 24l8 8-8 8" fill="none" stroke="#111827" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div id="flies" class="L"></div>
+      <div class="chip gN" id="thokoChip"><div class="face" id="thokoFace"></div><div><div class="nm">Thoko Banda</div><div class="rl">Café owner · Area 3</div></div></div>
+      <div class="pill gN" id="counter1"><i></i><span>Creators found · <b id="c1n">0</b></span></div>
+    </div>
+    <div class="chip gN" id="tadChip"><div class="face" id="tadFace"></div><div><div class="nm">Tadala Phiri</div><div class="rl">Graphic designer · 3 views this week</div></div></div>
+    <div class="pill gD" id="hub"><i></i><span>Pamsika Creative Market</span></div>
+    <div class="abs gD" id="panel"><div class="hdr"><div class="t">Creative Market <span>· Café launch video · Thoko Banda</span></div><div class="pill" id="counter2" style="position:relative;background:#fff;color:var(--dark);box-shadow:0 6px 18px rgba(0,90,189,.12)"><i></i><span>Creators found · <b id="c2n">0</b></span></div></div></div>
+    <div class="L" id="cards"></div>
+    <div class="abs gD" id="meet"></div>
+    <div class="abs gD" id="brief"><div class="face" id="briefFace"></div><div class="lab k" style="color:var(--blue)">BRIEF</div><div class="tt">Café launch video</div><div class="by">Thoko Banda · Area 3</div></div>
+    <div class="abs" id="lockup"></div>
+    <div class="abs" id="btn">pamsika.com</div>
+  </div>
+  <div class="L" id="heads"></div>
+  <canvas id="grain" width="960" height="540"></canvas>
+</div>
+<script src="people.js"></script>
+<script src="film.js"></script>
+<script src="stage.js"></script>
+<script src="lockup.js"></script>
+<script src="ident.js"></script>
+</body></html>

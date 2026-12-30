@@ -1,2 +1,5 @@
-import {ButtonLink} from '@/components/site/UI';
-export default function NotFound(){return <section className="container section"><p className="eyebrow">Page not found</p><h1 className="not-found-title">Let’s find your next move.</h1><p className="lead">This page is no longer here, or the address may be incorrect.</p><div className="actions"><ButtonLink href="/">Back to home</ButtonLink></div></section>}
+import {Navigation} from '@/components/site/Navigation';
+import {Footer} from '@/components/site/Footer';
+import {Enhancements} from '@/components/site/Enhancements';
+import {NotFoundBoard} from '@/components/site-states/StatePages';
+export default function NotFound(){return <><a className="skip-link" href="#main">Skip to content</a><Navigation/><main id="main" tabIndex={-1}><NotFoundBoard/></main><Footer/><Enhancements/></>}

@@ -1,0 +1,422 @@
+{
+"Go to pamsika.com and tap \u201cJoin free\u201d": {
+"f": "wav/3a212c1a88.wav",
+"d": 2.67
+},
+"Choose \u201cA creator\u201d": {
+"f": "wav/2e152d471e.wav",
+"d": 1.05
+},
+"Type your name and email": {
+"f": "wav/a94c3fdd65.wav",
+"d": 1.39
+},
+"Make a password of 12 or more characters": {
+"f": "wav/e2fb981b2e.wav",
+"d": 2.13
+},
+"Read and accept the terms": {
+"f": "wav/9c1887ef7f.wav",
+"d": 1.49
+},
+"Tap \u201cCreate a free account\u201d": {
+"f": "wav/2ebec18faa.wav",
+"d": 1.41
+},
+"Protect your account": {
+"f": "wav/f633d49bad.wav",
+"d": 1.17
+},
+"Tap \u201cAdd to my authenticator app\u201d": {
+"f": "wav/a4995e0d36.wav",
+"d": 1.79
+},
+"Your app now shows a 6-digit code": {
+"f": "wav/5c5fd3edcb.wav",
+"d": 1.94
+},
+"Type the code here": {
+"f": "wav/54720cb42b.wav",
+"d": 1.13
+},
+"Tap \u201cTurn on two-step sign-in\u201d": {
+"f": "wav/4468b9d0bd.wav",
+"d": 1.69
+},
+"Save your 10 recovery codes": {
+"f": "wav/685772d862.wav",
+"d": 1.75
+},
+"Download them, or write them down": {
+"f": "wav/175e22d65a.wav",
+"d": 1.92
+},
+"Tick the box, then go to your account": {
+"f": "wav/dc0bf044b9.wav",
+"d": 2.09
+},
+"You\u2019re in! Now confirm your email": {
+"f": "wav/bd6350efaf.wav",
+"d": 1.86
+},
+"Open the email from Pamsika and tap the button": {
+"f": "wav/ded35384a7.wav",
+"d": 2.92
+},
+"Email confirmed": {
+"f": "wav/ba0f52ae61.wav",
+"d": 1.17
+},
+"Open \u201cYour creator page\u201d": {
+"f": "wav/344a4d19af.wav",
+"d": 1.39
+},
+"Choose your page address": {
+"f": "wav/9328866d29.wav",
+"d": 1.32
+},
+"Say what you do, in one line": {
+"f": "wav/b5c4d0c8d5.wav",
+"d": 1.66
+},
+"Add where you work": {
+"f": "wav/4ad7903cce.wav",
+"d": 1.13
+},
+"Pick up to four disciplines": {
+"f": "wav/c9633073cc.wav",
+"d": 1.43
+},
+"Tell clients about your work": {
+"f": "wav/5f3f1cf875.wav",
+"d": 1.45
+},
+"Add links to work you\u2019ve shared elsewhere": {
+"f": "wav/175125ab5b.wav",
+"d": 1.9
+},
+"Tap \u201cSave profile\u201d": {
+"f": "wav/ef7abd7374.wav",
+"d": 1.26
+},
+"Add a clear photo of yourself": {
+"f": "wav/6a6688a49d.wav",
+"d": 1.62
+},
+"Now add your best work": {
+"f": "wav/8bf796cf0a.wav",
+"d": 1.3
+},
+"Give it a title and say who it was for": {
+"f": "wav/67827cdfb0.wav",
+"d": 2.11
+},
+"Confirm the work is yours to show": {
+"f": "wav/d8778519b9.wav",
+"d": 1.83
+},
+"Tap \u201cSend for review\u201d": {
+"f": "wav/5d59354ba6.wav",
+"d": 1.28
+},
+"Once it\u2019s approved, your page is live": {
+"f": "wav/673883ee6d.wav",
+"d": 2.11
+},
+"Next time, sign in with your password\u2026": {
+"f": "wav/377e5ac460.wav",
+"d": 2.2
+},
+"\u2026and the code from your app": {
+"f": "wav/999cf8cfee.wav",
+"d": 1.3
+},
+"Update your page any time": {
+"f": "wav/bcc3c2ff95.wav",
+"d": 1.49
+},
+"Change your password or add a passkey in Security": {
+"f": "wav/0a74d39cb7.wav",
+"d": 3.03
+},
+"Choose \u201cAn organisation\u201d": {
+"f": "wav/77fb85ea0f.wav",
+"d": 1.39
+},
+"Type your name and work email": {
+"f": "wav/aa3f1bd5af.wav",
+"d": 1.66
+},
+"Protect your business account": {
+"f": "wav/43487da9b2.wav",
+"d": 1.56
+},
+"Open \u201cJobs and contracts\u201d": {
+"f": "wav/96af0ad958.wav",
+"d": 1.62
+},
+"Tap \u201cPost a job\u201d": {
+"f": "wav/5a30b4bc28.wav",
+"d": 1.32
+},
+"Name the job clearly": {
+"f": "wav/824a61dd44.wav",
+"d": 1.37
+},
+"Choose the kind of creator you need": {
+"f": "wav/c84106aa44.wav",
+"d": 1.73
+},
+"Add your business name": {
+"f": "wav/d0cb1d1265.wav",
+"d": 1.19
+},
+"Say what you need and when": {
+"f": "wav/7c43128f7a.wav",
+"d": 1.34
+},
+"Set a budget in kwacha": {
+"f": "wav/5c23ab55e6.wav",
+"d": 1.49
+},
+"Tap \u201cPost the job\u201d": {
+"f": "wav/3b006c0d2f.wav",
+"d": 1.26
+},
+"Your job is live on the jobs board": {
+"f": "wav/f20ecd8e6f.wav",
+"d": 2.26
+},
+"Creators send you proposals": {
+"f": "wav/26dc7c8d96.wav",
+"d": 1.73
+},
+"Read each one and open their creator page": {
+"f": "wav/841a5bf9c5.wav",
+"d": 2.37
+},
+"Change a job any time": {
+"f": "wav/659316c87a.wav",
+"d": 1.43
+},
+"Change your password here": {
+"f": "wav/b2774d9859.wav",
+"d": 1.37
+},
+"Next, protect your account. Install a free authenticator app, like Google or Microsoft Authenticator.": {
+"f": "wav/9fd585f109.wav",
+"d": 6.57
+},
+"Type the code here. It changes every thirty seconds.": {
+"f": "wav/8457d8a7bd.wav",
+"d": 3.16
+},
+"Save your ten recovery codes. Each one lets you in once if you lose your phone.": {
+"f": "wav/4526222903.wav",
+"d": 4.46
+},
+"Tell clients about your work. Leave out phone numbers and emails: clients reach you on Pamsika.": {
+"f": "wav/608b634139.wav",
+"d": 5.55
+},
+"Tap Send for review. We check every piece, usually within a day.": {
+"f": "wav/d132c095fc.wav",
+"d": 3.84
+},
+"Once it\u2019s approved, your page is live, and organisations can invite you to jobs.": {
+"f": "wav/af1dcae2ca.wav",
+"d": 5.01
+},
+"Next, protect your business account. Install a free authenticator app, like Google or Microsoft Authenticator.": {
+"f": "wav/858c8d456c.wav",
+"d": 7.08
+},
+"Save your ten recovery codes, and keep them somewhere safe.": {
+"f": "wav/104fdf7eb6.wav",
+"d": 3.24
+},
+"You\u2019re in! Now confirm your email. You need this before you post a job.": {
+"f": "wav/db6fd44439.wav",
+"d": 4.1
+},
+"Add your business name. Creators see it instead of your own.": {
+"f": "wav/42777db5d9.wav",
+"d": 3.11
+},
+"Set a budget in kwacha, or leave it empty to ask for prices.": {
+"f": "wav/6eba0948ef.wav",
+"d": 3.71
+},
+"Creators send you proposals, and we email you when one arrives.": {
+"f": "wav/bc7d1826cd.wav",
+"d": 3.69
+},
+"Here's how to set up your business on Pamsika, and post your first job.": {
+"f": "wav/3a7725d85a.wav",
+"d": 3.97
+},
+"Open jobs are listed at pamsika dot com slash jobs.": {
+"f": "wav/e56fae6167.wav",
+"d": 3.48
+},
+"Look for work in your discipline": {
+"f": "wav/643c4ecbff.wav",
+"d": 1.51
+},
+"Tap a job to read the brief": {
+"f": "wav/b734b9bf39.wav",
+"d": 1.56
+},
+"Read what they need, the budget and the deadline": {
+"f": "wav/34f817cf64.wav",
+"d": 2.67
+},
+"Tap \u201cSend a proposal\u201d": {
+"f": "wav/1829374b5b.wav",
+"d": 1.32
+},
+"Say how you would do the job, and mention similar work you\u2019ve done.": {
+"f": "wav/5c662d3c24.wav",
+"d": 3.52
+},
+"Set your price and how many days you need": {
+"f": "wav/1c724d5ac0.wav",
+"d": 2.28
+},
+"Tap \u201cSend proposal\u201d": {
+"f": "wav/95eee62e2f.wav",
+"d": 1.26
+},
+"Replies arrive in Messages, and we email you when there is a new one.": {
+"f": "wav/25cec2183c.wav",
+"d": 3.93
+},
+"Answer questions here. Keep contact details and payment on Pamsika, so you\u2019re protected.": {
+"f": "wav/3d356f10e0.wav",
+"d": 5.35
+},
+"When they hire you, the contract appears right here, and you can start the work.": {
+"f": "wav/05df6480e8.wav",
+"d": 3.97
+},
+"Here's how to find a job on Pamsika, and send your proposal.": {
+"f": "wav/c68bc2f35a.wav",
+"d": 3.52
+},
+"Your next client is posting now. Find open jobs at pamsika.com.": {
+"f": "wav/c9800f851c.wav",
+"d": 4.61
+},
+"Open \u201cYour business\u201d": {
+"f": "wav/3a3949227c.wav",
+"d": 1.09
+},
+"Choose what kind of business you are": {
+"f": "wav/1000c99aac.wav",
+"d": 1.73
+},
+"Say what you do in a few lines. Leave out phone numbers and emails: creators reply on Pamsika.": {
+"f": "wav/bca15a449a.wav",
+"d": 6.08
+},
+"Tap \u201cSave business details\u201d": {
+"f": "wav/53dc616a16.wav",
+"d": 1.58
+},
+"Now add your logo": {
+"f": "wav/335834456e.wav",
+"d": 1.17
+},
+"This is how creators see you, on every job you post.": {
+"f": "wav/11cfef5e0d.wav",
+"d": 3.22
+},
+"Go to \u201cJobs and contracts\u201d and tap \u201cPost a job\u201d": {
+"f": "wav/df5b45a054.wav",
+"d": 3.01
+},
+"Your business name is already filled in": {
+"f": "wav/a2c74b1d47.wav",
+"d": 1.9
+},
+"Your job is live on the jobs board, with your logo and details.": {
+"f": "wav/20fd0a1df6.wav",
+"d": 3.99
+},
+"Update your business details any time": {
+"f": "wav/369e3015a4.wav",
+"d": 2.05
+},
+"Once it\u2019s approved, your page is live, and organisations can invite you to briefs.": {
+"f": "wav/f01d23231f.wav",
+"d": 4.95
+},
+"You\u2019re in! Now confirm your email. You need this before you post a brief.": {
+"f": "wav/2676617a52.wav",
+"d": 4.03
+},
+"This is how creators see you, on every brief you post.": {
+"f": "wav/eeb85d27c3.wav",
+"d": 3.09
+},
+"Go to \u201cBriefs and contracts\u201d and tap \u201cPost a brief\u201d": {
+"f": "wav/9483c2a366.wav",
+"d": 2.82
+},
+"Name the brief clearly": {
+"f": "wav/ff6dd2686d.wav",
+"d": 1.32
+},
+"Tap \u201cPost the brief\u201d": {
+"f": "wav/3098be823c.wav",
+"d": 1.24
+},
+"Pamsika gives each new brief a quick check, and emails you as soon as it\u2019s live.": {
+"f": "wav/815050478c.wav",
+"d": 4.54
+},
+"Approved! Open the email and tap the button": {
+"f": "wav/fc57d976e5.wav",
+"d": 2.6
+},
+"Your brief is live on the open briefs board, with your logo and details.": {
+"f": "wav/83cd28a36e.wav",
+"d": 4.27
+},
+"Open briefs are listed at pamsika dot com slash briefs.": {
+"f": "wav/2902c72504.wav",
+"d": 3.37
+},
+"Tap a brief to read it": {
+"f": "wav/3a284f3ae9.wav",
+"d": 1.32
+},
+"Say how you would take on the brief, and mention similar work you\u2019ve done.": {
+"f": "wav/f04e8a6109.wav",
+"d": 3.8
+},
+"Here's how to set up your business on Pamsika, and post your first brief.": {
+"f": "wav/7f10e82691.wav",
+"d": 3.97
+},
+"Here's how to find a brief on Pamsika, and send your proposal.": {
+"f": "wav/32bb3e6bbf.wav",
+"d": 3.5
+},
+"Your next client is posting now. Find open briefs at pamsika.com.": {
+"f": "wav/3a60996844.wav",
+"d": 4.54
+},
+"Here's how to join Pamsika as a creator, step by step.": {
+"f": "wav/ffc419c8e0.wav",
+"d": 3.39
+},
+"Your work, seen. Join free at pamsika.com.": {
+"f": "wav/1c4c0d69db.wav",
+"d": 3.05
+},
+"Find the right creator. Join free at pamsika.com.": {
+"f": "wav/b59f28d2c1.wav",
+"d": 3.54
+}
+}

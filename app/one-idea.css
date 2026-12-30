@@ -1,0 +1,135 @@
+/* ============================================================================
+   Home hero: "One idea, four lives" (components/home/OneIdeaHero.tsx)
+   One frame travels sketch → photo → film → billboard → phone as the page scrolls.
+   JavaScript writes the frame rectangle (--fx --fy --fw --fh --fr) and layer
+   strengths (--reveal --notes --film --filmui --lb --street --board --phone).
+   ============================================================================ */
+@font-face{font-family:'Caveat';font-style:normal;font-weight:500;font-display:swap;src:url(/fonts/caveat-latin.woff2) format('woff2')}
+
+.one-idea{--reveal:1;--notes:0;--film:0;--filmui:0;--lb:0px;--street:0;--board:0;--phone:0;--rot:0deg;
+  --oi-ease:cubic-bezier(.19,1,.22,1);
+  position:relative;isolation:isolate;color:#fff;background:#05070d;
+  margin-top:calc(-1 * var(--hf-header,102px))}
+.oi-pin{position:relative;height:max(680px,100svh);overflow:hidden}
+.oi-scroll{height:520svh}
+.oi-scroll .oi-pin{position:sticky;top:0}
+.oi-reduced .oi-pin,.oi-reduced *{transition-duration:0s!important;animation:none!important}
+
+/* ---- The travelling frame ---- */
+.oi-frame{position:absolute;z-index:3;margin:0;left:47%;top:50%;width:49%;aspect-ratio:16/9;transform:translateY(-50%);
+  border-radius:10px;overflow:hidden;background:#f3eee2;box-shadow:0 40px 90px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.06)}
+.oi-scroll .oi-frame,.oi-reduced .oi-frame{left:0;top:0;aspect-ratio:auto;width:var(--fw);height:var(--fh);border-radius:var(--fr);
+  transform:translate3d(var(--fx),var(--fy),0) rotate(var(--rot));will-change:transform,width,height}
+.oi-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 55%}
+.oi-photo{position:absolute;inset:0;clip-path:inset(0 calc((1 - var(--reveal)) * 100%) 0 0)}
+.oi-photo img{transform:scale(calc(1 + var(--film) * .06))}
+.oi-scan{position:absolute;top:0;bottom:0;width:2px;left:calc(var(--reveal) * 100%);background:#ffb46b;
+  box-shadow:0 0 18px 4px rgba(255,122,0,.65);opacity:calc(min(var(--reveal),1 - var(--reveal)) * 4)}
+
+/* Sketch annotations, in pencil and marker */
+.oi-notes{position:absolute;inset:0;width:100%;height:100%;opacity:var(--notes)}
+.oi-note{position:absolute;font:500 clamp(.95rem,1.5vw,1.45rem)/1 'Caveat',cursive;color:#c2410c;opacity:var(--notes);white-space:nowrap;transform:rotate(-4deg)}
+.oi-note.n1{left:66%;top:9%}.oi-note.n2{left:6%;top:12%;color:#334155;transform:rotate(3deg)}.oi-note.n3{left:60%;bottom:8%;color:#334155}
+
+/* Film: letterbox, recording marks and a subtitle */
+.oi-lb{position:absolute;left:0;right:0;height:var(--lb);background:#000;z-index:2}
+.oi-lb.top{top:0}.oi-lb.bottom{bottom:0}
+.oi-film-ui{position:absolute;z-index:3;right:4%;top:calc(var(--lb) + 22px);display:flex;gap:22px;font:600 .72rem/1 var(--font-mono,ui-monospace,monospace);letter-spacing:.16em;opacity:var(--filmui)}
+.oi-rec{display:flex;align-items:center;gap:8px}.oi-rec::before{content:'';width:8px;height:8px;border-radius:50%;background:#ff3b2f;animation:oi-blink 1.2s steps(2) infinite}
+@keyframes oi-blink{50%{opacity:0}}
+.oi-subtitle{position:absolute;z-index:3;left:0;right:0;bottom:calc(var(--lb) + 6%);text-align:center;font:500 clamp(1rem,1.6vw,1.4rem)/1.3 var(--font-body);
+  color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.8);opacity:var(--filmui)}
+
+/* Billboard: the brand line, a lit edge and the structure below */
+.oi-board{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:center;padding:0 0 0 6%;opacity:var(--board);
+  background:linear-gradient(90deg,rgba(5,7,13,.78),rgba(5,7,13,.2) 52%,transparent 70%)}
+.oi-board b{font:800 clamp(1.4rem,4.2vw,4rem)/.9 var(--font-display);text-transform:uppercase;letter-spacing:-.03em;color:#ff7a00}
+.oi-board span{font:700 clamp(.7rem,1.3vw,1.2rem)/1.2 var(--font-display);text-transform:uppercase;margin-top:.5em}
+.oi-board small{font-size:clamp(.55rem,.8vw,.75rem);letter-spacing:.18em;text-transform:uppercase;margin-top:.8em;opacity:.75}
+.oi-frame::after{content:'';position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 0 0 calc(var(--board) * 6px) #0b0f17,inset 0 calc(var(--board) * 16px) 30px -10px rgba(255,214,150,.35);opacity:var(--board)}
+
+/* Credit label on the frame */
+.oi-credit{position:absolute;z-index:5;left:14px;bottom:12px;font:600 .66rem/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;
+  padding:7px 10px;border-radius:3px;background:rgba(5,7,13,.62);color:#fff;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  opacity:calc(1 - var(--film) - var(--phone))}
+.oi-credit em{font-style:normal;opacity:.65}
+
+/* ---- The street at dusk ---- */
+.oi-street{position:absolute;inset:0;z-index:1;opacity:var(--street)}
+.oi-street svg{width:100%;height:100%}
+.oi-car{animation:oi-drive 5.5s linear infinite}
+.oi-car.b{animation-duration:7.5s;animation-delay:-2s;animation-direction:reverse}
+.oi-car.c{animation-duration:4.2s;animation-delay:-3s}
+@keyframes oi-drive{to{transform:translateX(2000px)}}
+
+/* Billboard posts, drawn under the frame while it is a billboard */
+.oi-street::before{content:'';position:absolute;z-index:2;left:calc(var(--fx) + var(--fw) * .22);top:calc(var(--fy) + var(--fh));width:calc(var(--fw) * .56);height:100%;
+  background:linear-gradient(90deg,#0b0f17 0 10px,transparent 10px calc(100% - 10px),#0b0f17 calc(100% - 10px));opacity:calc(var(--board) * 1.2)}
+
+/* ---- The phone ---- */
+.oi-phone{position:absolute;z-index:2;left:var(--px);top:var(--py);width:var(--pw);height:var(--ph);border-radius:34px;opacity:var(--phone);
+  transform:translateY(calc((1 - var(--phone)) * 48px));background:#0c111c;border:1px solid rgba(255,255,255,.14);
+  box-shadow:0 50px 100px -30px rgba(0,0,0,.9),inset 0 0 0 6px #05070d;display:none}
+.oi-scroll .oi-phone,.oi-reduced .oi-phone{display:block}
+.oi-phone::before{content:'';position:absolute;left:50%;top:12px;width:30%;height:20px;border-radius:12px;background:#000;transform:translateX(-50%)}
+.oi-phone-top{position:absolute;left:6%;right:6%;top:7.5%;display:flex;gap:10px;align-items:center;font-size:.78rem}
+.oi-phone-top b{display:block}.oi-phone-top small{display:block;font-size:.66rem;opacity:.6}
+.oi-avatar{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ff7a00;color:#05070d;font:800 .85rem var(--font-display)}
+.oi-phone-foot{position:absolute;left:6%;right:6%;top:var(--pft,80%);font-size:.76rem;line-height:1.45}
+.oi-phone-icons{display:flex;gap:14px;margin-bottom:10px}.oi-phone-icons svg:last-child{margin-left:auto}
+.oi-phone-foot p{opacity:.85}
+
+/* Legibility scrim behind the copy while the film is full-bleed */
+.oi-scrim{position:absolute;inset:0;z-index:4;pointer-events:none;opacity:var(--film);
+  background:linear-gradient(90deg,rgba(4,7,14,.86),rgba(4,7,14,.45) 44%,transparent 70%)}
+
+/* ---- Copy ---- */
+.oi-copy{position:absolute;z-index:5;left:0;right:0;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center;padding-top:calc(var(--hf-header,102px) - 20px);pointer-events:none}
+.oi-copy>*{max-width:min(40vw,600px);pointer-events:auto}
+.oi-step{display:flex;align-items:baseline;gap:14px;font:600 .75rem/1 var(--font-body);letter-spacing:.2em;text-transform:uppercase}
+.oi-step span{color:var(--color-brand-accent)}
+.oi-step em{font-style:normal;letter-spacing:.14em;opacity:.55}
+.one-idea h1{margin-top:22px;font:800 clamp(3.2rem,8vw,8.6rem)/.86 var(--font-display);letter-spacing:-.045em;text-transform:uppercase}
+.oi-lines{position:relative;height:1.85em;margin-top:.12em;font:800 clamp(1.9rem,4.2vw,4.4rem)/.92 var(--font-display);letter-spacing:-.035em;text-transform:uppercase;color:var(--color-brand-accent)}
+.oi-lines span{position:absolute;left:0;top:0;max-width:11ch;opacity:0;transform:translateY(.5em);clip-path:inset(0 0 100% 0);
+  transition:opacity .5s var(--oi-ease),transform .7s var(--oi-ease),clip-path .7s var(--oi-ease)}
+.oi-lines span.is-past{transform:translateY(-.4em)}
+.oi-lines span.is-on{opacity:1;transform:none;clip-path:inset(-10% 0 -10% 0)}
+.oi-body{margin-top:26px;max-width:40ch;font-size:1.0625rem;line-height:1.6;color:rgba(255,255,255,.82);min-height:3.2em}
+.oi-actions{margin-top:30px}
+
+/* ---- Stage rail ---- */
+.oi-rail{position:absolute;z-index:6;left:0;right:0;bottom:26px;display:flex;align-items:center;gap:20px}
+.oi-rail ol{display:flex;gap:8px;list-style:none;margin:0;padding:0;flex:1;max-width:760px}
+.oi-rail li{flex:1}
+.oi-rail button{position:relative;width:100%;display:flex;gap:10px;align-items:center;min-height:44px;padding:10px 12px 14px;border:1px solid rgba(255,255,255,.14);border-radius:6px;
+  background:rgba(5,7,13,.5);color:rgba(255,255,255,.7);font:600 .7rem/1 var(--font-body);letter-spacing:.14em;text-transform:uppercase;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.oi-rail button span{color:var(--color-brand-accent)}
+.oi-rail button[aria-current]{color:#fff;border-color:rgba(255,255,255,.4)}
+.oi-rail button i{position:absolute;left:12px;right:12px;bottom:7px;height:2px;background:rgba(255,255,255,.14);overflow:hidden}
+.oi-rail button i::after{content:'';position:absolute;inset:0;background:var(--color-brand-accent);transform-origin:left;transform:scaleX(var(--fill,0))}
+.oi-hint{display:flex;gap:6px;align-items:center;font:600 .68rem/1 var(--font-body);letter-spacing:.2em;text-transform:uppercase;opacity:.6;margin-left:auto}
+.oi-static .oi-rail{display:none}
+
+/* ---- Narrow screens: copy on top, the frame below ---- */
+@media (max-width:899px){
+  .oi-scroll{height:460svh}
+  .oi-frame{left:16px;right:16px;width:auto;top:auto;bottom:96px;transform:none}
+  .oi-copy{justify-content:flex-start;padding-top:calc(var(--hf-header,84px) + 8px)}
+  .oi-copy>*{max-width:none}
+  .one-idea h1{font-size:clamp(3rem,15vw,5rem);margin-top:14px}
+  .oi-lines{font-size:clamp(1.6rem,8vw,2.6rem);height:2em}
+  .oi-body{font-size:.95rem;margin-top:14px}
+  .oi-actions{margin-top:14px;gap:16px}
+  .oi-actions .button{min-height:46px;padding:10px 18px}
+  .oi-scrim{background:linear-gradient(180deg,rgba(4,7,14,.88),rgba(4,7,14,.55) 55%,rgba(4,7,14,.2))}
+  .oi-rail{bottom:16px}
+  .oi-rail ol{gap:5px}
+  .oi-rail button{flex-direction:column;align-items:flex-start;gap:4px;padding:8px 8px 12px;font-size:.56rem;letter-spacing:.1em}
+  .oi-rail button i{left:8px;right:8px;bottom:5px}
+  .oi-hint{display:none}
+  .oi-film-ui{gap:12px;font-size:.6rem}
+  .oi-credit{font-size:.56rem;letter-spacing:.1em;padding:6px 8px;left:10px;bottom:10px;max-width:calc(100% - 20px)}
+}
+@media (max-height:700px) and (max-width:899px){.oi-body{display:none}}

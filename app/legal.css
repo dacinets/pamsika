@@ -1,0 +1,28 @@
+.legal{padding-block:clamp(120px,12vw,160px) clamp(64px,8vw,120px)}
+.legal-head{max-width:860px}
+.legal-head h1{margin-top:20px;font:800 clamp(2.6rem,6vw,5rem)/.94 var(--font-display);text-transform:uppercase;letter-spacing:-.04em}
+.legal-head .lead{margin-top:22px;max-width:62ch}
+.legal-version{margin-top:14px;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--text-secondary)}
+.legal-draft{margin-top:22px;padding:14px 16px;border-left:3px solid var(--color-brand-accent);background:rgba(255,122,0,.08);border-radius:0 8px 8px 0;max-width:70ch;font-size:.92rem}
+.legal-body{display:grid;grid-template-columns:minmax(200px,260px) minmax(0,1fr);gap:clamp(32px,6vw,96px);margin-top:clamp(40px,6vw,72px);align-items:start}
+.legal-toc{position:sticky;top:120px}
+.legal-toc ol{list-style:none;margin:0;padding:0;display:grid;gap:2px;counter-reset:toc}
+.legal-toc li{counter-increment:toc}
+.legal-toc a{display:block;padding:7px 0;font-size:.86rem;color:var(--text-secondary);border-top:1px solid rgba(var(--fg-rgb),.08)}
+.legal-toc a::before{content:counter(toc,decimal-leading-zero);margin-right:10px;font-variant-numeric:tabular-nums;color:var(--accent-ink)}
+.legal-toc a:hover{color:var(--text-primary)}
+.legal-text{max-width:72ch}
+.legal-text section{padding-bottom:36px;margin-bottom:36px;border-bottom:1px solid rgba(var(--fg-rgb),.1);scroll-margin-top:110px}
+.legal-text h2{display:flex;gap:14px;align-items:baseline;font:800 clamp(1.3rem,2.2vw,1.7rem)/1.1 var(--font-display);text-transform:uppercase;letter-spacing:-.02em}
+.legal-text h2 span{font:600 .8rem/1 var(--font-body,inherit);color:var(--accent-ink);letter-spacing:.1em}
+.legal-text h3{margin-top:22px;font-size:1.02rem}
+.legal-text p,.legal-text li{color:var(--text-secondary);line-height:1.7}
+.legal-text p{margin-top:12px}
+.legal-text ul,.legal-text ol{margin:12px 0 0;padding-left:1.2em;display:grid;gap:6px}
+.legal-text b,.legal-text strong{color:var(--text-primary)}
+.legal-text a{text-decoration:underline;text-underline-offset:3px}
+.legal-text table{width:100%;margin-top:14px;border-collapse:collapse;font-size:.9rem}
+.legal-text th,.legal-text td{text-align:left;vertical-align:top;padding:10px 8px;border-top:1px solid rgba(var(--fg-rgb),.12);color:var(--text-secondary)}
+.legal-text th{color:var(--text-primary);font-weight:600}
+.legal-callout{margin-top:16px;padding:14px 16px;border:1px solid rgba(255,122,0,.35);border-radius:8px;background:rgba(255,122,0,.05)}
+@media (max-width:899px){.legal-body{grid-template-columns:1fr}.legal-toc{position:static}}

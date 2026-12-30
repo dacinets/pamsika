@@ -1,0 +1,157 @@
+# ============================================================================
+# Pamsika — Apache / LiteSpeed configuration for Bluehost shared hosting
+# Deployed as public_html/.htaccess (Next.js copies public/ into out/).
+# ============================================================================
+
+Options -Indexes -MultiViews
+ServerSignature Off
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+# Never serve dotfiles, source maps, SQL dumps, backups or config.
+<FilesMatch "(^\.|\.(sql|bak|log|ini|sh|env|map|example|md)$)">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+# ---------------------------------------------------------------------------
+# Security headers
+# ---------------------------------------------------------------------------
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "DENY"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains" env=HTTPS
+    # Everything is self-hosted: no third-party fonts or trackers. The one outside script is Cloudflare Turnstile (the bot check on sign-up and forms), loaded only once its keys are set. media.pamsika.com is the R2 bucket for
+    # creators' uploads (change it to your bucket's domain); the two frame hosts play creators' YouTube and Vimeo links.
+    # 'unsafe-inline' for scripts is required by Next.js static export (inline RSC payloads; no per-request nonce on static hosting).
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://media.pamsika.com; font-src 'self'; connect-src 'self'; media-src 'self' https://media.pamsika.com; frame-src https://www.youtube-nocookie.com https://player.vimeo.com https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+    Header unset X-Powered-By
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# HTTPS, canonical host and clean URLs
+# ---------------------------------------------------------------------------
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteBase /
+
+    # The site can sit in public_html itself or in a subfolder of it (e.g. public_html/pamsika,
+    # when pamsika.com is the account's main domain and public_html/.htaccess sends it there;
+    # see DEPLOYMENT.md). PM_BASE is that subfolder's URL path ("/pamsika"), or empty at the root.
+    # Rules below use $1 (the path inside this folder) rather than REQUEST_URI for that reason.
+    RewriteCond %{REQUEST_URI}::$1 ^(/.+)/(.*)::\2$
+    RewriteRule ^(.*)$ - [E=PM_BASE:%1]
+
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [L,R=301]
+
+    # Canonical host: send www to the bare domain. Swap the two lines below if you prefer www.
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^(.*)$ https://%1/$1 [L,R=301]
+
+    # Opened by its folder name (pamsika.com/pamsika/...): send to the real address, so there's one copy.
+    RewriteCond %{ENV:REDIRECT_STATUS} ^$
+    RewriteCond %{ENV:PM_BASE} .
+    RewriteRule ^(.*)$ /$1 [L,R=301]
+
+    # Coming soon / Maintenance switch (Admin → Site; files in api/state/, see DEPLOYMENT.md).
+    # While api/state/site-mode exists, page requests go to the gate, which shows the
+    # Coming soon or Maintenance page. A pm_preview cookie that matches a pass file
+    # (admins, preview links) skips the gate. Assets, the API, the dashboard and sign-in stay open.
+    RewriteRule ^preview/([a-f0-9]{32})/?$ api/site-pass.php?key=$1 [L]
+    RewriteCond %{HTTP_COOKIE} (?:^|;\s*)pm_preview=([a-f0-9]{32})
+    RewriteCond %{DOCUMENT_ROOT}%{ENV:PM_BASE}/api/state/pass-%1 -f
+    RewriteRule ^ - [S=1]
+    RewriteCond %{DOCUMENT_ROOT}%{ENV:PM_BASE}/api/state/site-mode -f
+    RewriteCond $1 !\.(?!html$)[A-Za-z0-9]{1,8}$
+    RewriteRule ^((?!(?:_next|api|admin|media|fonts|brand|og|uploads|coming-soon|maintenance|preview)(?:/|$)|account/(?:sign-in|reset|verify)(?:/|$)).*)$ api/render/site-gate.php [L]
+
+    # Creators' Work pages are rendered by PHP so new creators appear at once.
+    RewriteRule ^creators-shell(/.*)?$ - [R=404,L]
+    RewriteRule ^creators/?$ api/render/creators.php [L,QSA]
+    # Jobs are called briefs (Dec 2026): old links move for good.
+    RewriteRule ^jobs(/.*)?$ /briefs$1 [R=301,L]
+    RewriteRule ^account/jobs(/.*)?$ /account/briefs$1 [R=301,L]
+    RewriteRule ^briefs/?$ api/render/jobs.php [L,QSA]
+    RewriteRule ^briefs/([0-9]{1,10})/?$ api/render/job.php?id=$1 [L,QSA]
+    RewriteRule ^sitemap-creators\.xml$ api/render/sitemap-creators.php [L]
+    RewriteRule ^creators/([a-z0-9-]{3,30})/?$ api/render/creator.php?handle=$1 [L,QSA]
+
+    # The Services page now lives on AdLab.
+    RewriteRule ^services/?$ /adlab/#services [NE,L,R=301]
+
+    # Pages are exported as folder/index.html: add the trailing slash to page URLs.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_URI} !/$
+    RewriteCond %{REQUEST_FILENAME}/index.html -f
+    RewriteRule ^(.*)$ /$1/ [L,R=301]
+</IfModule>
+
+# ---------------------------------------------------------------------------
+# Compression and caching
+# ---------------------------------------------------------------------------
+# Newer Apache and LiteSpeed builds label .js as text/javascript, so both names are listed:
+# without it the site's scripts can go out uncompressed. Brotli is used where the host has it.
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml text/vtt text/javascript application/javascript application/x-javascript application/json application/ld+json application/manifest+json application/xml application/rss+xml image/svg+xml image/x-icon
+</IfModule>
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/vtt text/javascript application/javascript application/x-javascript application/json application/ld+json application/manifest+json application/xml application/rss+xml image/svg+xml image/x-icon
+</IfModule>
+
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/avif "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType video/mp4 "access plus 30 days"
+    ExpiresByType text/vtt "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Hashed build output never changes.
+    <If "%{REQUEST_URI} =~ m#^(?:/[^/]+)?/_next/static/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <FilesMatch "\.(html|txt)$">
+        Header set Cache-Control "public, max-age=0, must-revalidate"
+    </FilesMatch>
+    # Images, films, logos and fonts are reused by every page: let browsers keep them.
+    <FilesMatch "\.(webp|avif|jpe?g|png|svg|ico|mp4|vtt|woff2)$">
+        Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
+    </FilesMatch>
+    <FilesMatch "\.woff2$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(html|txt|css|js|json|svg|xml|vtt)$">
+        Header append Vary Accept-Encoding
+    </FilesMatch>
+</IfModule>
+
+# Files never change in place without a new name or a fresh upload, so the size and date are enough.
+FileETag MTime Size
+
+AddType font/woff2 .woff2
+AddType image/webp .webp
+AddType text/plain .txt
+AddType text/vtt .vtt
+AddType video/mp4 .mp4
+AddType image/avif .avif
