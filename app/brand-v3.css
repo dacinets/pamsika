@@ -46,6 +46,9 @@
   --logo-frame-bg:transparent;
 }
 [data-theme="light"]{
+  /* reset the dark-only values above, which :root would otherwise carry into light mode */
+  --ink-0:#f4f6f9;--ink-1:#fbfcfd;--ink-2:#ffffff;
+  --lg-blur:saturate(140%) blur(40px);--lg-opaque:#fff;
   --lg-fill:rgba(255,255,255,.55);
   --lg-fill-strong:rgba(255,255,255,.72);
   --lg-edge:rgba(255,255,255,.9);
@@ -116,7 +119,7 @@ h3,h4,.al-service h3,.offer-card h3{text-transform:none;font-family:var(--font-d
 /* ---- Header: v3 glass bar. Logos may sit on transparent and glass surfaces
    (Andrew overrode the v2.0 solid-frame rule on 2026-12-30). ---- */
 .site-header{background:rgba(17,24,39,.42);-webkit-backdrop-filter:saturate(140%) blur(40px);backdrop-filter:saturate(140%) blur(40px);border:1.5px solid rgba(255,255,255,.18);border-radius:24px;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.22),0 24px 64px rgba(17,24,39,.4)}
-[data-theme="light"] .site-header{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.9);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.9),0 24px 48px rgba(0,90,189,.18)}
+[data-theme="light"] .site-header{background:rgba(255,255,255,.86);border-color:rgba(255,255,255,.9);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.9),0 24px 48px rgba(0,90,189,.18)}
 
 /* ---- Logos: transparent artwork straight on the surface ---- */
 .logo-frame,.logo-frame-dark,.logo-frame-auto,[data-theme="light"] .logo-frame{background:transparent}
@@ -154,3 +157,17 @@ h3,h4,.al-service h3,.offer-card h3{text-transform:none;font-family:var(--font-d
 .ss-lead{font-family:var(--font-body);font-weight:200}
 [data-theme="light"] .ss-lead{font-weight:300}
 .ss-card{border-width:1.5px;border-radius:24px}
+
+/* ---- Light-theme footer: its own Daylight surface so it reads as a footer ----
+   Rounded top corners (48px container radius), a soft upward shadow, blue tints
+   in the corners and a warm glow, all from the v3 derived tints. */
+html[data-theme="light"] .site-footer{
+  margin-top:clamp(40px,6vw,80px);border-top:0;border-radius:48px 48px 0 0;
+  background:
+    radial-gradient(60% 90% at 100% 0%,rgba(102,156,215,.38),transparent 70%),
+    radial-gradient(50% 80% at 0% 100%,rgba(255,202,153,.42),transparent 72%),
+    linear-gradient(180deg,#D9E6F5 0%,#EAF1FA 55%,#FFFFFF 100%);
+  box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),0 -18px 48px -12px rgba(0,90,189,.16)}
+html[data-theme="light"] .site-footer::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:1.5px solid rgba(255,255,255,.9);border-bottom:0}
+html[data-theme="light"] .footer-word{-webkit-text-stroke-color:rgba(0,90,189,.14)}
+html[data-theme="light"] .footer-bottom{border-top-color:rgba(0,90,189,.14)}
