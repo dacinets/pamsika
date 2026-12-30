@@ -29,7 +29,7 @@ export default function Home(){return <>
   <p className="lead">{film.client} brought a new laser treatment to Lilongwe and a set of still photographs. We made a launch film that explains the science in plain words.</p>
  </div>
  <Link className="hp-film" href={`/work/${film.slug}/`} data-theme="dark" data-track="Client film (home)">
-  <LoopFilm src={film.film.src} poster={film.film.poster} label={`A silent preview of ${film.client}’s launch film`}/>
+  <LoopFilm src={film.film.preview} poster={film.film.poster} label={`A silent preview of ${film.client}’s launch film`}/>
   <span className="hp-film-meta"><b>{film.title}</b><span>{film.category} · {film.location} · {film.year}</span><span className="hp-film-open">Watch with sound<ArrowUpRight size={18} aria-hidden/></span></span>
  </Link>
 </section>

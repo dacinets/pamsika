@@ -1,6 +1,7 @@
 import type {Metadata,Viewport} from 'next';
 import {SiteStructuredData} from '@/components/site/StructuredData';
 import {ALLOW_INDEXING,SITE_URL} from '@/lib/site';
+import {preload} from 'react-dom';
 import {THEME_KEY} from '@/lib/theme';
 import './globals.css';
 import './redesign.css';
@@ -25,4 +26,7 @@ export const metadata:Metadata={metadataBase:new URL(SITE_URL),title:{default:'P
 // and the /admin dashboard always stays dark.
 const THEME_BOOT=`(function(d){d.classList.add('js');try{if(location.pathname.indexOf('/admin')>-1)return;var t=localStorage.getItem('${THEME_KEY}');if(t==='light'||t==='dark')d.setAttribute('data-theme',t)}catch(e){}})(document.documentElement)`;
 export const viewport:Viewport={themeColor:'#111827',colorScheme:'dark'};
-export default function RootLayout({children}:{children:React.ReactNode}){return <html lang="en" data-theme="dark" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:THEME_BOOT}}/><SiteStructuredData/></head><body>{children}</body></html>}
+export default function RootLayout({children}:{children:React.ReactNode}){
+ // The brand typeface is fetched alongside the stylesheets instead of after them, so titles appear in Plus Jakarta Sans sooner.
+ preload('/fonts/plus-jakarta-sans-latin.woff2',{as:'font',type:'font/woff2',crossOrigin:'anonymous'});
+ return <html lang="en" data-theme="dark" suppressHydrationWarning><head><script dangerouslySetInnerHTML={{__html:THEME_BOOT}}/><SiteStructuredData/></head><body>{children}</body></html>}
