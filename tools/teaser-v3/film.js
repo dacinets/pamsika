@@ -25,6 +25,8 @@ window.FPS = CFG.fps; window.FRAMES = CFG.frames;
 
 // ---------- layouts: 16:9 master, 9:16 vertical, 4:5 feed (designed on a 1200 x 1500 canvas) ----------
 const Q = new URLSearchParams(location.search), W = +Q.get('w') || 1920, H = +Q.get('h') || 1080;
+// soon=0: the post-launch end card, without the "Coming soon" line; the button moves up into its place
+const SOON = Q.get('soon') !== '0';
 const FMT = H > W ? (H / W > 1.5 ? 'v' : 'f') : 'w';
 const LAYOUTS = {
   w: {SW: 1920, SH: 1080, phone: [1340, 540, 1], chip1: [560, 876], counter1: [120, 662], flies: null,
@@ -391,12 +393,12 @@ window.render = function (f) {
   // ----- Scene 6: end card -----
   // signature end card (ident.js): the rise starts at 1524, as the night settles
   const lk = $('lockup'); Object.assign(lk.style, {left: LY.lockup[0] + 'px', top: LY.lockup[1] + 'px', width: LY.lockup[2] + 'px'}); lk.style.opacity = f >= 1500 ? 1 : 0; IDENT.render(f - 1524);
-  const bt = $('btn'); bt.style.left = SW / 2 + 'px'; bt.style.top = LY.btn + 'px'; const bte = A(f, 1650, 36), bp = f - 1716;
-  bt.style.opacity = f >= 1650 ? bte : 0;
+  const bt = $('btn'), bIn = SOON ? 1650 : 1620; bt.style.left = SW / 2 + 'px'; bt.style.top = (SOON ? LY.btn : HEADS.h6.o.y + 20) + 'px'; const bte = A(f, bIn, 36), bp = f - 1716;
+  bt.style.opacity = f >= bIn ? bte : 0;
   bt.style.transform = `translate(-50%,${16 * (1 - bte)}px) scale(${bp >= 0 && bp < 12 ? 1 - .03 * Math.sin(Math.PI * bp / 12) : 1})`;
 
   // ----- headlines -----
-  for (const k in HEADS) { const h = HEADS[k]; renderHead(h, f); headColor(h, k === 'h6' ? 0 : (h.o.tone === 'day' ? 1 : 0)); }
+  for (const k in HEADS) { const h = HEADS[k]; if (k === 'h6' && !SOON) { h.el.style.visibility = 'hidden'; continue; } renderHead(h, f); headColor(h, k === 'h6' ? 0 : (h.o.tone === 'day' ? 1 : 0)); }
   HEADS.h6.words.forEach(w => w.style.color = C.orange);
   // verb swap
   VERB.ws.forEach((w, i) => { w.style.opacity = 0; }); if (0) VERB.ws.forEach((w, i) => {
