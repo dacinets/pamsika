@@ -47,5 +47,5 @@ if (is_file($page)) {
     readfile($page);
 } else {
     echo '<!doctype html><meta charset="utf-8"><title>Pamsika</title><body style="font:18px/1.6 system-ui;background:#05070d;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0"><p>',
-        $mode === 'maintenance' ? 'Pamsika is getting a small update. Back in a few minutes.' : 'Pamsika is opening soon.', '</p>';
+        $mode === 'maintenance' ? 'Pamsika is getting a small update. Back in a few minutes.' : 'Pamsika is coming soon.', '</p>';
 }
