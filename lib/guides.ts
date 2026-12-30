@@ -1,6 +1,6 @@
 /** Short phone-screen guides filmed on the real site with made-up people. Files live in public/media/guides/. */
 export type Guide={slug:string;title:string;audience:string;description:string;src:string;poster:string;duration:string;isoDuration:string;steps:string[];transcript:string};
-export const GUIDES_UPLOADED='2026-12-27';
+export const GUIDES_UPLOADED='2026-12-30';
 export const guides:Guide[]=[
   {
    "slug": "creator-sign-up",
