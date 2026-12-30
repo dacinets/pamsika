@@ -99,17 +99,30 @@ ErrorDocument 404 /404.html
 # ---------------------------------------------------------------------------
 # Compression and caching
 # ---------------------------------------------------------------------------
+# Newer Apache and LiteSpeed builds label .js as text/javascript, so both names are listed:
+# without it the site's scripts can go out uncompressed. Brotli is used where the host has it.
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/css text/xml text/vtt text/javascript application/javascript application/x-javascript application/json application/ld+json application/manifest+json application/xml application/rss+xml image/svg+xml image/x-icon
+</IfModule>
 <IfModule mod_deflate.c>
-    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml application/javascript application/json application/xml image/svg+xml
+    AddOutputFilterByType DEFLATE text/html text/plain text/css text/xml text/vtt text/javascript application/javascript application/x-javascript application/json application/ld+json application/manifest+json application/xml application/rss+xml image/svg+xml image/x-icon
 </IfModule>
 
 <IfModule mod_expires.c>
     ExpiresActive On
     ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType application/json "access plus 0 seconds"
+    ExpiresByType text/css "access plus 7 days"
+    ExpiresByType text/javascript "access plus 7 days"
+    ExpiresByType application/javascript "access plus 7 days"
     ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/avif "access plus 30 days"
     ExpiresByType image/jpeg "access plus 30 days"
     ExpiresByType image/png "access plus 30 days"
     ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType video/mp4 "access plus 30 days"
+    ExpiresByType text/vtt "access plus 30 days"
     ExpiresByType font/woff2 "access plus 1 year"
 </IfModule>
 
@@ -118,11 +131,27 @@ ErrorDocument 404 /404.html
     <If "%{REQUEST_URI} =~ m#^(?:/[^/]+)?/_next/static/#">
         Header set Cache-Control "public, max-age=31536000, immutable"
     </If>
-    <FilesMatch "\.html$">
+    <FilesMatch "\.(html|txt)$">
         Header set Cache-Control "public, max-age=0, must-revalidate"
     </FilesMatch>
+    # Images, films, logos and fonts are reused by every page: let browsers keep them.
+    <FilesMatch "\.(webp|avif|jpe?g|png|svg|ico|mp4|vtt|woff2)$">
+        Header set Cache-Control "public, max-age=2592000, stale-while-revalidate=86400"
+    </FilesMatch>
+    <FilesMatch "\.woff2$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(html|txt|css|js|json|svg|xml|vtt)$">
+        Header append Vary Accept-Encoding
+    </FilesMatch>
 </IfModule>
+
+# Files never change in place without a new name or a fresh upload, so the size and date are enough.
+FileETag MTime Size
 
 AddType font/woff2 .woff2
 AddType image/webp .webp
 AddType text/plain .txt
+AddType text/vtt .vtt
+AddType video/mp4 .mp4
+AddType image/avif .avif

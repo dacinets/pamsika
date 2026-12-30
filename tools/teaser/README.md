@@ -13,3 +13,6 @@ The illustrated 44 s Pamsika launch teaser shown at `/work/pamsika-launch-teaser
 `node stills.js 1920 1080 9.8,26 /tmp/s` writes stills to check a change before a full render. Fonts are Sora and Inter (SIL Open Font License, files in `assets/`).
 
 `people.js` draws the two characters (Thoko and Tadala). `craft.js` is the "We know people who" section, rebuilt from the Creative Market hero; it uses the photos in `public/media/market/`, so render from inside the repo.
+
+Looping preview (home and Work pages): a silent 1280x720 copy of the widescreen film, about a third of the size.
+`ffmpeg -i film-16x9.mp4 -an -vf scale=1280:720:flags=lanczos -c:v libx264 -profile:v high -preset slow -crf 28 -maxrate 1500k -bufsize 3000k -pix_fmt yuv420p -movflags +faststart film-preview.mp4`

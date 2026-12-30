@@ -1,13 +1,15 @@
 // Finished films. clientWork is commissioned client work; studioWork is Pamsika's own work. Unlike the concepts in campaigns.ts, both are real, finished projects.
 export type ClientWork={slug:string;kind?:'client'|'studio';uploadDate?:string;briefTitle?:string;approachTitle?:string;cta?:{title:string;text:string};client:string;title:string;category:string;location:string;year:string;image:string;alt:string;description:string;
- film:{src:string;vertical:string;captions:string;poster:string;duration:string};
+ film:{src:string;vertical:string;captions:string;poster:string;duration:string;
+  /** Silent 1280x720 copy of the widescreen film for the looping previews: same picture, a third of the download. */
+  preview:string};
  brief:string;challenges:{title:string;text:string}[];approach:{title:string;text:string}[];stills:{image:string;alt:string;caption:string}[];
  values:{value:string;how:string}[];services:string[];deliverables:string[];note:string};
 const base='/media/work/belle-afrique';
 export const clientWork:ClientWork[]=[
  {slug:'belle-afrique-laser',client:'Belle Afrique Private Wellness',title:'Tuned to you.',category:'Launch film',location:'Lilongwe',year:'2026',image:`${base}/poster`,alt:'A woman with deep brown skin gently touches her smooth shoulder in a warmly lit treatment room',
   description:'A launch film for Belle Afrique’s four-wavelength diode laser, made to explain an advanced treatment simply and win the trust of a discerning audience.',
-  film:{src:`${base}/film-16x9.mp4`,vertical:`${base}/film-9x16.mp4`,captions:`${base}/captions.vtt`,poster:`${base}/poster-1672.webp`,duration:'1 min 37 s'},
+  film:{src:`${base}/film-16x9.mp4`,preview:`${base}/film-preview.mp4`,vertical:`${base}/film-9x16.mp4`,captions:`${base}/captions.vtt`,poster:`${base}/poster-1672.webp`,duration:'1 min 37 s'},
   brief:'Belle Afrique Private Wellness brought advanced four-wavelength diode laser hair reduction to Lilongwe. They asked for a commercial that would introduce it to upscale professionals and expatriates in Malawi, bring their photographs to life with strong sound design and voice-over, and let their founder, Lee Billy Chisale, speak for the clinic herself.',
   challenges:[
    {title:'Numbers mean nothing to most people',text:'“755, 808, 940 and 1064 nanometres” is the clinic’s real advantage, but to someone without a skin-care background it is just a list of numbers.'},
@@ -45,7 +47,7 @@ const own='/media/work/pamsika-teaser';
 export const studioWork:ClientWork[]=[
  {slug:'pamsika-launch-teaser',kind:'studio',uploadDate:'2026-12-27',client:'Pamsika',title:'Ask around.',category:'Launch teaser',location:'Lilongwe',year:'2026',image:`${own}/poster`,alt:'Illustration: lines from businesses and creators across a night map of the city snap straight into one glowing Pamsika hub',
   description:'An illustrated teaser for the Creative Market, made to get Malawi talking before launch: the long way round to find a creator, and the one place that ends it.',
-  film:{src:`${own}/film-16x9.mp4`,vertical:`${own}/film-9x16.mp4`,captions:`${own}/captions.vtt`,poster:`${own}/poster-1672.webp`,duration:'44 s'},
+  film:{src:`${own}/film-16x9.mp4`,preview:`${own}/film-preview.mp4`,vertical:`${own}/film-9x16.mp4`,captions:`${own}/captions.vtt`,poster:`${own}/poster-1672.webp`,duration:'44 s'},
   briefTitle:'Make people wait for something.',
   brief:'Before the Creative Market opens, we wanted one film for Facebook that every business owner and creator in Malawi would recognise themselves in. It had to name a frustration everyone knows, finding the right creative person by asking around, and leave people looking forward to what comes next, without giving away a launch date.',
   challenges:[
