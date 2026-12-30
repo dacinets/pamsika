@@ -11,11 +11,11 @@ const CFG = {
     [370, '', 'Forwarded many times', 1180, 900, 'o'], [376, 'Chisomo', 'Ask around', 1210, 470]],
   heads: {
     h1: {lines: ['Need a', 'videographer', 'by *Friday?*'], size: 88, x: 120, y: 400, align: 'left', in: 120, out: 240, tone: 'night'},
-    h2: {lines: ['Ask', '*around.*'], size: 120, x: 120, y: 380, align: 'left', in: 258, out: 390, tone: 'night'},
+    h2: {lines: ['Ask', '*around.*'], size: 120, x: 120, y: 380, align: 'left', in: 258, out: 380, tone: 'night'},
     h3: {lines: ['*One* place. Every creator.'], size: 88, x: 960, y: 120, align: 'center', in: 612, out: 720, tone: 'day'},
     h4: {lines: ['We know people who'], size: 88, x: 960, y: 176, align: 'center', in: 774, out: 1260, tone: 'day'},
     h5: {lines: ['Creators and briefs.', '*One* market.'], size: 88, x: 960, y: 106, align: 'center', in: 1356, out: 1500, tone: 'day'},
-    h6: {lines: ['*Coming soon*'], size: 88, x: 960, y: 640, align: 'center', in: 1590, out: 1e9, tone: 'dark'},
+    h6: {lines: ['*Coming soon*'], size: 88, x: 960, y: 640, align: 'center', in: 1620, out: 1e9, tone: 'dark'},
   },
   crafts: [['film', 'Film', 'Film and video'], ['shoot', 'Shoot', 'Photography'], ['design', 'Design', 'Design and branding'],
     ['write', 'Write', 'Writing and content'], ['record', 'Record', 'Sound and voice'], ['animate', 'Animate', 'Animation and motion']],
@@ -99,10 +99,9 @@ function headColor(h, day) {   // White on Night, Dark on Daylight. Highlight: O
   h.words.forEach(w => { w.style.color = w.dataset.acc === '1' ? (day > .5 ? C.blue : C.orange) : mix(C.white, C.dark, day); });
 }
 function renderHead(h, f, inAt = h.o.in, outAt = h.o.out) {
-  if (f < inAt || f >= outAt + 18) { h.el.style.visibility = 'hidden'; return; }
+  if (f < inAt || f >= outAt + 32) { h.el.style.visibility = 'hidden'; return; }
   h.el.style.visibility = 'visible';
-  const ex = A(f, outAt, 18, 'exit');
-  h.words.forEach((w, i) => { const e = A(f, inAt + 3 * i, 36); w.style.opacity = e * (1 - ex); w.style.transform = `translateY(${16 * (1 - e) - 16 * ex}px)`; });
+  h.words.forEach((w, i) => { const e = A(f, inAt + 3 * i, 36), ex = A(f, outAt + 2 * i, 22, 'move'); w.style.opacity = e * (1 - ex); w.style.transform = `translateY(${16 * (1 - e) - 16 * ex}px)`; });
 }
 // h4 verb: one big word under "We know people who", swapped per craft
 const VERB = (() => {
@@ -296,17 +295,17 @@ window.render = function (f) {
   }
   // name chip
   const chip = $('thokoChip'); chip.style.left = LY.chip1[0] + 'px'; chip.style.top = LY.chip1[1] + 'px';
-  const ce = A(f, 12, 36), cx = A(f, 390, 18, 'exit'); chip.style.opacity = ce * (1 - cx); chip.style.transform = `translateY(${16 * (1 - ce) - 16 * cx}px)`;
+  const ce = A(f, 12, 36), cx = A(f, 384, 26, 'move'); chip.style.opacity = ce * (1 - cx); chip.style.transform = `translateY(${16 * (1 - ce) - 16 * cx}px)`;
   // bursts
-  FLIES.forEach(({d, t, x, y}) => {
+  FLIES.forEach(({d, t, x, y}, i) => {
     if (f < t) { d.style.opacity = 0; return; }
-    const e = A(f, t, 36), ex = A(f, 390, 18, 'exit');
+    const e = A(f, t, 36), ex = A(f, 372 + i * 3, 28, 'move');
     const vx = x + d.offsetWidth / 2 - LY.phone[0], vy = y + d.offsetHeight / 2 - LY.phone[1], L = Math.hypot(vx, vy) || 1;
-    d.style.opacity = e * (1 - ex); d.style.transform = `translate(${-24 * vx / L * (1 - e)}px,${-24 * vy / L * (1 - e)}px) scale(${lerp(.96, 1, e)})`;
+    d.style.opacity = e * (1 - ex); d.style.transform = `translate(${-24 * vx / L * (1 - e) - vx * .35 * ex}px,${-24 * vy / L * (1 - e) - vy * .35 * ex}px) scale(${lerp(.96, 1, e) * lerp(1, .8, ex)})`;
   });
   // counter that stays at zero
   const c1 = $('counter1'); c1.style.left = LY.counter1[0] + 'px'; c1.style.top = LY.counter1[1] + 'px';
-  const c1e = A(f, 270, 36), c1x = A(f, 390, 18, 'exit'); c1.style.opacity = c1e * (1 - c1x); c1.style.transform = `translateY(${16 * (1 - c1e)}px)`;
+  const c1e = A(f, 270, 36), c1x = A(f, 384, 26, 'move'); c1.style.opacity = c1e * (1 - c1x); c1.style.transform = `translateY(${16 * (1 - c1e) - 16 * c1x}px)`;
   const pulse = [330, 360, 390].reduce((a, t) => Math.max(a, f >= t && f < t + 12 ? Math.sin(Math.PI * (f - t) / 12) : 0), 0);
   c1.querySelector('i').style.boxShadow = `0 0 0 ${8 * pulse}px rgba(154,163,178,${.35 * pulse})`;
 
@@ -347,7 +346,7 @@ window.render = function (f) {
   // ----- Scene 4: panel and craft cards -----
   const pe = A(f, 720, 48, 'move'), px = A(f, 1260, 36, 'exit');
   const pan = $('panel'); Object.assign(pan.style, {left: LY.panel[0] + 'px', top: LY.panel[1] + 'px', width: LY.panel[2] + 'px', height: LY.panel[3] + 'px', transformOrigin: `${LY.panel[2] / 2}px ${LY.panel[3] / 2}px`}); pan.querySelector('.t span').style.display = LY.panel[4] ? 'none' : ''; pan.style.opacity = 0; pan.style.visibility = 'hidden'; pan.style.transform = `scale(${lerp(.96, 1, pe)})`;
-  const c2 = $('counter2'); STAGE.render(f);
+  const c2 = $('counter2'); STAGE.deckRect = [LY.stack[0] + 2.5 * 18, LY.stack[1], CW, 428]; STAGE.render(f);
   const checks = CFG.crafts.map((_, i) => CFG.seg0 + i * CFG.segLen + 48);
   const found = checks.filter(t => f >= t).length; $('c2n').textContent = found;
   c2.querySelector('i').style.background = found ? C.orange : C.grey;
@@ -361,23 +360,26 @@ window.render = function (f) {
   });
   // scene 5 stack / meet positions
   const stk = (i) => ({x: LY.stack[0] + (i - 2.5) * 18 - LY.card(i)[0], y: LY.stack[1] + (Math.abs(i - 2.5) - 2.5) * -6 - LY.card(i)[1]});
-  const slide = CARDS.map((_, i) => A(f, 1272 + [0, 4, 8, 8, 4, 0][i], 72, 'move'));
+  // the big card lands as the top (ANIMATE) card; the other five fan out from behind it
+  const slide = CARDS.map((_, i) => A(f, 1290 + [12, 9, 6, 3, 0, 0][i], 48, 'settle'));
   const meet = A(f, 1344, 48, 'move');
   const endX = A(f, 1500, 18, 'exit');
-  const SB = STAGE.box, scx = SB[0] + SB[2] / 2 - CW / 2, scy = SB[1] + SB[3] / 2 - 214;
+  const SB = STAGE.box, T = STAGE.deckRect;
   CARDS.forEach((cd, i) => {
-    const vis = f >= 1272 && f < 1520; cd.c.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
+    const vis = f >= 1282 && f < 1520; cd.c.style.visibility = vis ? 'visible' : 'hidden'; if (!vis) return;
     const tx = LY.stack[0] + (i - 2.5) * 18, ty = LY.stack[1] + (Math.abs(i - 2.5) - 2.5) * -6;
     cd.c.style.left = tx + 'px'; cd.c.style.top = ty + 'px';
-    const e = A(f, 1272, 24), sl = slide[i];
-    cd.c.style.opacity = e * (1 - endX); cd.c.style.filter = 'none'; cd.c.style.zIndex = i;
-    cd.c.style.transform = `translate(${(scx - tx) * (1 - sl) + 78 * meet}px,${(scy - ty) * (1 - sl)}px) scale(${lerp(.9, 1, sl) * lerp(1, .96, endX)})`;
+    const top = i === 5, sl = slide[i];
+    cd.c.style.opacity = (top ? A(f, 1282, 8) : A(f, 1290, 6)) * (1 - endX); cd.c.style.filter = 'none'; cd.c.style.zIndex = i;
+    // inner content of the top card washes in over the white card it replaces
+    cd.c.querySelectorAll(':scope > *').forEach(n => { n.style.opacity = top && n !== cd.white ? A(f, 1282, 16, 'enter') : 1; });
+    cd.c.style.transform = `translate(${(T[0] - tx) * (1 - sl) + 78 * meet}px,${(T[1] - ty) * (1 - sl)}px) rotate(${top ? 0 : (i - 2.5) * -1.6 * Math.sin(Math.PI * sl)}deg) scale(${lerp(1, .96, endX)})`;
     cd.white.style.opacity = 1; cd.ck.style.opacity = 1; cd.ckp.setAttribute('stroke-dashoffset', 0);
     cd.pill.style.background = C.orange; cd.word.textContent = 'Found'; cd.pill.style.color = C.dark; cd.dot.style.background = C.dark;
     cd.ov.style.opacity = 0;
   });
   // warm glow behind the active card
-  const gl = $('glow'); gl.style.left = (SB[0] + SB[2] * (FMT === 'w' ? .7 : .5)) + 'px'; gl.style.top = (SB[1] + SB[3] * .5) + 'px'; gl.style.opacity = .8 * A(f, 768, 36) * (1 - A(f, 1260, 36, 'exit'));
+  const gl = $('glow'); const gmo = A(f, 1260, 28, 'move'); gl.style.left = lerp(SB[0] + SB[2] * (FMT === 'w' ? .7 : .5), T[0] + T[2] / 2, gmo) + 'px'; gl.style.top = lerp(SB[1] + SB[3] * .5, T[1] + T[3] / 2, gmo) + 'px'; gl.style.opacity = .8 * A(f, 768, 36) * (1 - A(f, 1262, 30, 'move'));
 
   // ----- Scene 5: brief card + meet container -----
   const br = $('brief'); const be = A(f, 1312, 36); br.style.zIndex = 20;
@@ -387,9 +389,10 @@ window.render = function (f) {
   mt.style.opacity = meet * (1 - endX); mt.style.transform = `scale(${lerp(.98, 1, meet) * lerp(1, .96, endX)})`;
 
   // ----- Scene 6: end card -----
-  const lk = $('lockup'); Object.assign(lk.style, {left: LY.lockup[0] + 'px', top: LY.lockup[1] + 'px', width: LY.lockup[2] + 'px'}); const le = A(f, 1530, 36); lk.style.opacity = f >= 1530 ? le : 0; lk.style.transform = `scale(${lerp(.96, 1, le)})`;
-  const bt = $('btn'); bt.style.left = SW / 2 + 'px'; bt.style.top = LY.btn + 'px'; const bte = A(f, 1626, 36), bp = f - 1680;
-  bt.style.opacity = f >= 1626 ? bte : 0;
+  // signature end card (ident.js): the rise starts at 1524, as the night settles
+  const lk = $('lockup'); Object.assign(lk.style, {left: LY.lockup[0] + 'px', top: LY.lockup[1] + 'px', width: LY.lockup[2] + 'px'}); lk.style.opacity = f >= 1500 ? 1 : 0; IDENT.render(f - 1524);
+  const bt = $('btn'); bt.style.left = SW / 2 + 'px'; bt.style.top = LY.btn + 'px'; const bte = A(f, 1650, 36), bp = f - 1716;
+  bt.style.opacity = f >= 1650 ? bte : 0;
   bt.style.transform = `translate(-50%,${16 * (1 - bte)}px) scale(${bp >= 0 && bp < 12 ? 1 - .03 * Math.sin(Math.PI * bp / 12) : 1})`;
 
   // ----- headlines -----
@@ -407,12 +410,12 @@ window.render = function (f) {
 (async () => {
   await Promise.all([200, 500, 600, 700].map(w => document.fonts.load(`${w} 40px Jakarta`)));
   await document.fonts.ready;
-  while (!window.STAGE) await new Promise(r => setTimeout(r, 20));
+  while (!window.STAGE || !window.IDENT) await new Promise(r => setTimeout(r, 20));
   face($('thokoFace'), {hair: 'wrap', outfit: 'blue', earring: 'hoop', turn: .15, smile: .9, glow: .5}, '-150 -175 300 300');
   face($('tadFace'), {hair: 'puff', glasses: true, outfit: 'overshirt', earring: 'pearl', turn: -.3, smile: .3, glow: .9}, '-150 -185 300 300');
   face($('briefFace'), {hair: 'wrap', outfit: 'blue', earring: 'hoop', turn: .15, smile: .9, glow: .5}, '-150 -175 300 300');
   for (const k in CFG.heads) buildHead(k, CFG.heads[k]);
-  STAGE.init();
+  STAGE.init(); IDENT.mount($('lockup'));
   await Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })));
   render(0); window.READY = true;
 })();

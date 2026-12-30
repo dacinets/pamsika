@@ -27,6 +27,7 @@ window.STAGE = (() => {
    <div id="stgSlot" style="position:absolute;left:${VB.x}px;top:0;width:${VB.avail + 200}px;height:100%"></div>
    <div id="stgBars"><i style="position:absolute;left:0;right:0;top:0;height:${CHt * .1}px;background:#05070d;transform-origin:top;transform:scaleY(0);z-index:5"></i><i style="position:absolute;left:0;right:0;bottom:0;height:${CHt * .1}px;background:#05070d;transform-origin:bottom;transform:scaleY(0);z-index:5"></i></div>
    <div id="stgFlash" style="position:absolute;inset:0;background:#fff;opacity:0;z-index:6"></div>
+   <div id="stgW" style="position:absolute;inset:0;background:#fff;opacity:0;z-index:99"></div>
    <div id="stgTop" style="position:absolute;left:${WIDE ? 40 : 32}px;${WIDE ? 'top:36px' : `top:${CHt - 88}px`};display:flex;gap:22px;align-items:center;z-index:7">
      <div class="pill gN" style="position:relative;color:#fff"><b id="stgN" style="color:#FF7A00">01</b><span id="stgT">Film and video</span></div>
      ${WIDE ? '<span id="stgHud" style="font:600 22px/1 ' + mono + ';letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.7);white-space:pre"></span>' : ''}
@@ -183,12 +184,19 @@ window.STAGE = (() => {
   }
 
   function render(f) {
-    const on = f >= 720 && f < 1296; root.style.display = on ? 'block' : 'none'; if (!on) return;
+    const on = f >= 720 && f < 1292; root.style.display = on ? 'block' : 'none'; if (!on) return;
     const t = f / 60, seg0 = CFG.seg0, SL = CFG.segLen;
     // the card grows out of the hub, then hands over to the stack in Scene 5
-    const pe = A(f, 720, 48, 'move'), px = A(f, 1260, 48, 'move');
-    root.style.opacity = pe * (1 - P(f, 1260, 30));
-    root.style.transform = `scale(${lerp(.96, 1, pe) * lerp(1, .5, px)})`;
+    // the big card morphs (one continuous shape) into the top card of the Scene 5 deck: its rect and corner
+    // radius tween to the deck card's rect while it washes to white, then the real deck card takes over in place
+    const pe = A(f, 720, 48, 'move'), mo = A(f, 1260, 28, 'move'), T = STAGE.deckRect;
+    root.style.opacity = pe;
+    root.style.left = lerp(X, T[0], mo) + 'px'; root.style.top = lerp(Y, T[1], mo) + 'px';
+    root.style.width = lerp(CWd, T[2], mo) + 'px'; root.style.height = lerp(CHt, T[3], mo) + 'px';
+    root.style.borderRadius = lerp(48, 32, mo) + 'px';
+    root.style.boxShadow = mo > 0 ? `0 ${lerp(30, 18, mo)}px ${lerp(70, 40, mo)}px rgba(0,90,189,${lerp(.28, .16, mo)}),inset 0 1.5px 0 rgba(255,255,255,.45)` : '';
+    $('stgW').style.opacity = A(f, 1262, 16, 'move');
+    root.style.transform = `scale(${lerp(.96, 1, pe)})`;
     const i = f < seg0 ? -1 : Math.min(5, Math.floor((f - seg0) / SL)), u = i < 0 ? 0 : (f - seg0 - i * SL) / 60;
     verbs.forEach((v, j) => { if (j !== i) v.d.style.visibility = 'hidden'; });
     if (i >= 0) {
@@ -216,5 +224,5 @@ window.STAGE = (() => {
     root.querySelectorAll('#stgBars i').forEach(b => { b.style.transform = `scaleY(${fb})`; });
     $('stgFlash').style.opacity = i === 1 && u > .74 ? .7 * Math.exp(-(u - .74) * 7) : 0;
   }
-  return {init, render, box: SG};
+  return {init, render, box: SG, deckRect: [0, 0, 240, 428]};
 })();

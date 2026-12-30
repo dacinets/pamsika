@@ -12,3 +12,14 @@ The 30 s studio teaser shown at `/work/pamsika-launch-teaser/`, rebuilt in the P
 4. Web copies in `public/media/work/pamsika-teaser/`: `film-16x9.mp4` 1920x1080 and `film-9x16.mp4` 720x1280, 30 fps, `-preset slow -crf 23`, AAC 128k. Looping preview: see `tools/teaser/README.md`.
 
 `node stills.js 1920 1080 236,384,520,700,1010,1480,1790 /tmp/s` writes stills (frame numbers) to check a change before a full render. The end card uses `public/brand/on-dark/pamsika-B-tagline-lockup-reversed.svg` (copied to `assets/`). Plus Jakarta Sans is under the SIL Open Font License (`assets/PlusJakartaSans-LICENSE.txt`).
+
+## Signature end card ("the rise")
+
+`ident.js` is the Pamsika signature end card, built to be reused at the end of every Pamsika ad. Mount it once with
+`IDENT.mount(el)` and call `IDENT.render(L)` every frame, where `L` counts frames since the ident starts (60 fps; this film
+starts it at frame 1524). `lockup.js` holds the reversed B tagline lockup paths, generated from `assets/lockup-rev.svg`.
+Beats: a point of Blue light rises from below (L 0-24), lands as the arrow with a bloom and two rings (L 24), the wordmark
+opens outward from the arrow (L 26-66), a glint crosses it (L 66-116), the tagline steps in, "business." last (L 72-112).
+The logo is never distorted. Sound (audio.py, "the end card"): a riser, an upward zip, a sub hit on the landing and a
+rising D major arpeggio D5 F#5 A5 D6 on bell and kalimba, one note per eighth, blooming into a Dadd9 chord; a sparkle on
+the glint, soft taps on the tagline. Standalone clips: /mnt/project-files/brand-system/signature-end-card/.

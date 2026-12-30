@@ -150,14 +150,43 @@ add('sfx', c, whoosh(.3, 300, 3000), .12); add('sfx', c + .3, boing(), .16, verb
 add('sfx', F(1272), whoosh(1.1, 200, 3000), .2)                                   # cards gather
 add('sfx', F(1312), glass(2100), .1, verb=.3)
 add('sfx', F(1344), boom(46, 1.6), .6, verb=.3); add('sfx', F(1344), kick(1.2), .7)
-# ---------- 6: end card (25.0 - 30.0 s) ----------
-add('sfx', F(1500), whoosh(.8, 200, 1500), .2)
-add('music', F(1500), pad([hz('D3'), hz('F#3'), hz('A3'), hz('D4')], F(1680) - F(1500) + .3, 1600, .1, .4), .14, verb=.4)
-for k in range(int((F(1680) - F(1500)) / B)): add('music', F(1500) + k * B, kalimba(hz(['D5', 'A4', 'F#5', 'A4', 'E5', 'A4'][k % 6]), 1.4), .1, verb=.5)
-add('sfx', F(1530), glass(1600), .1, verb=.6)
-add('sfx', F(1680), boom(40, 2.4), .6, verb=.4); add('music', F(1680), kick(1.1), .55); add('sfx', F(1680), tick(3000), .3)
-add('music', F(1680), pad([hz('D3'), hz('F#3'), hz('A3'), hz('E4'), hz('D4')], 2.0, 2000, .02, 1.4), .2, verb=.5)
-for i, n in enumerate(['D5', 'F#5', 'A5', 'D6']): add('music', F(1680) + i * .12, kalimba(hz(n), 2.2), .18, pan=-.3 + .2 * i, verb=.7)
+# ---------- 6: end card (25.0 - 30.0 s): the Pamsika signature ident ("the rise", ident.js, L = f - 1524) ----------
+# Sonic logo: a rising D major arpeggio D5 F#5 A5 -> D6 on a bell + kalimba layer, one note per eighth (15 frames),
+# answering the arrow's rise; the landing carries a sub hit, and the last note blooms into a Dadd9 chord.
+def bell(f, d=3.0, idx=2.2):  # FM bell: bright attack, long clean tail
+    t = T(d); m = np.sin(2 * np.pi * f * 3.5 * t) * idx * np.exp(-t * 3.5)
+    return np.sin(2 * np.pi * f * t + m) * np.exp(-t * 1.6) * np.minimum(1, t / .002)
+def zip_up(d=.42):  # the rise: filtered noise sweeping up with a tonal glide underneath
+    t = T(d); n = rng.standard_normal(len(t)); out = np.zeros_like(n); seg = 1024
+    for i in range(0, len(t), seg):
+        fc = 500 * (7000 / 500) ** ((i / len(t)) ** 1.6); out[i:i + seg] = bp(n[max(0, i - 4096):i + seg], fc * .75, min(fc * 1.25, 20000))[-len(n[i:i + seg]):]
+    tone = np.sin(2 * np.pi * np.cumsum(220 * 2 ** (2.5 * (t / d) ** 1.4)) / SR) * .25
+    return (out * .7 + tone) * (t / d) ** 1.5 * np.minimum(1, (d - t) / .015 + 1e-9).clip(0, 1)
+def sparkle(d=.8):  # the glint: a quick run of tiny high partials, panned by the caller
+    out = np.zeros(int(d * SR))
+    for k, fq in enumerate([3520, 4186, 4699, 5274, 6272]):
+        t = T(d - k * .06); s = np.sin(2 * np.pi * fq * t) * np.exp(-t * 9) * np.minimum(1, t / .002); i = int(k * .06 * SR); out[i:i + len(s)] += s
+    return out
+L0 = 1524
+add('sfx', F(1500), whoosh(.8, 200, 1500), .14)                                   # day folds into night
+add('music', F(1500), pad([hz('D2'), hz('A2'), hz('D3')], F(1800) - F(1500), 900, .6, 1.2), .16, verb=.3)   # low bed under the ident
+add('sfx', F(L0) - .35, riser(.8), .10)                                           # breath in before the rise
+add('sfx', F(L0) + .02, zip_up(.40), .34, pan=.15)                                # the point of light rises
+land = F(L0 + 24)
+add('sfx', land, boom(44, 2.6), .42, verb=.35); add('sfx', land, kick(1.0), .36); add('sfx', land, tick(5200), .28)
+add('sfx', land, glass(3100), .16, verb=.8)                                       # the arrow seats
+add('sfx', land + .02, whoosh(.9, 1200, 9000), .07, verb=.5)                      # the ring going out
+for i, n in enumerate(['D5', 'F#5', 'A5', 'D6']):
+    at = land + i * .25; pn = -.25 + .17 * i
+    add('music', at, bell(hz(n), 3.2 if i == 3 else 2.0, 2.4 - .3 * i), .12 if i < 3 else .14, pan=pn, verb=.7)
+    add('music', at, kalimba(hz(n), 2.2), .09, pan=pn, verb=.5)
+bloom = land + .75
+add('music', bloom, pad([hz('D3'), hz('A3'), hz('E4'), hz('F#4'), hz('A4'), hz('D5')], F(1800) - bloom + .2, 2600, .25, 1.8), .2, verb=.6)
+add('music', bloom, bass(hz('D2'), 1.6), .25)
+add('sfx', F(L0 + 66) + .1, sparkle(.9), .05, pan=-.4); add('sfx', F(L0 + 66) + .35, sparkle(.7), .04, pan=.4)   # glint crosses
+for k, fr in enumerate([L0 + 72, L0 + 80, L0 + 88]): add('sfx', F(fr) + .05, glass(2400 + 300 * k), .04, verb=.4)  # tagline steps
+add('sfx', F(1650) + .05, pop(820), .08)                                         # button arrives
+add('sfx', F(1716), tick(3400), .22); add('sfx', F(1716), pop(600), .1)           # button press
 # ---------- mix ----------
 ir_t = T(2.4); ir = rng.standard_normal((len(ir_t), 2)) * np.exp(-ir_t * 2.6)[:, None]; ir[:int(.01 * SR)] = 0
 wet = np.stack([fftconvolve(bus['verb'][:, c], ir[:, c])[:N] for c in range(2)], 1) * .06
