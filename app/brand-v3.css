@@ -46,6 +46,9 @@
   --logo-frame-bg:transparent;
 }
 [data-theme="light"]{
+  /* reset the dark-only values above, which :root would otherwise carry into light mode */
+  --ink-0:#f4f6f9;--ink-1:#fbfcfd;--ink-2:#ffffff;
+  --lg-blur:saturate(140%) blur(40px);--lg-opaque:#fff;
   --lg-fill:rgba(255,255,255,.55);
   --lg-fill-strong:rgba(255,255,255,.72);
   --lg-edge:rgba(255,255,255,.9);
@@ -116,7 +119,7 @@ h3,h4,.al-service h3,.offer-card h3{text-transform:none;font-family:var(--font-d
 /* ---- Header: v3 glass bar. Logos may sit on transparent and glass surfaces
    (Andrew overrode the v2.0 solid-frame rule on 2026-12-30). ---- */
 .site-header{background:rgba(17,24,39,.42);-webkit-backdrop-filter:saturate(140%) blur(40px);backdrop-filter:saturate(140%) blur(40px);border:1.5px solid rgba(255,255,255,.18);border-radius:24px;box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.22),0 24px 64px rgba(17,24,39,.4)}
-[data-theme="light"] .site-header{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.9);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.9),0 24px 48px rgba(0,90,189,.18)}
+[data-theme="light"] .site-header{background:rgba(255,255,255,.86);border-color:rgba(255,255,255,.9);box-shadow:inset 1.5px 1.5px 0 rgba(255,255,255,.9),0 24px 48px rgba(0,90,189,.18)}
 
 /* ---- Logos: transparent artwork straight on the surface ---- */
 .logo-frame,.logo-frame-dark,.logo-frame-auto,[data-theme="light"] .logo-frame{background:transparent}
